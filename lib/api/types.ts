@@ -55,7 +55,22 @@ export interface PublicClubStructure {
 }
 
 
-// Event Model (for points history)
+// Unified points history item (events + public bonuses)
+export interface ApiPointsHistoryItem {
+  kind: 'event' | 'bonus'
+  id: string
+  title: string
+  label_en: string | null
+  label_ar: string | null
+  points: number
+  occurred_at: string
+  end_datetime: string | null
+  event_id: number | null
+  bonus_id: string | null
+  location_type: 'online' | 'on-site' | null
+}
+
+// Event Model (deprecated compat list for points history)
 export interface ApiPointsEvent {
   event_name: string
   event_id: number
@@ -73,12 +88,14 @@ export interface ApiPointsEvent {
 // Member Event History Response
 export interface ApiMemberPointsHistory {
   member: ApiMemberPoints
+  history?: ApiPointsHistoryItem[]
   events: ApiPointsEvent[]
 }
 
 // Department Event History Response
 export interface ApiDepartmentPointsHistory {
   department: ApiDepartmentPoints
+  history?: ApiPointsHistoryItem[]
   events: ApiPointsEvent[]
 }
 
@@ -130,7 +147,19 @@ export type ApiDepartmentDetail = ApiDepartmentPointsHistory
 
 // ===== Events Types =====
 
-export type EventStatus = "draft" | "open" | "active" | "closed"
+export type EventStatus = "draft" | "published" | "cancelled"
+
+/** Derived server-side from Riyadh wall-clock time. */
+export type EventPhase = "upcoming" | "live" | "ended"
+
+export type RegistrationStatus = "not_open" | "open" | "closed"
+
+/** Derived server-side from event status, phase, and form registration settings/window. */
+export type EffectiveRegistrationStatus = "none" | "not_open" | "open" | "closed"
+
+export type EventFormType = "none" | "registration" | "google"
+
+export type MeetingUrlVisibility = "public" | "accepted" | "hidden"
 
 /** How much prior knowledge an event assumes. */
 export type EventLevel = "beginner" | "intermediate" | "advanced"
@@ -139,24 +168,48 @@ export interface ApiEventItem {
   id: number
   name: string
   description: string | null
-  location_type: "online" | "on-site" | "none"
+  location_type: "online" | "on-site" | "none" | "hidden"
   location: string
   start_datetime: string
   end_datetime: string
   status: EventStatus
   level: EventLevel
   image_url: string | null
-  /** Join link for remote events, set by an admin. Null when there is none. */
+  /** Join link for remote events, set by an admin. Null when hidden/restricted or unset. */
   meeting_url: string | null
+  meeting_url_visibility?: MeetingUrlVisibility
   created_at: string | null
+  published_at?: string | null
+  cancelled_at?: string | null
+  phase?: EventPhase | null
   /** Published content links, attached server-side. Unpublished rows never arrive. */
   content_links?: ApiEventContentLink[]
+  form_id?: number | null
+  form_type?: EventFormType | null
+  registration_status?: RegistrationStatus | null
+  effective_registration_status?: EffectiveRegistrationStatus
+  is_registration_open?: boolean
+  google_responders_url?: string | null
 }
 
 export interface ApiOpenEventItem extends ApiEventItem {
-  form_type: 'none' | 'registration' | 'google'
+  form_type: EventFormType
   form_id: number
   google_responders_url: string | null
+  registration_status?: RegistrationStatus | null
+  effective_registration_status: EffectiveRegistrationStatus
+  is_registration_open: boolean
+}
+
+export interface ApiMySubmissionItem {
+  submission_id: number
+  form_id: number
+  event_id: number
+  submission_type: "none" | "partial" | "google" | "registration"
+  submitted_at: string
+  is_accepted: boolean
+  is_invited: boolean
+  meeting_url?: string | null
 }
 
 export type ApiEventsResponse = ApiEventItem[]
@@ -185,6 +238,8 @@ export type SubmissionType = 'none' | 'partial'
 export interface ApiSubmissionResponse {
   submission_status: SubmissionStatus
   submission_timestamp?: string
+  is_accepted?: boolean
+  meeting_url?: string | null
 }
 
 // ===== Semesters Types =====
@@ -239,7 +294,18 @@ export interface ApiMyEventItem extends ApiEventItem {
   attendance_dates: AttendanceDate[]
 }
 
+export interface ApiMemberBonus {
+  bonus_id: string
+  title: string
+  given_at: string
+  semester_id: string
+  points: number
+  label_en: string | null
+  label_ar: string | null
+}
+
 export interface ApiMyEventsResponse {
   attended: ApiMyEventItem[]
   participated: ApiMyEventItem[]
+  bonuses?: ApiMemberBonus[]
 }
