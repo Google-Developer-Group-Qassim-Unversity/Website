@@ -104,6 +104,10 @@ export const resources = {
       "profile.day": "Day",
       "profile.attended": "Attended",
       "profile.notAttended": "Not attended",
+      "profile.personalSignIn.title": "Keep access after graduation",
+      "profile.personalSignIn.body": "Your university email expires after graduation. Connect a personal Google account below under Connected accounts, then Connect account, and choose Google so you can keep signing in. Signing in with that Google account opens this same GDG account with your points, events, and wallet card.",
+      "profile.personalSignIn.connectedTitle": "Personal Google sign-in connected",
+      "profile.personalSignIn.connectedBody": "You can sign in with your connected Google account anytime to open this same GDG account, even after your university email expires.",
 
       // Members Page
       "members.backButton": "Back to Dashboard",
@@ -871,6 +875,10 @@ export const resources = {
       "profile.day": "يوم",
       "profile.attended": "حضرت",
       "profile.notAttended": "ما حضرت",
+      "profile.personalSignIn.title": "احفظ دخولك لحسابك بعد التخرج",
+      "profile.personalSignIn.body": "بريدك الجامعي ينتهي بعد التخرج. اربط حساب Google شخصي من تحت في «الحسابات المتصلة» وبعدها «ربط حساب» واختر Google عشان تقدر تدخل دايم. دخولك بحساب Google هذا يفتح نفس حسابك الحالي في GDG بنقاطك وفعالياتك وبطاقة المحفظة.",
+      "profile.personalSignIn.connectedTitle": "حساب Google الشخصي مربوط",
+      "profile.personalSignIn.connectedBody": "تقدر تدخل بحساب Google المربوط بأي وقت ويفتح نفس حسابك في GDG، حتى لو انتهى بريدك الجامعي.",
 
       // Footer CTA
       "footer.title": "جاهز تتصدر؟",
