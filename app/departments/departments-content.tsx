@@ -1,7 +1,9 @@
 "use client"
 
+import { Suspense } from "react"
 import { Building2, Settings, Wrench } from "lucide-react"
 import { PageHeader } from "@/components/page-header"
+import { SemesterSelector } from "@/components/semester-selector"
 import { useDepartments } from "@/hooks/queries/use-departments"
 import { DepartmentTypeCard } from "./department-type-card"
 
@@ -13,6 +15,10 @@ interface DepartmentsContentProps {
   specializedDesc: string
   administrative: string
   administrativeDesc: string
+  semester: number
+  currentSemester: number
+  availableSemesters: number[]
+  querySemester?: number
 }
 
 export function DepartmentsContent({
@@ -23,8 +29,12 @@ export function DepartmentsContent({
   specializedDesc,
   administrative,
   administrativeDesc,
+  semester,
+  currentSemester,
+  availableSemesters,
+  querySemester,
 }: DepartmentsContentProps) {
-  const { data } = useDepartments()
+  const { data } = useDepartments(querySemester)
 
   const administrativeDepartments = data?.administrative ?? []
   const practicalDepartments = data?.practical ?? []
@@ -40,6 +50,17 @@ export function DepartmentsContent({
           heading={heading}
           subHeading={`${departmentsCount} ${subHeadingLabel}`}
         />
+        {availableSemesters.length > 1 && (
+          <div className="-mt-6 flex justify-center">
+            <Suspense>
+              <SemesterSelector
+                currentSemester={semester}
+                defaultSemester={currentSemester}
+                availableSemesters={availableSemesters}
+              />
+            </Suspense>
+          </div>
+        )}
       </div>
 
       {/* Department Type Leaderboards */}
@@ -51,6 +72,7 @@ export function DepartmentsContent({
           departments={practicalDepartments}
           icon={Wrench}
           gradientColors={{ from: "from-green-500", to: "to-green-600" }}
+          semester={querySemester}
         />
         <DepartmentTypeCard
           lang={lang}
@@ -59,6 +81,7 @@ export function DepartmentsContent({
           departments={administrativeDepartments}
           icon={Settings}
           gradientColors={{ from: "from-blue-500", to: "to-blue-600" }}
+          semester={querySemester}
         />
       </div>
     </>

@@ -1,19 +1,38 @@
+import { Suspense } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Award, Building2, TrendingUp } from "lucide-react"
 import { fetchDepartmentById } from "@/lib/api/api"
 import { NotFoundError } from "@/lib/api/errors"
 import { notFound } from "next/navigation"
 import { getTranslation } from "@/lib/server-i18n"
+import { withSemesterHref } from "@/lib/semester-param"
 import { PageBreadcrumb } from "@/components/page-breadcrumb"
 import { PointsHistoryList } from "@/components/points-history-list"
+import { SemesterSelector } from "@/components/semester-selector"
 import type { Language } from "@/lib/translations"
 
-export async function DepartmentDetailContent({ id, lang }: { id: string; lang: Language }) {
+interface DepartmentDetailContentProps {
+  id: string
+  lang: Language
+  semester: number
+  currentSemester: number
+  availableSemesters: number[]
+  querySemester?: number
+}
+
+export async function DepartmentDetailContent({
+  id,
+  lang,
+  semester,
+  currentSemester,
+  availableSemesters,
+  querySemester,
+}: DepartmentDetailContentProps) {
   const t = (key: string) => getTranslation(lang, key)
 
   let departmentData
   try {
-    departmentData = await fetchDepartmentById(id)
+    departmentData = await fetchDepartmentById(id, querySemester)
   } catch (error) {
     if (error instanceof NotFoundError) {
       notFound()
@@ -30,12 +49,12 @@ export async function DepartmentDetailContent({ id, lang }: { id: string; lang: 
         className="mb-6"
         items={[
           { label: t("nav.home"), href: "/" },
-          { label: t("nav.departments"), href: "/departments" },
+          { label: t("nav.departments"), href: withSemesterHref("/departments", querySemester) },
           { label: displayName },
         ]}
       />
       {/* Header */}
-      <div className="flex flex-col gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div className="flex items-center gap-3">
           <Building2 className="h-8 w-8 text-green-600" />
           <div>
@@ -43,6 +62,15 @@ export async function DepartmentDetailContent({ id, lang }: { id: string; lang: 
             <p className="text-gray-600 dark:text-gray-300">{t("departmentDetail.detailedLog")}</p>
           </div>
         </div>
+        {availableSemesters.length > 1 && (
+          <Suspense>
+            <SemesterSelector
+              currentSemester={semester}
+              defaultSemester={currentSemester}
+              availableSemesters={availableSemesters}
+            />
+          </Suspense>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

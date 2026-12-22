@@ -3,6 +3,8 @@ import { HydrationBoundary, dehydrate } from "@tanstack/react-query"
 import { currentUser } from "@clerk/nextjs/server"
 import { getQueryClient } from "@/lib/query-client"
 import { membersQuery } from "@/lib/queries"
+import { getSemesters } from "@/lib/semesters"
+import { resolveSemesterParam } from "@/lib/semester-param"
 import { MembersContent } from "./members-content"
 import { getLanguageFromCookies, getTranslation, isRTL } from "@/lib/server-i18n"
 import { PageBreadcrumb } from "@/components/page-breadcrumb"
@@ -15,10 +17,18 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function MembersLeaderboard() {
+interface MembersLeaderboardProps {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}
+
+export default async function MembersLeaderboard({ searchParams }: MembersLeaderboardProps) {
   const lang = await getLanguageFromCookies()
   const rtl = isRTL(lang)
   const t = (key: string) => getTranslation(lang, key)
+
+  const sp = await searchParams
+  const { current_semester, semesters } = await getSemesters()
+  const { semester, querySemester } = resolveSemesterParam(sp.semester, current_semester, semesters)
 
   const queryClient = getQueryClient()
 
@@ -26,7 +36,7 @@ export default async function MembersLeaderboard() {
   // first paint), then hand the same cache to the client.
   const [user] = await Promise.all([
     currentUser(),
-    queryClient.prefetchQuery(membersQuery()),
+    queryClient.prefetchQuery(membersQuery(querySemester)),
   ])
 
   const uniId = user?.publicMetadata?.uni_id as string | undefined
@@ -51,6 +61,10 @@ export default async function MembersLeaderboard() {
               subHeadingLabel={t('members.subHeading')}
               currentUniId={uniId}
               currentUserName={fullArabicName}
+              semester={semester}
+              currentSemester={current_semester}
+              availableSemesters={semesters}
+              querySemester={querySemester}
             />
           </HydrationBoundary>
         </div>

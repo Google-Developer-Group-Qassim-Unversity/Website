@@ -1,19 +1,38 @@
+import { Suspense } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Award, TrendingUp, Users } from "lucide-react"
 import { fetchMemberById } from "@/lib/api/api"
 import { NotFoundError } from "@/lib/api/errors"
 import { notFound } from "next/navigation"
 import { getTranslation } from "@/lib/server-i18n"
+import { withSemesterHref } from "@/lib/semester-param"
 import { PageBreadcrumb } from "@/components/page-breadcrumb"
 import { PointsHistoryList } from "@/components/points-history-list"
+import { SemesterSelector } from "@/components/semester-selector"
 import type { Language } from "@/lib/translations"
 
-export async function MemberDetailContent({ id, lang }: { id: string; lang: Language }) {
+interface MemberDetailContentProps {
+  id: string
+  lang: Language
+  semester: number
+  currentSemester: number
+  availableSemesters: number[]
+  querySemester?: number
+}
+
+export async function MemberDetailContent({
+  id,
+  lang,
+  semester,
+  currentSemester,
+  availableSemesters,
+  querySemester,
+}: MemberDetailContentProps) {
   const t = (key: string) => getTranslation(lang, key)
 
   let memberData
   try {
-    memberData = await fetchMemberById(id)
+    memberData = await fetchMemberById(id, querySemester)
   } catch (error) {
     if (error instanceof NotFoundError) {
       notFound()
@@ -27,12 +46,12 @@ export async function MemberDetailContent({ id, lang }: { id: string; lang: Lang
         className="mb-6"
         items={[
           { label: t("nav.home"), href: "/" },
-          { label: t("nav.members"), href: "/members" },
+          { label: t("nav.members"), href: withSemesterHref("/members", querySemester) },
           { label: memberData.member.member_name },
         ]}
       />
       {/* Header */}
-      <div className="flex flex-col gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div className="flex items-center gap-3">
           <Users className="h-8 w-8 text-blue-600" />
           <div>
@@ -40,6 +59,15 @@ export async function MemberDetailContent({ id, lang }: { id: string; lang: Lang
             <p className="text-gray-600 dark:text-gray-300">{t("memberDetail.detailedLog")}</p>
           </div>
         </div>
+        {availableSemesters.length > 1 && (
+          <Suspense>
+            <SemesterSelector
+              currentSemester={semester}
+              defaultSemester={currentSemester}
+              availableSemesters={availableSemesters}
+            />
+          </Suspense>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

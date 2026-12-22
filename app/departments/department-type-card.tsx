@@ -13,6 +13,7 @@ interface DepartmentTypeCardProps {
     from: string
     to: string
   }
+  semester?: number
 }
 
 export function DepartmentTypeCard({
@@ -22,6 +23,7 @@ export function DepartmentTypeCard({
   departments,
   icon: Icon,
   gradientColors,
+  semester,
 }: DepartmentTypeCardProps) {
   return (
     <Card className="bg-white border border-slate-200 rounded-lg">
@@ -44,6 +46,7 @@ export function DepartmentTypeCard({
               rank={index + 1}
               points={department.total_points}
               type="department"
+              semester={semester}
             />
           ))}
 
