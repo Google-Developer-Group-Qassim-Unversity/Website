@@ -78,7 +78,7 @@ test("upcoming & live filter keeps published events even when registration is cl
   const endedEvent = makeEvent({ phase: "ended" })
   const draftEvent = makeEvent({ status: "draft", phase: "upcoming" })
   const cancelledEvent = makeEvent({ status: "cancelled", phase: "upcoming" })
-  const hiddenEvent = makeEvent({ location_type: "hidden", phase: "upcoming" })
+  const hiddenEvent = makeEvent({ location_type: "hidden" as unknown as ApiEventItem["location_type"], phase: "upcoming" })
 
   assert.equal(isUpcomingOrLivePublicEvent(openReg), true)
   assert.equal(isUpcomingOrLivePublicEvent(closedReg), true)
@@ -95,8 +95,8 @@ test("past public events include ended published events and never draft or cance
   assert.equal(isPastPublicEvent(makeEvent({ status: "published", phase: "live" })), false)
   assert.equal(isPastPublicEvent(makeEvent({ status: "draft", phase: "ended" })), false)
   assert.equal(isPastPublicEvent(makeEvent({ status: "cancelled", phase: "ended" })), false)
-  assert.equal(isPastPublicEvent(makeEvent({ status: "published", phase: "ended", location_type: "none" })), false)
-  assert.equal(isPastPublicEvent(makeEvent({ status: "published", phase: "ended", location_type: "hidden" })), false)
+  assert.equal(isPastPublicEvent(makeEvent({ status: "published", phase: "ended", location_type: "none" as unknown as ApiEventItem["location_type"] })), false)
+  assert.equal(isPastPublicEvent(makeEvent({ status: "published", phase: "ended", location_type: "hidden" as unknown as ApiEventItem["location_type"] })), false)
 })
 
 test("effective registration helpers prefer server values and fall back accurately", () => {

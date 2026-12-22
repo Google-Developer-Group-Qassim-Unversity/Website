@@ -8,12 +8,6 @@ const nextConfig = {
     config.resolve.preferAbsolute = true
     return config
   },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
     formats: ['image/webp'],
     minimumCacheTTL: 2678400,

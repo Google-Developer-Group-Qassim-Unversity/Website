@@ -1,13 +1,13 @@
 /**
  * API Functions - Resource-specific fetchers
- * 
+ *
  * These functions wrap the server API client with typed responses.
  * Use these in Server Components, Server Actions, and Route Handlers.
- * 
+ *
  * For client components, use hooks from hooks/queries/* instead.
  */
 
-import { publicServerApi, serverApi } from './server'
+import { publicServerApi } from './server'
 import { filterDepartmentPoints } from '@/lib/department-points'
 import type {
   ApiMembersPointsResponse,
@@ -15,13 +15,7 @@ import type {
   ApiDepartmentsPointsResponse,
   ApiDepartmentPointsHistory,
   ApiEventsResponse,
-  ApiOpenEventsResponse,
-  ApiSubmissionResponse,
   ApiSemestersResponse,
-  AttendanceResponse,
-  CurrentMember,
-  UpdateMemberData,
-  SubmissionType,
   PublicClubStructure,
 } from './types'
 
@@ -49,14 +43,6 @@ export function fetchMemberById(id: string, semester?: number): Promise<ApiMembe
   if (semester != null) params.set('semester', String(semester))
   const qs = params.toString()
   return publicServerApi.get<ApiMemberPointsHistory>(`/points/members/${id}${qs ? `?${qs}` : ''}`, { tags: ['members', `member-${id}`] })
-}
-
-export function fetchCurrentMember(): Promise<CurrentMember> {
-  return serverApi.get<CurrentMember>('/members/me', { revalidate: 0 })
-}
-
-export function updateCurrentMember(data: UpdateMemberData): Promise<CurrentMember> {
-  return serverApi.patch<CurrentMember>('/members/me', data)
 }
 
 // ============================================================
@@ -95,32 +81,4 @@ export function fetchEvents(semester?: number | null): Promise<ApiEventsResponse
   if (semester != null) params.set('semester', String(semester))
   const qs = params.toString()
   return publicServerApi.get<ApiEventsResponse>(`/events${qs ? `?${qs}` : ''}`, { tags: ['events'] })
-}
-
-export function fetchOpenEvents(): Promise<ApiOpenEventsResponse> {
-  return publicServerApi.get<ApiOpenEventsResponse>('/events/open', { tags: ['events'] })
-}
-
-// ============================================================
-// ATTENDANCE
-// ============================================================
-
-export function markAttendance(eventId: number, attendanceToken: string): Promise<AttendanceResponse> {
-  return serverApi.post<AttendanceResponse>(
-    `/attendance/${eventId}?token=${encodeURIComponent(attendanceToken)}`
-  )
-}
-
-// ============================================================
-// SUBMISSIONS
-// ============================================================
-
-export function checkSubmissionStatus(formId: number): Promise<ApiSubmissionResponse> {
-  return serverApi.get<ApiSubmissionResponse>(`/submissions/${formId}`, { revalidate: 0 })
-}
-
-export function submitEventSignup(formId: number, submissionType: SubmissionType): Promise<ApiSubmissionResponse> {
-  return serverApi.post<ApiSubmissionResponse>(
-    `/submissions/${formId}?submission_type=${submissionType}`
-  )
 }
