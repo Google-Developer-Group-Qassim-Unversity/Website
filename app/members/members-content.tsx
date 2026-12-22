@@ -1,7 +1,9 @@
 "use client"
 
+import { Suspense } from "react"
 import { Users } from "lucide-react"
 import { PageHeader } from "@/components/page-header"
+import { SemesterSelector } from "@/components/semester-selector"
 import { useMembers } from "@/hooks/queries/use-members"
 import { MembersSearch } from "./members-search"
 
@@ -10,6 +12,10 @@ interface MembersContentProps {
   subHeadingLabel: string
   currentUniId?: string
   currentUserName?: string
+  semester: number
+  currentSemester: number
+  availableSemesters: number[]
+  querySemester?: number
 }
 
 export function MembersContent({
@@ -17,11 +23,15 @@ export function MembersContent({
   subHeadingLabel,
   currentUniId,
   currentUserName,
+  semester,
+  currentSemester,
+  availableSemesters,
+  querySemester,
 }: MembersContentProps) {
   // Hydrated from the server prefetch, so this renders with data on first
   // paint — no loading branch on initial load or on a revisit within the
   // stale window. Refetches happen in the background, behind the current UI.
-  const { data: apiMembers = [] } = useMembers()
+  const { data: apiMembers = [] } = useMembers(querySemester)
 
   const membersCount = apiMembers.length
 
@@ -54,6 +64,17 @@ export function MembersContent({
           heading={heading}
           subHeading={`${membersCount} ${subHeadingLabel}`}
         />
+        {availableSemesters.length > 1 && (
+          <div className="-mt-6 flex justify-center">
+            <Suspense>
+              <SemesterSelector
+                currentSemester={semester}
+                defaultSemester={currentSemester}
+                availableSemesters={availableSemesters}
+              />
+            </Suspense>
+          </div>
+        )}
       </div>
 
       {/* Search Component */}
@@ -63,6 +84,7 @@ export function MembersContent({
         membersCount={membersCount}
         currentUniId={currentUniId}
         currentUserName={foundMember?.member_name || currentUserName}
+        semester={querySemester}
       />
     </>
   )
