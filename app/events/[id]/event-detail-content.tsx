@@ -142,9 +142,6 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
         return t("eventDetail.locationType.online");
       case "on-site":
         return t("eventDetail.locationType.onsite");
-      case "none":
-      case "hidden":
-        return t("eventDetail.locationType.none");
       default:
         return event.location_type;
     }
