@@ -23,11 +23,62 @@ describe("getPersonalSignInStatus", () => {
     )
   })
 
-  it("reports google_connected once a Google account is linked, even before primary email promotion", () => {
+  it("keeps needs_google when a Google link is unfinished or unverified", () => {
     assert.equal(
       getPersonalSignInStatus({
         primaryEmailAddress: { emailAddress: "431234567@qu.edu.sa" },
-        externalAccounts: [{ provider: "google", emailAddress: "student@gmail.com" }],
+        externalAccounts: [
+          {
+            provider: "google",
+            emailAddress: "student@gmail.com",
+            verification: { status: "unverified" },
+          },
+        ],
+      }),
+      "needs_google",
+    )
+    assert.equal(
+      getPersonalSignInStatus({
+        primaryEmailAddress: { emailAddress: "431234567@qu.edu.sa" },
+        externalAccounts: [
+          {
+            provider: "google",
+            emailAddress: "student@gmail.com",
+            verification: null,
+          },
+        ],
+      }),
+      "needs_google",
+    )
+  })
+
+  it("keeps needs_google when a verified Google account still uses a @qu.edu.sa address", () => {
+    assert.equal(
+      getPersonalSignInStatus({
+        primaryEmailAddress: { emailAddress: "431234567@qu.edu.sa" },
+        externalAccounts: [
+          {
+            provider: "google",
+            emailAddress: "431234567@qu.edu.sa",
+            verification: { status: "verified" },
+          },
+        ],
+      }),
+      "needs_google",
+    )
+  })
+
+  it("reports google_connected once a verified personal Google account is linked, even before primary email promotion", () => {
+    assert.equal(
+      getPersonalSignInStatus({
+        primaryEmailAddress: { emailAddress: "431234567@qu.edu.sa" },
+        externalAccounts: [
+          {
+            provider: "google",
+            emailAddress: "student@gmail.com",
+            verification: { status: "verified" },
+          },
+        ],
       }),
       "google_connected",
     )
@@ -37,7 +88,13 @@ describe("getPersonalSignInStatus", () => {
     assert.equal(
       getPersonalSignInStatus({
         primaryEmailAddress: { emailAddress: "student@gmail.com" },
-        externalAccounts: [{ provider: "google", emailAddress: "student@gmail.com" }],
+        externalAccounts: [
+          {
+            provider: "google",
+            emailAddress: "student@gmail.com",
+            verification: { status: "verified" },
+          },
+        ],
       }),
       "google_connected",
     )
