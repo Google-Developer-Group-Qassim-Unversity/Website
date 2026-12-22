@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { UserProfile } from "@clerk/nextjs";
 import { ProfileForm } from "@/components/profile-form";
 import { EventsFeed } from "@/components/profile/events-feed";
+import { PersonalSignInNotice } from "@/components/profile/personal-signin-notice";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   getLanguageFromCookies,
@@ -57,9 +58,12 @@ export default async function ProfilePage() {
           </CardContent>
         </Card>
 
-        <Card className="p-0 gap-0 overflow-hidden [&_.cl-rootBox]:w-full [&_.cl-cardBox]:w-full [&_.cl-cardBox]:shadow-none [&_.cl-cardBox]:border-none [&_.cl-cardBox]:rounded-none">
-          <UserProfile routing="hash" />
-        </Card>
+        <div className="space-y-4">
+          <PersonalSignInNotice />
+          <Card className="p-0 gap-0 overflow-hidden [&_.cl-rootBox]:w-full [&_.cl-cardBox]:w-full [&_.cl-cardBox]:shadow-none [&_.cl-cardBox]:border-none [&_.cl-cardBox]:rounded-none">
+            <UserProfile routing="hash" />
+          </Card>
+        </div>
       </div>
 
       <div className="hidden lg:block mt-6">
