@@ -51,11 +51,11 @@ export function RankRow({ item, href, tile, you, id }: { item: Ranked; href: str
     >
       <PlaceBadge place={item.place} you={you} />
       {tile}
-      <span className="min-w-0 flex-1 text-base leading-[1.35] font-bold text-foreground">
-        <bdi className="line-clamp-2">{item.name}</bdi>
+      <span className="min-w-0 text-base leading-[1.35] font-bold text-foreground">
+        <bdi className="line-clamp-2 align-page">{item.name}</bdi>
       </span>
       {you ? <span className="shrink-0 text-sm font-bold text-blue-ink">{t("leaderboard.you")}</span> : null}
-      <span className="flex shrink-0 items-baseline gap-1.5">
+      <span className="ms-auto flex shrink-0 items-baseline gap-1.5">
         <span className="min-w-[3ch] text-end text-lg font-bold text-foreground tabular-nums" dir="ltr">{item.points}</span>
         <span className="text-sm text-ink-3 max-[380px]:hidden">{t("leaderboard.points")}</span>
       </span>
