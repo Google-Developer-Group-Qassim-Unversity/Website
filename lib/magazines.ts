@@ -1,5 +1,13 @@
 import type { ApiMagazine } from "@/lib/api/types"
 
+/** An uploaded magazine's pages, for our own reader. */
+export interface MagazineBook {
+  pages: { src: string; thumbnail: string }[]
+  direction: "rtl" | "ltr"
+  /** Page width divided by height. */
+  ratio: number
+}
+
 export interface Magazine {
   id: string
   slug: string
@@ -10,6 +18,8 @@ export interface Magazine {
   coverImage: string
   publishDate: string
   pages: number
+  /** Null for a magazine that lives on an outside flipbook, shown from `pdfUrl`. */
+  book: MagazineBook | null
 }
 
 // Keep in sync with `images.remotePatterns` in next.config.mjs.
@@ -18,6 +28,14 @@ const OPTIMIZED_IMAGE_HOSTS = new Set([
   "pub-f5984f635d2f4f58ac4cef365a6e4ada.r2.dev",
   "pub-02b17ea2dc194ea9ac917c5e8f1caa7e.r2.dev",
 ])
+
+function toBook(file: NonNullable<ApiMagazine["file"]>): MagazineBook {
+  return {
+    pages: file.page_images.map((src, index) => ({ src, thumbnail: file.thumbnails[index] })),
+    direction: file.direction,
+    ratio: file.page_width / file.page_height,
+  }
+}
 
 export function toMagazine(item: ApiMagazine): Magazine {
   return {
@@ -30,6 +48,7 @@ export function toMagazine(item: ApiMagazine): Magazine {
     coverImage: item.cover_image,
     publishDate: item.publish_date,
     pages: item.pages,
+    book: item.file ? toBook(item.file) : null,
   }
 }
 
