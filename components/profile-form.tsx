@@ -3,9 +3,10 @@
 import * as React from 'react'
 import { useUser } from '@clerk/nextjs'
 import { toast } from 'sonner'
-import { Loader2, Lock, Save } from 'lucide-react'
+import { Loader2, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Select,
   SelectContent,
@@ -18,31 +19,12 @@ import { useCurrentMember } from '@/hooks/queries/use-current-member'
 import { useUpdateProfile } from '@/hooks/mutations/use-update-profile'
 import type { UpdateMemberData } from '@/lib/api/types'
 import { ApiError } from '@/lib/api/errors'
-import { cn } from '@/lib/utils'
+import { GRADUATED_LEVEL, QU_COLLEGES, UNI_LEVELS } from '@/lib/constants'
 import { useTranslation } from 'react-i18next'
 import '@/lib/i18n-client'
 
-const QU_COLLEGES = [
-  "كلية الحاسب",
-  "كلية الطب",
-  "كلية طب الأسنان",
-  "كلية الصيدلة",
-  "كلية الهندسة",
-  "كلية العلوم",
-  "كلية العمارة والتخطيط",
-  "كلية الزراعة والطب البيطري",
-  "كلية الشريعة والدراسات الإسلامية",
-  "كلية اللغة العربية والدراسات الاجتماعية",
-  "كلية الاقتصاد والإدارة",
-  "كلية العلوم الطبية التطبيقية",
-  "كلية التمريض",
-  "كلية التربية الدينية",
-  "أخرى"
-] as const
-
-// 11 is a sentinel for "graduated" - not a real academic level
-const GRADUATED_LEVEL = 11
-const UNI_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, GRADUATED_LEVEL] as const
+/** Picking this asks for the college's name. */
+const OTHER_COLLEGE = 'أخرى'
 
 interface FormData {
   uni_id: string
@@ -73,7 +55,7 @@ export function ProfileForm() {
   const updateProfile = useUpdateProfile()
   const currentMember = useCurrentMember()
   const member = currentMember.data
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [isLoading, setIsLoading] = React.useState(true)
   const [isSaving, setIsSaving] = React.useState(false)
   const [showOtherCollege, setShowOtherCollege] = React.useState(false)
@@ -117,7 +99,7 @@ export function ProfileForm() {
 
     const metadata = user.publicMetadata as Record<string, unknown>
     const college = member ? (member.uni_college || '') : ((metadata?.uniCollege as string) || '')
-    const isOther = !!college && !QU_COLLEGES.includes(college as typeof QU_COLLEGES[number])
+    const isOther = !!college && !(QU_COLLEGES as readonly string[]).includes(college)
 
     const data: FormData = {
       uni_id: (metadata?.uni_id as string) || '',
@@ -126,7 +108,7 @@ export function ProfileForm() {
       saudiPhone: member ? (member.phone_number || '') : ((metadata?.saudiPhone as string) || ''),
       gender: member?.gender ?? ((metadata?.gender as FormData['gender']) || 'Male'),
       uniLevel: member ? member.uni_level : ((metadata?.uniLevel as number | undefined) ?? null),
-      uniCollege: isOther ? 'أخرى' : college,
+      uniCollege: isOther ? OTHER_COLLEGE : college,
       uniCollegeOther: isOther ? college : '',
       personalEmail: member?.email ?? ((metadata?.personalEmail as string) || primaryEmail || ''),
     }
@@ -175,7 +157,7 @@ export function ProfileForm() {
     }
 
     // Academic level/college are optional - not everyone is a current QU student.
-    if (formData.uniCollege === 'أخرى' && !formData.uniCollegeOther.trim()) {
+    if (formData.uniCollege === OTHER_COLLEGE && !formData.uniCollegeOther.trim()) {
       newErrors.uniCollegeOther = t('profileForm.errors.collegeOtherRequired')
     }
 
@@ -200,7 +182,7 @@ export function ProfileForm() {
     setIsSaving(true)
 
     try {
-      const college = (formData.uniCollege === 'أخرى' ? formData.uniCollegeOther : formData.uniCollege) || null
+      const college = (formData.uniCollege === OTHER_COLLEGE ? formData.uniCollegeOther : formData.uniCollege) || null
 
       const clerkData = {
         uni_id: formData.uni_id,
@@ -236,7 +218,7 @@ export function ProfileForm() {
       const otherFieldsChanged = initialData && Object.keys(clerkData).some((key) => {
         const field = key as keyof typeof clerkData
         if (field === 'uniCollege') {
-          const previousCollege = initialData.uniCollege === 'أخرى'
+          const previousCollege = initialData.uniCollege === OTHER_COLLEGE
             ? initialData.uniCollegeOther : initialData.uniCollege
           return college !== (previousCollege || null)
         }
@@ -261,133 +243,73 @@ export function ProfileForm() {
     }
   }
 
-  if (!isLoaded || isLoading) {
-    return (
-      <div className="flex items-center justify-center p-8">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    )
-  }
+  if (!isLoaded || isLoading) return <Skeleton className="h-[560px] rounded-4xl" />
+
+  const isMissing = currentMember.error instanceof ApiError && currentMember.error.status === 404
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 p-4 max-w-md">
+    <form onSubmit={handleSubmit} noValidate className="grid gap-x-4.5 gap-y-5 rounded-4xl bg-card px-4.5 py-5 shadow-card md:p-7 lg:grid-cols-2 [&>*]:min-w-0">
+      <h2 className="text-xl leading-7 font-extrabold text-foreground lg:col-span-2 lg:text-2xl">{t('profileForm.title')}</h2>
+
       {currentMember.isError && (
-        <div role="alert" className="space-y-2 rounded-md border p-3 text-sm">
-          <p>{t(currentMember.error instanceof ApiError && currentMember.error.status === 404
-            ? 'profileForm.memberMissing' : 'profileForm.memberLoadFailed')}</p>
-          <Button type="button" variant="outline" disabled={currentMember.isFetching}
-            onClick={() => void currentMember.refetch()}>
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-3xl bg-red-soft px-5 py-4 text-[15px] text-red-ink lg:col-span-2">
+          <p className="flex-1 basis-56">{t(isMissing ? 'profileForm.memberMissing' : 'profileForm.memberLoadFailed')}</p>
+          <Button type="button" variant="outline" disabled={currentMember.isFetching} onClick={() => void currentMember.refetch()}>
             {t('profileForm.retry')}
           </Button>
         </div>
       )}
-      <div className="space-y-2">
-        <label className="text-sm font-medium" dir="rtl">{t('profileForm.uniId')}</label>
-        {formData.uni_id ? (
-          <div className="relative">
-            <Input
-              value={formData.uni_id}
-              disabled
-              className="bg-muted/60 cursor-not-allowed text-muted-foreground border-dashed opacity-70 pr-16"
-              dir="ltr"
-            />
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs text-muted-foreground bg-background px-2 py-0.5 rounded border">
-              <Lock className="h-3 w-3" />
-              <span>{t('profileForm.locked')}</span>
-            </div>
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground" dir="rtl">
-            {t('profileForm.uniId.notLinked')}
-          </p>
-        )}
-      </div>
 
-      <div className="space-y-2">
-        <label className="text-sm font-medium" dir="rtl">{t('profileForm.fullName')}</label>
-        <Input
-          maxLength={50}
-          value={formData.fullArabicName}
-          onChange={(e) => handleChange('fullArabicName', e.target.value)}
-          placeholder={t('profileForm.name.placeholder')}
-          dir="rtl"
-          disabled={isSaving}
-          className={cn(errors.fullArabicName && 'border-destructive')}
-        />
-        {errors.fullArabicName && (
-          <p className="text-xs text-destructive">{errors.fullArabicName}</p>
-        )}
-      </div>
+      <Field id="full-name" label={t('profileForm.fullName')} note={t('profileForm.fullName.note')} error={errors.fullArabicName}>
+        <Input maxLength={50} value={formData.fullArabicName} onChange={(e) => handleChange('fullArabicName', e.target.value)}
+          placeholder={t('profileForm.name.placeholder')} disabled={isSaving} />
+      </Field>
 
-      <div className="space-y-2">
-        <label htmlFor="public-name" className="text-sm font-medium" dir="rtl">
-          {t('profileForm.publicName')}
-        </label>
-        <Input id="public-name" value={formData.publicName} maxLength={150}
-          onChange={(e) => handleChange('publicName', e.target.value)}
-          disabled={isSaving || !member}
-          className={cn(errors.publicName && 'border-destructive')}
-          aria-describedby="public-name-hint" />
-        <p id="public-name-hint" className="text-xs text-muted-foreground">
-          {t('profileForm.publicName.hint')}
-        </p>
-        {errors.publicName && <p className="text-xs text-destructive">{errors.publicName}</p>}
-      </div>
+      <Field id="public-name" label={t('profileForm.publicName')} hint={t('profileForm.publicName.hint')} error={errors.publicName}>
+        <Input maxLength={150} value={formData.publicName} onChange={(e) => handleChange('publicName', e.target.value)} disabled={isSaving || !member} />
+      </Field>
 
-      <div className="space-y-2">
-        <label className="text-sm font-medium" dir="rtl">{t('profileForm.phone')}</label>
-        <Input
-          value={formData.saudiPhone}
-          onChange={(e) => handleChange('saudiPhone', e.target.value.slice(0, 10))}
-          placeholder="05xxxxxxxx"
-          dir="ltr"
-          disabled={isSaving}
-          className={cn(errors.saudiPhone && 'border-destructive')}
-        />
-        {errors.saudiPhone && (
-          <p className="text-xs text-destructive">{errors.saudiPhone}</p>
-        )}
-      </div>
+      <Field id="phone" label={t('profileForm.phone')} error={errors.saudiPhone}>
+        <Input type="tel" inputMode="numeric" autoComplete="tel" value={formData.saudiPhone} onChange={(e) => handleChange('saudiPhone', e.target.value.slice(0, 10))}
+          placeholder="05xxxxxxxx" dir="ltr" disabled={isSaving} className="rtl:text-right" />
+      </Field>
 
-      <div className="space-y-2">
-        <label className="text-sm font-medium" dir="rtl">{t('profileForm.gender')}</label>
-        <div className="flex gap-4" dir="rtl">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="radio"
-              name="gender"
-              value="Male"
-              checked={formData.gender === 'Male'}
-              onChange={() => handleChange('gender', 'Male')}
-              disabled={isSaving}
-              className="h-4 w-4"
-            />
-            <span className="text-sm">{t('profileForm.gender.male')}</span>
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="radio"
-              name="gender"
-              value="Female"
-              checked={formData.gender === 'Female'}
-              onChange={() => handleChange('gender', 'Female')}
-              disabled={isSaving}
-              className="h-4 w-4"
-            />
-            <span className="text-sm">{t('profileForm.gender.female')}</span>
-          </label>
+      <fieldset disabled={isSaving}>
+        <legend className="mb-2 text-[15px] leading-6 font-bold text-foreground">{t('profileForm.gender')}</legend>
+        <div className="grid h-12 grid-cols-2 gap-1 rounded-lg bg-surface-3 p-1 dark:bg-surface-2">
+          {(['Male', 'Female'] as const).map((gender) => (
+            <label key={gender} className="grid cursor-pointer place-items-center rounded-[calc(var(--radius-lg)-4px)] text-[15px] font-bold text-ink-2 transition-colors has-checked:bg-card has-checked:text-foreground has-checked:shadow-card has-focus-visible:outline-2 has-focus-visible:outline-ring dark:has-checked:bg-surface-3">
+              <input type="radio" name="gender" value={gender} checked={formData.gender === gender} onChange={() => handleChange('gender', gender)} className="sr-only" />
+              {t(gender === 'Male' ? 'profileForm.gender.male' : 'profileForm.gender.female')}
+            </label>
+          ))}
         </div>
-      </div>
+      </fieldset>
 
-      <div className="space-y-2">
-        <label className="text-sm font-medium" dir="rtl">{t('profileForm.level')}</label>
+      <Field id="college" label={t('profileForm.college')} error={errors.uniCollege}>
         <Select
-          value={formData.uniLevel !== null ? String(formData.uniLevel) : ''}
-          onValueChange={(v) => handleChange('uniLevel', v ? Number(v) : null)}
+          value={formData.uniCollege}
+          onValueChange={(v) => {
+            handleChange('uniCollege', v)
+            setShowOtherCollege(v === OTHER_COLLEGE)
+          }}
+          dir={i18n.dir()}
           disabled={isSaving}
-          dir="rtl"
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger id="college" className="w-full">
+            <SelectValue placeholder={t('profileForm.college.placeholder')} />
+          </SelectTrigger>
+          <SelectContent>
+            {[...QU_COLLEGES, OTHER_COLLEGE].map((college) => (
+              <SelectItem key={college} value={college}>{college}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+
+      <Field id="level" label={t('profileForm.level')}>
+        <Select value={formData.uniLevel !== null ? String(formData.uniLevel) : ''} onValueChange={(v) => handleChange('uniLevel', v ? Number(v) : null)} disabled={isSaving} dir={i18n.dir()}>
+          <SelectTrigger id="level" className="w-full">
             <SelectValue placeholder={t('profileForm.level.placeholder')} />
           </SelectTrigger>
           <SelectContent>
@@ -398,97 +320,59 @@ export function ProfileForm() {
             ))}
           </SelectContent>
         </Select>
-      </div>
-
-      <div className="space-y-2">
-        <label className="text-sm font-medium" dir="rtl">{t('profileForm.college')}</label>
-        <Select
-          value={formData.uniCollege}
-          onValueChange={(v) => {
-            handleChange('uniCollege', v)
-            setShowOtherCollege(v === 'أخرى')
-          }}
-          disabled={isSaving}
-          dir="rtl"
-        >
-          <SelectTrigger className={cn("w-full", errors.uniCollege && 'border-destructive')}>
-            <SelectValue placeholder={t('profileForm.college.placeholder')} />
-          </SelectTrigger>
-          <SelectContent>
-            {QU_COLLEGES.map((college) => (
-              <SelectItem key={college} value={college}>{college}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {errors.uniCollege && (
-          <p className="text-xs text-destructive">{errors.uniCollege}</p>
-        )}
-      </div>
+      </Field>
 
       {showOtherCollege && (
-        <div className="space-y-2">
-          <label className="text-sm font-medium" dir="rtl">{t('profileForm.collegeOther')}</label>
-          <Input
-            value={formData.uniCollegeOther}
-            onChange={(e) => handleChange('uniCollegeOther', e.target.value)}
-            placeholder={t('profileForm.collegeOther.placeholder')}
-            dir="rtl"
-            disabled={isSaving}
-            className={cn(errors.uniCollegeOther && 'border-destructive')}
-          />
-          {errors.uniCollegeOther && (
-            <p className="text-xs text-destructive">{errors.uniCollegeOther}</p>
-          )}
-        </div>
+        <Field id="college-other" label={t('profileForm.collegeOther')} error={errors.uniCollegeOther} className="lg:col-span-2">
+          <Input value={formData.uniCollegeOther} onChange={(e) => handleChange('uniCollegeOther', e.target.value)}
+            placeholder={t('profileForm.collegeOther.placeholder')} disabled={isSaving} />
+        </Field>
       )}
 
-      <div className="space-y-2">
-        <label className="text-sm font-medium" dir="rtl">{t('profileForm.email')}</label>
+      <Field id="email" label={t('profileForm.email')} hint={t(isEmailLocked ? 'profileForm.email.lockedHint' : 'profileForm.email.hint')} error={errors.personalEmail}>
         {isEmailLocked ? (
-          <div className="relative">
-            <Input
-              value={formData.personalEmail}
-              disabled
-              className="bg-muted/60 cursor-not-allowed text-muted-foreground border-dashed opacity-70 pr-16"
-              dir="ltr"
-            />
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs text-muted-foreground bg-background px-2 py-0.5 rounded border">
-              <Lock className="h-3 w-3" />
-              <span>{t('profileForm.locked')}</span>
-            </div>
-          </div>
+          <LockedValue>{formData.personalEmail}</LockedValue>
         ) : (
-          <Input
-            type="email"
-            value={formData.personalEmail}
-            onChange={(e) => handleChange('personalEmail', e.target.value)}
-            placeholder="example@example.com"
-            dir="ltr"
-            disabled={isSaving}
-            className={cn(errors.personalEmail && 'border-destructive')}
-          />
+          <Input type="email" autoComplete="email" value={formData.personalEmail} onChange={(e) => handleChange('personalEmail', e.target.value)}
+            placeholder="example@example.com" dir="ltr" disabled={isSaving} className="rtl:text-right" />
         )}
-        <p className="text-xs text-muted-foreground" dir="rtl">
-          {isEmailLocked ? t('profileForm.email.lockedHint') : t('profileForm.email.hint')}
-        </p>
-        {errors.personalEmail && (
-          <p className="text-xs text-destructive">{errors.personalEmail}</p>
-        )}
-      </div>
+      </Field>
 
-      <Button type="submit" className="w-full" disabled={!member || !isDirty || isSaving}>
-        {isSaving ? (
-          <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            {t('profileForm.saving')}
-          </>
-        ) : (
-          <>
-            <Save className="mr-2 h-4 w-4" />
-            {t('profileForm.save')}
-          </>
-        )}
-      </Button>
+      <Field id="uni-id" label={t('profileForm.uniId')}>
+        <LockedValue>{formData.uni_id || t('profileForm.uniId.notLinked')}</LockedValue>
+      </Field>
+
+      <div className="flex flex-wrap items-center justify-end gap-4 border-t border-line pt-5 lg:col-span-2">
+        {!isDirty && member ? <p className="flex-1 text-sm">{t('profileForm.allSaved')}</p> : null}
+        <Button type="submit" size="lg" className="max-md:w-full" disabled={!member || !isDirty || isSaving}>
+          {isSaving ? <Loader2 className="animate-spin" /> : null}
+          {t(isSaving ? 'profileForm.saving' : 'profileForm.save')}
+        </Button>
+      </div>
     </form>
+  )
+}
+
+/** A label, its control, and the line under it: what went wrong when something did, a hint otherwise. */
+function Field({ id, label, note, hint, error, className, children }: { id: string; label: string; note?: string; hint?: string; error?: string; className?: string; children: React.ReactElement<React.ComponentProps<'input'>> }) {
+  const line = error ?? hint
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="mb-2 block text-[15px] leading-6 font-bold text-foreground">
+        {label}
+        {note ? <span className="ms-2 text-sm font-medium text-ink-2">{note}</span> : null}
+      </label>
+      {children.type === Input ? React.cloneElement(children, { id, 'aria-invalid': !!error, 'aria-describedby': line ? `${id}-line` : undefined }) : children}
+      {line ? <p id={`${id}-line`} className={error ? 'mt-1.5 text-sm text-red-ink' : 'mt-1.5 text-sm'}>{line}</p> : null}
+    </div>
+  )
+}
+
+function LockedValue({ children }: { children: string }) {
+  return (
+    <p className="flex min-h-12 items-center gap-2.5 rounded-lg border border-dashed border-line-strong bg-surface-2 px-4 text-[15px]">
+      <Lock className="size-4 shrink-0 text-ink-3" aria-hidden="true" />
+      <bdi className="min-w-0 wrap-break-word">{children}</bdi>
+    </p>
   )
 }
