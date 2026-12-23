@@ -98,7 +98,7 @@ export function MembersRanking({ tabs, uniId, userName, semester }: { tabs: Reac
         </div>
       )}
 
-      {members.length > 0 ? <p className="mt-4 text-center text-[15px] text-balance">{t("leaderboard.ties")}</p> : null}
+      {listed.length > 0 || hasPodium ? <p className="mt-4 text-center text-[15px] text-balance">{t("leaderboard.ties")}</p> : null}
     </>
   )
 }

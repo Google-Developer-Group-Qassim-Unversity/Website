@@ -55,9 +55,10 @@ function setup({ missing = false, failSave = false, saveStatus = 503, metadataFa
       success: message => calls.success.push(message),
       error: message => calls.errors.push(message), warning: message => calls.warnings.push(message),
     } },
-    'lucide-react': { Loader2: 'Loader2', Lock: 'Lock', Save: 'Save' },
+    'lucide-react': { Loader2: 'Loader2', Lock: 'Lock' },
     '@/components/ui/button': component('Button'),
     '@/components/ui/input': component('Input'),
+    '@/components/ui/skeleton': component('Skeleton'),
     '@/components/ui/select': Object.fromEntries(['Select','SelectContent','SelectItem','SelectTrigger','SelectValue'].map(v => [v,v])),
     '@/lib/actions': {
       updateClerkMetadata: async data => { calls.metadata.push(data); return metadataFails ? { error: 'Sync failed' } : {} },
@@ -75,8 +76,8 @@ function setup({ missing = false, failSave = false, saveStatus = 503, metadataFa
       },
     }) },
     '@/lib/api/errors': { ApiError },
-    '@/lib/utils': { cn: (...args) => args.filter(Boolean).join(' ') },
-    'react-i18next': { useTranslation: () => ({ t: key => key }) },
+    '@/lib/constants': { GRADUATED_LEVEL: 11, QU_COLLEGES: ['كلية الحاسب'], UNI_LEVELS: [6, 7, 11] },
+    'react-i18next': { useTranslation: () => ({ t: key => key, i18n: { dir: () => 'rtl' } }) },
     '@/lib/i18n-client': {},
   }
   const module = { exports: {} }
@@ -103,16 +104,18 @@ function find(tree, predicate) {
   }
 }
 
+const publicName = tree => find(find(tree, node => node.props.id === 'public-name'), node => node.type === 'Input')
+
 test('profile displays persisted full and public names rather than stale sign-in metadata', () => {
   const { render } = setup()
   const tree = render()
   assert.ok(find(tree, node => node.type === 'Input' && node.props.value === 'Official Full Name'))
-  assert.equal(find(tree, node => node.props.id === 'public-name').props.value, 'Chosen Public Alias')
+  assert.equal(publicName(tree).props.value, 'Chosen Public Alias')
 })
 
 test('editing only public name saves it independently without changing sign-in metadata or wallet name', async () => {
   const { render, calls } = setup()
-  find(render(), node => node.props.id === 'public-name').props.onChange({ target: { value: '  New Public Alias  ' } })
+  publicName(render()).props.onChange({ target: { value: '  New Public Alias  ' } })
   await render().props.onSubmit({ preventDefault() {} })
   assert.equal(calls.patches.length, 1)
   assert.equal(calls.patches[0].public_name, 'New Public Alias')
@@ -124,7 +127,7 @@ test('editing only public name saves it independently without changing sign-in m
 
 test('failed member save leaves edits available and never reports success or updates sign-in metadata', async () => {
   const { render, calls } = setup({ failSave: true })
-  find(render(), node => node.props.id === 'public-name').props.onChange({ target: { value: 'Unsaved Alias' } })
+  publicName(render()).props.onChange({ target: { value: 'Unsaved Alias' } })
   await render().props.onSubmit({ preventDefault() {} })
   assert.equal(calls.success.length, 0)
   assert.equal(calls.metadata.length, 0)
@@ -136,7 +139,7 @@ test('missing membership explains the problem and disables saving', () => {
   const { render } = setup({ missing: true })
   const tree = render()
   assert.ok(find(tree, node => node.props.role === 'alert'))
-  assert.equal(find(tree, node => node.props.id === 'public-name').props.disabled, true)
+  assert.equal(publicName(tree).props.disabled, true)
   assert.equal(find(tree, node => node.type === 'Button' && node.props.type === 'submit').props.disabled, true)
 })
 
@@ -155,16 +158,16 @@ test('editing full name preserves the chosen public name and syncs sign-in detai
 
 test('whitespace-only public name blocks both writes', async () => {
   const { render, calls } = setup()
-  find(render(), node => node.props.id === 'public-name').props.onChange({ target: { value: '   ' } })
+  publicName(render()).props.onChange({ target: { value: '   ' } })
   await render().props.onSubmit({ preventDefault() {} })
   assert.equal(calls.patches.length, 0)
   assert.equal(calls.metadata.length, 0)
-  assert.ok(find(render(), node => node.type === 'p' && node.props.children === 'profileForm.errors.publicNameRequired'))
+  assert.ok(find(render(), node => node.props.error === 'profileForm.errors.publicNameRequired'))
 })
 
 test('email conflict keeps edits and reports the actionable conflict without updating sign-in details', async () => {
   const { render, calls } = setup({ failSave: true, saveStatus: 409 })
-  find(render(), node => node.props.id === 'public-name').props.onChange({ target: { value: 'New Alias' } })
+  publicName(render()).props.onChange({ target: { value: 'New Alias' } })
   await render().props.onSubmit({ preventDefault() {} })
   assert.equal(calls.errors[0], 'profileForm.toast.emailConflict')
   assert.equal(calls.metadata.length, 0)
