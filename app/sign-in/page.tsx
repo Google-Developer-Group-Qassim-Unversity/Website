@@ -11,7 +11,8 @@ import { REGEXP_ONLY_DIGITS } from 'input-otp'
 import { AlertCircle, Loader2, RefreshCw } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { AuthCard } from '@/components/auth-card'
+import { UniversityIdInput } from '@/components/university-id-input'
 import { Input } from '@/components/ui/input'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
 import { Label } from '@/components/ui/label'
@@ -287,116 +288,96 @@ function SignInContent() {
   const busy = loading || googleLoading
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-surface-2 px-4 py-10 sm:px-6">
-      <Card className="w-full max-w-[440px] gap-7 overflow-hidden border-border/70 py-0 shadow-lg">
-        <CardHeader className="gap-3 px-6 pt-8 text-center sm:px-8">
-          <div className="mb-1 flex justify-center"><img src="/GDG.svg" alt="GDG Logo" width={76} height={76} /></div>
-          <CardTitle className="text-2xl leading-snug font-bold">{t(step === 'new-account' || step === 'missing-fields' ? 'auth.entry.newAccountTitle' : 'auth.entry.title')}</CardTitle>
-          <CardDescription className="leading-6">
-            {verifying
-              ? t(step === 'mfa' ? 'auth.entry.mfaDescription' : 'auth.entry.codeDescription')
-              : t(step === 'new-account' ? 'auth.entry.newAccountDescription' : step === 'missing-fields' ? 'auth.entry.missingFieldsDescription' : step === 'password-sign-in' ? 'auth.entry.passwordDescription' : 'auth.entry.description')}
-          </CardDescription>
-          {email && (verifying || step === 'new-account' || step === 'password-sign-in') && <p dir="ltr" className="mx-auto max-w-full rounded-md bg-muted px-3 py-1.5 text-sm text-foreground break-all">{email}</p>}
-        </CardHeader>
-        <CardContent className={step === 'identifier' ? 'px-6 sm:px-8' : 'px-6 pb-8 sm:px-8'}>
-          {error && <Alert variant="destructive" className="mb-4"><AlertCircle className="h-4 w-4" /><AlertDescription>{error}</AlertDescription></Alert>}
+    <AuthCard
+      title={t(step === 'new-account' || step === 'missing-fields' ? 'auth.entry.newAccountTitle' : 'auth.entry.title')}
+      description={verifying
+        ? t(step === 'mfa' ? 'auth.entry.mfaDescription' : 'auth.entry.codeDescription')
+        : t(step === 'new-account' ? 'auth.entry.newAccountDescription' : step === 'missing-fields' ? 'auth.entry.missingFieldsDescription' : step === 'password-sign-in' ? 'auth.entry.passwordDescription' : 'auth.entry.description')}
+      email={email && (verifying || step === 'new-account' || step === 'password-sign-in') ? email : undefined}
+    >
+      {error && <Alert variant="destructive" className="mb-4"><AlertCircle className="h-4 w-4" /><AlertDescription>{error}</AlertDescription></Alert>}
 
-          {step === 'identifier' && <>
-            <Button type="button" variant="outline" className="h-11 w-full" disabled={busy} onClick={startGoogle}>
-              {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon className="h-4 w-4" />}
-              {t('auth.signIn.continueWithGoogle')}
-            </Button>
-            <div className="relative my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" /><span>{t('auth.signIn.orContinueWith')}</span><span className="h-px flex-1 bg-border" /></div>
-            <form onSubmit={continueWithId} className="space-y-6">
-              <div className="space-y-3">
-                <Label htmlFor="universityId" className="block leading-6">{t('auth.signIn.universityId')}</Label>
-                <div dir="ltr" className="flex h-11 items-center overflow-hidden rounded-md border border-input bg-background shadow-xs transition-shadow focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50">
-                  <Input
-                    id="universityId"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={9}
-                    autoComplete="username"
-                    dir="ltr"
-                    className="h-full min-w-0 flex-1 rounded-none border-0 text-left tracking-wide shadow-none focus-visible:ring-0"
-                    value={universityId}
-                    onChange={event => {
-                      if (/^\d{0,9}$/.test(event.target.value)) setUniversityId(event.target.value)
-                    }}
-                    placeholder={t('auth.signIn.universityIdPlaceholder')}
-                    disabled={busy}
-                    required
-                  />
-                  <span className="flex h-full shrink-0 items-center border-s border-input px-3 text-sm text-muted-foreground">@qu.edu.sa</span>
-                </div>
-              </div>
-              <div id="clerk-captcha" />
-              <Button type="submit" className="h-11 w-full" disabled={busy}>
-                {loading && <Loader2 className="h-4 w-4 animate-spin" />}{t('auth.entry.continue')}
-              </Button>
-            </form>
-          </>}
+      {step === 'identifier' && <>
+        <Button type="button" variant="outline" size="lg" className="w-full" disabled={busy} onClick={startGoogle}>
+          {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon className="h-4 w-4" />}
+          {t('auth.signIn.continueWithGoogle')}
+        </Button>
+        <div className="relative my-6 flex items-center gap-3 text-[15px]"><span className="h-px flex-1 bg-line" /><span>{t('auth.signIn.orContinueWith')}</span><span className="h-px flex-1 bg-line" /></div>
+        <form onSubmit={continueWithId} className="space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="universityId" className="block text-[15px] leading-6 font-bold text-foreground">{t('auth.signIn.universityId')}</Label>
+            <UniversityIdInput
+              id="universityId"
+              value={universityId}
+              onChange={setUniversityId}
+              placeholder={t('auth.signIn.universityIdPlaceholder')}
+              disabled={busy}
+              required
+            />
+          </div>
+          <div id="clerk-captcha" />
+          <Button type="submit" size="lg" className="w-full" disabled={busy}>
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}{t('auth.entry.continue')}
+          </Button>
+        </form>
+      </>}
 
-          {step === 'password-sign-in' && <form onSubmit={signInWithPassword} className="space-y-6">
-            <div className="space-y-3">
-              <Label htmlFor="signInPassword" className="block leading-6">{t('auth.signIn.password')}</Label>
-              <PasswordInput id="signInPassword" autoComplete="current-password" className="h-11" value={password} onChange={event => setPassword(event.target.value)} disabled={loading} required />
-            </div>
-            <Button type="submit" className="h-11 w-full" disabled={loading}>{loading && <Loader2 className="h-4 w-4 animate-spin" />}{t('auth.signIn.submit')}</Button>
-          </form>}
+      {step === 'password-sign-in' && <form onSubmit={signInWithPassword} className="space-y-6">
+        <div className="space-y-2">
+          <Label htmlFor="signInPassword" className="block text-[15px] leading-6 font-bold text-foreground">{t('auth.signIn.password')}</Label>
+          <PasswordInput id="signInPassword" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} disabled={loading} required />
+        </div>
+        <Button type="submit" size="lg" className="w-full" disabled={loading}>{loading && <Loader2 className="h-4 w-4 animate-spin" />}{t('auth.signIn.submit')}</Button>
+      </form>}
 
-          {verifying && <form onSubmit={verifyCode} className="space-y-6">
-            <div className="space-y-4">
-              <Label htmlFor="verificationCode" className="block leading-6">{t('auth.verification.verificationCode')}</Label>
-              <InputOTP
-                id="verificationCode"
-                aria-label={t('auth.verification.verificationCode')}
-                maxLength={6}
-                pattern={REGEXP_ONLY_DIGITS}
-                autoComplete="one-time-code"
-                value={code}
-                onChange={setCode}
-                disabled={loading}
-                dir="ltr"
-                containerClassName="justify-center"
-              >
-                <InputOTPGroup>
-                  <InputOTPSlot index={0} />
-                  <InputOTPSlot index={1} />
-                  <InputOTPSlot index={2} />
-                  <InputOTPSlot index={3} />
-                  <InputOTPSlot index={4} />
-                  <InputOTPSlot index={5} />
-                </InputOTPGroup>
-              </InputOTP>
-            </div>
-            <div className="space-y-2">
-              <Button type="submit" className="h-11 w-full" disabled={loading || code.length !== 6}>{loading && <Loader2 className="h-4 w-4 animate-spin" />}{t('auth.verification.submit')}</Button>
-              <Button type="button" variant="link" className="w-full" onClick={resendCode} disabled={loading || cooldown > 0}>
-                <RefreshCw className="h-4 w-4" />{cooldown > 0 ? t('auth.verification.resendCountdown', { countdown: cooldown }) : t('auth.verification.resend')}
-              </Button>
-            </div>
-          </form>}
+      {verifying && <form onSubmit={verifyCode} className="space-y-6">
+        <div className="space-y-4">
+          <Label htmlFor="verificationCode" className="block text-[15px] leading-6 font-bold text-foreground">{t('auth.verification.verificationCode')}</Label>
+          <InputOTP
+            id="verificationCode"
+            aria-label={t('auth.verification.verificationCode')}
+            maxLength={6}
+            pattern={REGEXP_ONLY_DIGITS}
+            autoComplete="one-time-code"
+            value={code}
+            onChange={setCode}
+            disabled={loading}
+            dir="ltr"
+            containerClassName="justify-center"
+          >
+            <InputOTPGroup>
+              <InputOTPSlot index={0} />
+              <InputOTPSlot index={1} />
+              <InputOTPSlot index={2} />
+              <InputOTPSlot index={3} />
+              <InputOTPSlot index={4} />
+              <InputOTPSlot index={5} />
+            </InputOTPGroup>
+          </InputOTP>
+        </div>
+        <div className="space-y-2">
+          <Button type="submit" size="lg" className="w-full" disabled={loading || code.length !== 6}>{loading && <Loader2 className="h-4 w-4 animate-spin" />}{t('auth.verification.submit')}</Button>
+          <Button type="button" variant="link" className="w-full" onClick={resendCode} disabled={loading || cooldown > 0}>
+            <RefreshCw className="h-4 w-4" />{cooldown > 0 ? t('auth.verification.resendCountdown', { countdown: cooldown }) : t('auth.verification.resend')}
+          </Button>
+        </div>
+      </form>}
 
-          {step === 'new-account' && <form onSubmit={createAccount} className="space-y-6">
-            <div className="space-y-3"><Label htmlFor="password" className="block leading-6">{t('auth.entry.password')}</Label><PasswordInput id="password" autoComplete="new-password" className="h-11" value={password} onChange={event => setPassword(event.target.value)} disabled={loading} required /></div>
-            <div id="clerk-captcha" />
-            <Button type="submit" className="h-11 w-full" disabled={loading}>{loading && <Loader2 className="h-4 w-4 animate-spin" />}{t('auth.entry.createAccount')}</Button>
-          </form>}
+      {step === 'new-account' && <form onSubmit={createAccount} className="space-y-6">
+        <div className="space-y-2"><Label htmlFor="password" className="block text-[15px] leading-6 font-bold text-foreground">{t('auth.entry.password')}</Label><PasswordInput id="password" autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} disabled={loading} required /></div>
+        <div id="clerk-captcha" />
+        <Button type="submit" size="lg" className="w-full" disabled={loading}>{loading && <Loader2 className="h-4 w-4 animate-spin" />}{t('auth.entry.createAccount')}</Button>
+      </form>}
 
-          {step === 'missing-fields' && <form onSubmit={completeMissingFields} className="space-y-6">
-            {signUp.missingFields.includes('first_name') && <div className="space-y-3"><Label htmlFor="firstName" className="block leading-6">{t('auth.entry.firstName')}</Label><Input id="firstName" className="h-11" value={firstName} onChange={event => setFirstName(event.target.value)} required /></div>}
-            {signUp.missingFields.includes('last_name') && <div className="space-y-3"><Label htmlFor="lastName" className="block leading-6">{t('auth.entry.lastName')}</Label><Input id="lastName" className="h-11" value={lastName} onChange={event => setLastName(event.target.value)} required /></div>}
-            {signUp.missingFields.includes('username') && <div className="space-y-3"><Label htmlFor="username" className="block leading-6">{t('auth.entry.username')}</Label><Input id="username" className="h-11" value={username} onChange={event => setUsername(event.target.value)} required /></div>}
-            {signUp.missingFields.includes('legal_accepted') && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={legalAccepted} onChange={event => setLegalAccepted(event.target.checked)} required />{t('auth.entry.acceptTerms')}</label>}
-            <div id="clerk-captcha" />
-            <Button type="submit" className="h-11 w-full" disabled={loading}>{loading && <Loader2 className="h-4 w-4 animate-spin" />}{t('auth.entry.createAccount')}</Button>
-          </form>}
-        </CardContent>
-        {(step === 'identifier' || step === 'password-sign-in') && <CardFooter className="justify-center px-6 pb-8 text-sm sm:px-8"><Link href={withRedirectParam('/forgot-password', redirectParam)} className="text-primary hover:underline">{t('auth.signIn.forgotPassword')}</Link></CardFooter>}
-      </Card>
-    </div>
+      {step === 'missing-fields' && <form onSubmit={completeMissingFields} className="space-y-6">
+        {signUp.missingFields.includes('first_name') && <div className="space-y-2"><Label htmlFor="firstName" className="block text-[15px] leading-6 font-bold text-foreground">{t('auth.entry.firstName')}</Label><Input id="firstName" value={firstName} onChange={event => setFirstName(event.target.value)} required /></div>}
+        {signUp.missingFields.includes('last_name') && <div className="space-y-2"><Label htmlFor="lastName" className="block text-[15px] leading-6 font-bold text-foreground">{t('auth.entry.lastName')}</Label><Input id="lastName" value={lastName} onChange={event => setLastName(event.target.value)} required /></div>}
+        {signUp.missingFields.includes('username') && <div className="space-y-2"><Label htmlFor="username" className="block text-[15px] leading-6 font-bold text-foreground">{t('auth.entry.username')}</Label><Input id="username" value={username} onChange={event => setUsername(event.target.value)} required /></div>}
+        {signUp.missingFields.includes('legal_accepted') && <label className="flex items-center gap-2 text-[15px]"><input type="checkbox" className="size-5 accent-blue" checked={legalAccepted} onChange={event => setLegalAccepted(event.target.checked)} required />{t('auth.entry.acceptTerms')}</label>}
+        <div id="clerk-captcha" />
+        <Button type="submit" size="lg" className="w-full" disabled={loading}>{loading && <Loader2 className="h-4 w-4 animate-spin" />}{t('auth.entry.createAccount')}</Button>
+      </form>}
+      {(step === 'identifier' || step === 'password-sign-in') && <p className="mt-3 text-center"><Link href={withRedirectParam('/forgot-password', redirectParam)} className="inline-flex min-h-11 items-center font-bold text-blue underline-offset-4 hover:underline">{t('auth.signIn.forgotPassword')}</Link></p>}
+    </AuthCard>
   )
 }

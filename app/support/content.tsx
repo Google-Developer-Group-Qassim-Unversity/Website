@@ -1,5 +1,6 @@
 import { Instagram, Mail, Send, Twitter } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { LegalLink, LegalList, LegalSection } from "@/components/legal-page"
 import { CLUB_EMAIL, clubEmailHref } from "@/lib/club-contact"
 
@@ -16,27 +17,25 @@ const SOCIAL: readonly { href: string; icon: LucideIcon; ar: string; en: string 
 
 function ContactCard({ lang, subject, lead }: { lang: "ar" | "en"; subject: string; lead: string }) {
   return (
-    <div className="rounded-xl border border-line bg-surface-2 p-4 space-y-3">
-      <p className="text-ink-2">{lead}</p>
-      <a
-        href={clubEmailHref(subject)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-blue/85 transition-colors"
-      >
-        <Mail className="h-4 w-4 shrink-0" />
-        <span dir="ltr">{CLUB_EMAIL}</span>
-      </a>
+    <div className="flex flex-col gap-4">
+      <p>{lead}</p>
       <ul className="flex flex-wrap gap-2">
+        <li>
+          <Button asChild size="lg">
+            <a href={clubEmailHref(subject)}>
+              <Mail />
+              <span dir="ltr">{CLUB_EMAIL}</span>
+            </a>
+          </Button>
+        </li>
         {SOCIAL.map(({ href, icon: Icon, ar, en }) => (
           <li key={href}>
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink-2 hover:text-foreground hover:border-line-strong transition-colors"
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              {lang === "ar" ? ar : en}
-            </a>
+            <Button asChild size="lg" variant="outline">
+              <a href={href} target="_blank" rel="noopener noreferrer">
+                <Icon />
+                {lang === "ar" ? ar : en}
+              </a>
+            </Button>
           </li>
         ))}
       </ul>

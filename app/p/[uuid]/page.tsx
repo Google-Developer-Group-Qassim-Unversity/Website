@@ -8,23 +8,12 @@ import {
   WalletCardData,
   ProfileSocialLink,
 } from "@/lib/wallet-themes"
+import { InitialAvatar } from "@/components/leaderboard"
+import { NoticeCard } from "@/components/notice-card"
+import { RibbonBand } from "@/components/ribbon"
+import { SectionHeader } from "@/components/section-header"
 import { Button } from "@/components/ui/button"
-import {
-  ExternalLink,
-  Globe,
-  Mail,
-  Phone,
-  GraduationCap,
-  Sparkles,
-  Edit3,
-  Linkedin,
-  Github,
-  Twitter,
-  Instagram,
-  Send,
-  MessageSquare,
-  ShieldCheck,
-} from "lucide-react"
+import { ExternalLink, Github, Globe, Instagram, Linkedin, Mail, MessageSquare, Phone, Send, Twitter, UserX } from "lucide-react"
 
 export default function PublicProfilePage() {
   const params = useParams()
@@ -67,19 +56,19 @@ export default function PublicProfilePage() {
   const getPlatformIcon = (platform: string) => {
     switch (platform) {
       case "linkedin":
-        return <Linkedin className="w-5 h-5 text-blue" />
+        return <Linkedin className="size-5 text-blue" />
       case "github":
-        return <Github className="w-5 h-5 text-foreground" />
+        return <Github className="size-5 text-foreground" />
       case "x":
-        return <Twitter className="w-5 h-5 text-foreground" />
+        return <Twitter className="size-5 text-foreground" />
       case "instagram":
-        return <Instagram className="w-5 h-5 text-red" />
+        return <Instagram className="size-5 text-red" />
       case "telegram":
-        return <Send className="w-5 h-5 text-blue" />
+        return <Send className="size-5 text-blue" />
       case "discord":
-        return <MessageSquare className="w-5 h-5 text-blue" />
+        return <MessageSquare className="size-5 text-blue" />
       default:
-        return <Globe className="w-5 h-5 text-green" />
+        return <Globe className="size-5 text-green" />
     }
   }
 
@@ -104,26 +93,31 @@ export default function PublicProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center p-4">
-        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-sm font-semibold text-muted-foreground">جاري تحميل الملف الشخصي...</p>
+      <div className="page" role="status" aria-label="جاري تحميل الملف الشخصي">
+        <div className="mx-auto max-w-[620px] pt-2 lg:pt-8">
+          <div className="flex flex-col items-center overflow-hidden rounded-4xl bg-card pb-8 shadow-card">
+            <RibbonBand />
+            <span className="-mt-5 size-24 animate-pulse rounded-full bg-surface-3" />
+            <span className="mt-6 h-8 w-52 animate-pulse rounded-full bg-surface-3" />
+            <span className="mt-4 h-5 w-72 max-w-[80%] animate-pulse rounded-full bg-surface-2" />
+          </div>
+        </div>
       </div>
     )
   }
 
   if (!card) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center p-4 text-center space-y-4" dir="rtl">
-        <div className="w-16 h-16 rounded-full bg-red-soft flex items-center justify-center text-red text-2xl font-bold">
-          !
+      <div className="page pt-8" dir="rtl">
+        <div className="mx-auto max-w-[620px]">
+          <NoticeCard
+            as="h1"
+            icon={UserX}
+            title="ما لقينا هذا الملف"
+            text="ممكن يكون الرابط تغير أو فيه خطأ."
+            action={<Button asChild><Link href="/wallet">أنشئ بطاقتك</Link></Button>}
+          />
         </div>
-        <h2 className="text-2xl font-black text-foreground">عذراً، الملف الشخصي غير موجود</h2>
-        <p className="text-sm text-muted-foreground max-w-sm">
-          قد يكون الرابط غير صحيح أو تم تحديثه.
-        </p>
-        <Link href="/wallet">
-          <Button className="font-bold rounded-xl shadow-md">أنشئ بطاقتك وملفك الآن 🚀</Button>
-        </Link>
       </div>
     )
   }
@@ -134,171 +128,86 @@ export default function PublicProfilePage() {
   const showAcademic = card.visibility?.showAcademic !== false && (card.institution || card.major)
   const showBio = Boolean(card.visibility?.showBio !== false && card.bio)
 
-  const initials = card.fullName
-    .split(" ")
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join("")
+  const links = card.socialLinks || []
+  const contacts = [
+    showEmail && card.email ? { icon: Mail, label: "البريد الإلكتروني", value: card.email, href: `mailto:${card.email}` } : null,
+    showPhone && card.phone
+      ? { icon: Phone, label: "واتساب", value: `${card.countryCode || "+966"} ${card.phone}`, href: `https://wa.me/966${card.phone.replace(/^0/, "")}` }
+      : null,
+  ].filter((contact) => contact !== null)
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] py-12 px-4 sm:px-6 " dir="rtl">
-      <div className="max-w-lg mx-auto space-y-8">
-        {/* ================= CLEAN MODERN BIO / PORTFOLIO VIEW ================= */}
-        <div className="space-y-6 animate-in fade-in-50 duration-200">
-          {/* Profile Hero Card */}
-          <div className="bg-card border border-border/80 rounded-3xl p-6 sm:p-8 shadow-xs text-center space-y-4 relative overflow-hidden">
-            <div className="absolute inset-x-0 top-0 h-24 bg-blue-soft pointer-events-none" />
+    <div className="page" dir="rtl" lang="ar">
+      <div className="mx-auto flex max-w-[620px] flex-col gap-10 pt-2 lg:pt-8">
+        <header className="overflow-hidden rounded-4xl bg-card pb-8 text-center shadow-card">
+          <RibbonBand />
+          <InitialAvatar name={card.fullName} seed={card.fullName.length} className="mx-auto -mt-5 size-24 text-[40px] shadow-[0_0_0_7px_var(--card)]" />
+          <h1 className="mt-4 px-5 text-3xl leading-tight font-black wrap-break-word text-foreground lg:text-4xl"><bdi>{card.fullName}</bdi></h1>
+          {showAcademic ? (
+            <p className="mt-1.5 px-5 text-[17px] leading-7">
+              {/* The college stands in for a missing major, so the two can be the same. */}
+              {[...new Set([card.institution || "جامعة القصيم", card.major, card.studyYearOrLevel])].filter(Boolean).join("، ")}
+            </p>
+          ) : null}
+          {showBio ? <p className="mx-auto mt-4 max-w-[46ch] px-5 text-[17px] leading-7.5 whitespace-pre-line text-foreground"><bdi>{card.bio}</bdi></p> : null}
+        </header>
 
-            {/* Avatar Initials with Verified Badge */}
-            <div className="relative mx-auto w-24 h-24 rounded-full bg-blue p-1 shadow-lg">
-              <div className="w-full h-full rounded-full bg-card flex items-center justify-center text-2xl font-black text-primary">
-                {initials || "GDG"}
-              </div>
-              <div className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-green border-2 border-card flex items-center justify-center text-primary-foreground text-[10px]" title="عضو موثق">
-                ✓
-              </div>
-            </div>
+        {contacts.length ? (
+          <section>
+            <SectionHeader title="التواصل" />
+            <ul className="overflow-hidden rounded-4xl bg-card shadow-card">
+              {contacts.map(({ icon: Icon, label, value, href }) => (
+                <LinkRow key={href} href={href} icon={<Icon className="size-5 text-blue" />} title={label} detail={value} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
-            {/* Name & Academic Title */}
-            <div className="space-y-2 relative">
-              <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
-                {card.fullName}
-              </h1>
-
-              {showAcademic && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 text-xs font-semibold text-muted-foreground border">
-                  <GraduationCap className="w-3.5 h-3.5 text-primary" />
-                  <span>
-                    {card.institution || "جامعة القصيم"}
-                    {card.major ? ` · ${card.major}` : ""}
-                    {card.studyYearOrLevel ? ` · ${card.studyYearOrLevel}` : ""}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Bio Description */}
-            {showBio && (
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-md mx-auto pt-1 font-medium">
-                {card.bio}
-              </p>
-            )}
-          </div>
-
-          {/* Direct Contact Info (if owner permitted) */}
-          {(showEmail || showPhone) && (
-            <div className="space-y-2.5">
-              <div className="text-xs font-bold text-muted-foreground px-1">معلومات التواصل المباشرة</div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {showEmail && card.email && (
-                  <a
-                    href={`mailto:${card.email}`}
-                    className="p-3.5 bg-card border rounded-2xl flex items-center justify-between hover:bg-accent transition-all group shadow-xs"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-xl bg-blue-soft text-blue flex items-center justify-center shrink-0">
-                        <Mail className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0 text-right">
-                        <div className="text-[10px] text-muted-foreground font-medium">البريد الإلكتروني</div>
-                        <div className="text-xs font-mono font-bold text-foreground truncate" dir="ltr">
-                          {card.email}
-                        </div>
-                      </div>
-                    </div>
-                    <ExternalLink className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-                  </a>
-                )}
-
-                {showPhone && card.phone && (
-                  <a
-                    href={`https://wa.me/966${card.phone.replace(/^0/, "")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-3.5 bg-card border rounded-2xl flex items-center justify-between hover:bg-accent transition-all group shadow-xs"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-xl bg-green-soft text-green flex items-center justify-center shrink-0">
-                        <Phone className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0 text-right">
-                        <div className="text-[10px] text-muted-foreground font-medium">واتساب / جوال</div>
-                        <div className="text-xs font-mono font-bold text-foreground truncate" dir="ltr">
-                          {card.countryCode || "+966"} {card.phone}
-                        </div>
-                      </div>
-                    </div>
-                    <ExternalLink className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-                  </a>
-                )}
-              </div>
-            </div>
+        <section>
+          <SectionHeader title="الروابط" />
+          {links.length ? (
+            <ul className="overflow-hidden rounded-4xl bg-card shadow-card">
+              {links.map((link) => (
+                <LinkRow
+                  key={link.id}
+                  href={link.url.startsWith("http") ? link.url : `https://${link.url}`}
+                  icon={getPlatformIcon(link.platform)}
+                  title={link.label || getPlatformDefaultName(link.platform)}
+                  detail={link.url}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p>ما فيه روابط للحين.</p>
           )}
+        </section>
 
-          {/* Social Links & Websites Grid */}
-          <div className="space-y-2.5">
-            <div className="text-xs font-bold text-muted-foreground px-1">الروابط وحسابات التواصل</div>
-            {(card.socialLinks || []).length > 0 ? (
-              <div className="grid gap-2.5">
-                {(card.socialLinks || []).map((link) => (
-                  <a
-                    key={link.id}
-                    href={link.url.startsWith("http") ? link.url : `https://${link.url}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-4 bg-card border border-border/80 hover:border-primary/50 hover:shadow-md rounded-2xl flex items-center justify-between transition-all group active:scale-[0.99]"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-muted/60 flex items-center justify-center shrink-0 group-hover:bg-primary/10 transition-colors">
-                        {getPlatformIcon(link.platform)}
-                      </div>
-                      <div className="min-w-0 text-right">
-                        <div className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
-                          {link.label || getPlatformDefaultName(link.platform)}
-                        </div>
-                        <div className="text-[11px] text-muted-foreground font-mono truncate max-w-[280px]" dir="ltr">
-                          {link.url}
-                        </div>
-                      </div>
-                    </div>
-                    <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0 mr-2" />
-                  </a>
-                ))}
-              </div>
-            ) : (
-              <div className="p-6 bg-card border rounded-2xl text-center space-y-1">
-                <Globe className="w-6 h-6 text-muted-foreground mx-auto opacity-50" />
-                <div className="text-xs font-bold text-foreground">لا توجد روابط مضافة حالياً</div>
-                <p className="text-[11px] text-muted-foreground">صاحب هذا الملف لم يقم بإضافة روابط خارجية بعد.</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* ================= GDG OFFICIAL DYNAMIC FOOTER CTA ================= */}
-        <div className="pt-4 pb-2 text-center space-y-3 border-t border-border/60">
-          <p className="text-xs sm:text-sm font-semibold text-muted-foreground leading-relaxed">
-            بطاقة عضوية رقمية معتمدة من نادي قوقل للطلبة المطورين بجامعة القصيم.
-          </p>
-          <div>
-            {isSignedIn ? (
-              <Link href="/p/editor">
-                <Button className="h-11 px-6 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md transition-all gap-2 cursor-pointer">
-                  <Edit3 className="w-4 h-4" />
-                  <span>تعديل ملفك الشخصي وروابطك</span>
-                </Button>
-              </Link>
-            ) : (
-              <Link href="/wallet">
-                <Button className="h-11 px-6 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md transition-all gap-2 cursor-pointer">
-                  <Sparkles className="w-4 h-4" />
-                  <span>انضم إلى النادي وأنشئ بطاقتك وملفك الشخصي</span>
-                </Button>
-              </Link>
-            )}
-          </div>
+        <div className="flex flex-col items-center gap-4 text-center">
+          <p>بطاقة عضوية رقمية معتمدة من نادي قوقل للطلبة المطورين بجامعة القصيم.</p>
+          <Button asChild size="lg" variant={isSignedIn ? "outline" : "default"}>
+            {isSignedIn ? <Link href="/p/editor">عدّل ملفك وروابطك</Link> : <Link href="/wallet">انضم للنادي وأنشئ بطاقتك</Link>}
+          </Button>
         </div>
       </div>
     </div>
-  );
+  )
+}
+
+function LinkRow({ href, icon, title, detail }: { href: string; icon: React.ReactNode; title: string; detail: string }) {
+  return (
+    <li className="border-t border-line first:border-t-0">
+      <a
+        href={href}
+        {...(href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+        className="flex min-h-18 items-center gap-3.5 px-5 py-3 outline-none transition-colors hover:bg-surface-2 focus-visible:bg-surface-2"
+      >
+        <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-surface-2">{icon}</span>
+        <span className="min-w-0 flex-1">
+          <b className="block leading-6 text-foreground"><bdi>{title}</bdi></b>
+          <span dir="ltr" className="block truncate text-right text-[15px] leading-6">{detail}</span>
+        </span>
+        <ExternalLink className="size-4.5 shrink-0 text-ink-3" aria-hidden="true" />
+      </a>
+    </li>
+  )
 }
