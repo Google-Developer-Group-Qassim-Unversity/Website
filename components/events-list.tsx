@@ -11,11 +11,11 @@ import "../lib/i18n-client"
 interface EventsListProps {
   events: (ApiEventItem | ApiOpenEventItem)[]
   emptyMessage?: string
-  hideSignup?: boolean
+  past?: boolean
   headerSlot?: React.ReactNode
 }
 
-export function EventsList({ events, emptyMessage = "No events found", hideSignup = false, headerSlot }: EventsListProps) {
+export function EventsList({ events, emptyMessage = "No events found", past = false, headerSlot }: EventsListProps) {
   const { t } = useTranslation()
 
   const [searchQuery, setSearchQuery] = useState("")
@@ -71,7 +71,7 @@ export function EventsList({ events, emptyMessage = "No events found", hideSignu
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredEvents.map((event) => (
             // Event Card
-            <EventCard key={event.id} event={event} hideSignup={hideSignup} />
+            <EventCard key={event.id} event={event} past={past} />
           ))}
         </div>
       ) : (

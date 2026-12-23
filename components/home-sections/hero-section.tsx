@@ -1,48 +1,54 @@
 import Image from "next/image"
+import Link from "next/link"
+import { Smartphone } from "lucide-react"
+import { Ribbon } from "@/components/ribbon"
+import { Button } from "@/components/ui/button"
 import { getTranslation } from "@/lib/server-i18n"
 import type { Language } from "@/lib/translations"
+import { cn } from "@/lib/utils"
 
-interface HeroSectionProps {
-  lang: Language
+function Spark({ className }: { className: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className={cn("absolute max-lg:hidden", className)}>
+      <path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0Z" />
+    </svg>
+  )
 }
 
-export function HeroSection({ lang }: HeroSectionProps) {
-  const t = (key: string) => getTranslation(lang, key);
-
+/** The club's name in the biggest type on the site, the ribbon running behind its mascot. */
+export function HeroSection({ lang, hasEvents }: { lang: Language; hasEvents: boolean }) {
+  const t = (key: string) => getTranslation(lang, key)
   return (
-
-    <section className="page pt-12 md:pt-20 pb-8 md:pb-12">
-      
-      <div className="text-center space-y-6 max-w-4xl mx-auto">
-        {/* Logo with Version Badge */}
-        <div className="flex flex-col items-center gap-4 mb-6">
-          <div className="relative">
-            <Image
-              src="/gdg.png"
-              alt="GDG Logo"
-              width={512}
-              height={512}
-              className="w-16 h-16 md:w-20 md:h-20 object-contain"
-              unoptimized
-            />
-            {/* Simple Version 2.0 Badge */}
-            <div className="absolute -top-1 -right-1">
-              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-surface-2 border border-line-strong text-ink-2 font-semibold text-xs">
-                2.0
-              </span>
-            </div>
+    <section className="relative">
+      <Ribbon
+        box={[1800, 640]}
+        stroke={38}
+        d="M 1880 470 C 1740 560, 1500 556, 1290 536 C 1090 516, 950 540, 850 450 C 770 378, 740 250, 610 220 C 500 196, 420 270, 440 350 C 462 436, 590 430, 600 326 C 610 210, 440 130, 290 190 C 150 246, 90 330, -80 300"
+        className="absolute -top-12.5 left-1/2 -z-10 h-160 w-[1800px] max-w-none -translate-x-1/2 md:max-lg:-top-28 max-[1000px]:rtl:-translate-x-[59.5%] max-[1000px]:ltr:-translate-x-[40.5%]"
+      />
+      <div className="page grid items-center gap-x-5 pt-2 md:min-h-112 md:grid-cols-[1.45fr_1fr] md:pt-3">
+        <div className="max-md:pt-1">
+          <h1 className="text-[min(11.2vw,44px)] leading-[1.18] font-black text-foreground ltr:text-[min(9.6vw,40px)] ltr:tracking-tight md:text-[clamp(44px,5.9vw,82px)]! md:leading-[1.14]">
+            <span className="block whitespace-nowrap">{t("hero.titleTop")}</span>
+            <span className="block whitespace-nowrap">{t("hero.titleBottom")}</span>
+          </h1>
+          <p className="mt-3 mb-5 max-w-[46ch] text-[17px] leading-7 text-ink-2 md:mt-3.5 md:mb-6.5 md:text-xl md:leading-8">{t("hero.lead")}</p>
+          <div className="flex flex-wrap gap-2.5">
+            <Button asChild size="lg" className="max-[380px]:px-4.5">
+              <Link href="/events">{t(hasEvents ? "hero.events" : "hero.pastEvents")}</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="max-[380px]:px-4.5">
+              <Link href="/app"><Smartphone />{t("hero.app")}</Link>
+            </Button>
           </div>
         </div>
-
-        {/* Main Heading */}
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground">
-          {t('hero.title.performance')}
-        </h1>
-
-        {/* Subheading */}
-        <p className="text-base md:text-lg text-ink-2 max-w-2xl mx-auto leading-relaxed">
-          {t('hero.subtitle')}
-        </p>
+        <div className="relative justify-self-center max-md:mt-7 max-md:-mb-2">
+          <Image src="/mascot-reading.webp" alt="" width={533} height={640} priority sizes="(max-width: 767px) 200px, 310px" className="h-auto w-50 md:w-58 lg:w-77.5 dark:[filter:drop-shadow(1.5px_0_0_#E8EAED)_drop-shadow(-1.5px_0_0_#E8EAED)_drop-shadow(0_1.5px_0_#E8EAED)_drop-shadow(0_-1.5px_0_#E8EAED)]" />
+          <Spark className="-start-[16%] top-[4%] size-8.5 text-[#F9AB00]" />
+          <Spark className="-end-[14%] top-[30%] size-5 text-[#F28B82]" />
+          <span aria-hidden="true" className="absolute -start-[18%] bottom-[22%] size-3.5 rounded-full bg-[#4285F4] max-lg:hidden" />
+          <span aria-hidden="true" className="absolute end-[2%] top-[2%] size-2.5 rounded-full bg-[#34A853] max-lg:hidden" />
+        </div>
       </div>
     </section>
   )
