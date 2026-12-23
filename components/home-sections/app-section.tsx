@@ -14,8 +14,8 @@ export async function AppSection({ lang }: { lang: Language }) {
 
   return (
     <section className="flex flex-col justify-between overflow-hidden rounded-4xl bg-[var(--feature)]">
+      <RibbonBand />
       <div className="dark contents text-ink-2">
-        <RibbonBand />
         <div className="flex items-end gap-7 p-6 pt-3 lg:p-10 lg:pt-2">
           <div className="min-w-0 flex-1">
             <h2 className="text-[26px] leading-9 font-extrabold text-foreground lg:text-[32px] lg:leading-11">{t("home.app.title")}</h2>
