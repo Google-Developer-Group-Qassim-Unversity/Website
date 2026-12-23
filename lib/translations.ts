@@ -4,6 +4,30 @@ export const resources = {
   en: {
     translation: {
       // Hero Section
+      "hero.titleTop": "Google Developer",
+      "hero.titleBottom": "Group on Campus",
+      "hero.lead": "Join our events, follow your points and climb the leaderboard.",
+      "hero.events": "See the events",
+      "hero.pastEvents": "See past events",
+      "hero.app": "Get the app",
+      "home.upcoming": "Upcoming events",
+      "home.next": "Next event",
+      "home.allEvents": "All events",
+      "home.noneTitle": "No events right now",
+      "home.noneText": "New ones show up here and in the app as soon as we publish them.",
+      "home.lately": "What we did lately",
+      "home.leaders": "Semester leaders",
+      "home.ranking": "Full ranking",
+      "home.noPoints": "The ranking starts with the semester's first event.",
+      "home.app.title": "The club on your phone",
+      "home.app.text": "Register for events, check in with a QR code and follow your points.",
+      "home.magazine": "The magazine",
+      "home.allIssues": "All issues",
+      "home.pages": "{n} pages",
+      "home.readIssue": "Read the issue",
+      "eventCard.open": "Open",
+      "eventCard.register": "Register",
+      "leaderboard.you": "You",
       "hero.title.performance": "GDG on Campus",
       "hero.subtitle": "Join our events, track your points, and climb to the top of the leaderboard! 🏆",
       "hero.viewAllMembers": "View All Members",
@@ -32,7 +56,7 @@ export const resources = {
       "leaderboard.viewAll": "View All",
       "leaderboard.specializedDepts": "Specialized departments",
       "leaderboard.administrativeDepts": "Administrative departments",
-      "leaderboard.points": "Points",
+      "leaderboard.points": "points",
       "leaderboard.viewDetails": "View Details",
       "leaderboard.details": "Details",
       "leaderboard.noMembersData": "No members data available",
@@ -149,7 +173,6 @@ export const resources = {
       "departments.specializedDesc": "Hands-on and technical teams",
 
       // Magazines Page
-      "magazines.backButton": "Back to Dashboard",
       "magazines.heading": "GDG Magazines",
       "magazines.noMagazines.title": "No magazines available",
       "magazines.noMagazines.desc": "Check back soon for new magazine releases featuring the latest in technology and development.",
@@ -159,15 +182,9 @@ export const resources = {
       "magazines.loadError.desc": "Something went wrong while fetching our magazine issues. Please try again.",
       "magazines.loadError.retry": "Try again",
       "magazines.reader.backToMagazines": "Back to Magazines",
-      "magazines.reader.title": "Magazine Reader",
       "magazines.reader.loading": "Loading reader...",
-      "magazines.reader.notFound": "Magazine not found",
 
       // Magazines Section (Home)
-      "magazines.section.title": "Latest Magazines",
-      "magazines.section.subtitle": "Explore our latest publications and stay updated with the community",
-      "magazines.section.viewAll": "View All",
-      "magazines.section.empty": "No magazines available yet",
 
       // Club Structure Section
       "clubStructure.title": "Our Club Structure",
@@ -314,7 +331,7 @@ export const resources = {
       "eventDetail.status.open": "Open for registration",
       "eventDetail.status.openShort": "Open",
       "eventDetail.status.opensSoon": "Registration opens soon",
-      "eventDetail.status.registrationClosed": "Registration closed",
+      "eventDetail.status.registrationClosed": "Closed",
       "eventDetail.status.openToJoin": "Open to join",
       "eventDetail.cancelledNoticeTitle": "Event Cancelled",
       "eventDetail.cancelledNoticeDescription": "This event has been cancelled. Registration and attendance are no longer available.",
@@ -567,13 +584,13 @@ export const resources = {
       "common.new": "New",
 
       // Wallet Section (Home)
-      "wallet.section.title": "Your Membership, in Your Pocket",
+      "wallet.section.title": "Your membership, in your pocket",
       "wallet.section.subtitle": "Your digital membership card is ready, add it to your phone wallet in seconds.",
       "wallet.section.feature.card": "A card with your name and the club's look",
       "wallet.section.feature.checkin": "One QR scan checks you in at events",
       "wallet.section.feature.walletApp": "Works with Apple Wallet & Google Wallet",
-      "wallet.section.cta": "Get Your Wallet Card",
-      "wallet.section.cta.view": "View Your Card",
+      "wallet.section.cta": "Get your card",
+      "wallet.section.cta.view": "See your card",
 
       // Sign Up Page
       "auth.signUp.badge": "New Account",
@@ -789,6 +806,29 @@ export const resources = {
   ar: {
     translation: {
       // Hero Section
+      "hero.titleTop": "مجموعة قوقل",
+      "hero.titleBottom": "للطلبة المطورين",
+      "hero.lead": "سجّل في فعالياتنا، وتابع نقاطك، وخلّك من المتصدرين.",
+      "hero.events": "شوف الفعاليات",
+      "hero.pastEvents": "فعالياتنا السابقة",
+      "hero.app": "حمّل التطبيق",
+      "home.upcoming": "الفعاليات القادمة",
+      "home.next": "الفعالية القادمة",
+      "home.allEvents": "كل الفعاليات",
+      "home.noneTitle": "ما فيه فعاليات الحين",
+      "home.noneText": "أول ما نعلن فعالية جديدة، تلقاها هنا وفي التطبيق.",
+      "home.lately": "آخر فعالياتنا",
+      "home.leaders": "متصدرو الفصل",
+      "home.ranking": "الترتيب كامل",
+      "home.noPoints": "الترتيب يبدأ مع أول فعالية في الفصل.",
+      "home.app.title": "النادي في جوالك",
+      "home.app.text": "سجّل في الفعاليات، وسجّل حضورك برمز QR، وتابع نقاطك.",
+      "home.magazine": "مجلة قوقل",
+      "home.allIssues": "كل الأعداد",
+      "home.readIssue": "اقرأ العدد",
+      "eventCard.open": "التسجيل مفتوح",
+      "eventCard.register": "سجّل في الفعالية",
+      "leaderboard.you": "أنت",
       "hero.title.performance": "مجموعة قوقل للطلبة المطورين",
       "hero.subtitle": "سجل بفعاليتنا و تابع نقاطك وكن من المتصدرين 🏆",
       "hero.viewAllMembers": "شوف كل الأعضاء",
@@ -932,7 +972,6 @@ export const resources = {
       "departments.specializedDesc": "الفرق العملية والتقنية",
 
       // Magazines Page
-      "magazines.backButton": "العودة للوحة التحكم",
       "magazines.heading": "مجلات GDG",
       "magazines.noMagazines.title": "ما فيه مجلات متاحة",
       "magazines.noMagazines.desc": "ارجع بعدين لإصدارات المجلات الجديدة اللي تحتوي على آخر التقنيات والتطوير.",
@@ -944,15 +983,9 @@ export const resources = {
       "magazines.loadError.desc": "صار خطأ أثناء تحميل أعداد المجلة. جرب مرة ثانية.",
       "magazines.loadError.retry": "حاول مرة ثانية",
       "magazines.reader.backToMagazines": "العودة للمجلات",
-      "magazines.reader.title": "قارئ المجلات",
       "magazines.reader.loading": "جاري تحميل القارئ...",
-      "magazines.reader.notFound": "المجلة غير موجودة",
 
       // Magazines Section (Home)
-      "magazines.section.title": "آخر المجلات",
-      "magazines.section.subtitle": "اطلع على آخر إصداراتنا وخلك متابع مع المجتمع",
-      "magazines.section.viewAll": "شوف كل المجلات",
-      "magazines.section.empty": "ما فيه مجلات متاحة حالياً",
 
       // Club Structure Section
       "clubStructure.title": "هيكلة المجموعة",
@@ -1053,7 +1086,7 @@ export const resources = {
       "eventSignup.registrationClosed": "التسجيل في هذي الفعالية مقفل، فما تقدر تلغي تسجيلك الحين.",
       "eventSignup.registrationClosedSignup": "التسجيل في هذي الفعالية مغلق.",
       "eventSignup.registrationClosedLabel": "التسجيل مغلق",
-      "eventSignup.opensSoon": "يفتح قريباً",
+      "eventSignup.opensSoon": "يفتح قريب",
       "eventSignup.registrationOpensSoon": "يفتح التسجيل قريباً",
       "eventSignup.opensAt": "يفتح في",
       "eventSignup.cancelFailed": "ما قدرنا نلغي تسجيلك. حاول مرة ثانية.",

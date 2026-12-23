@@ -53,7 +53,7 @@ export function WalletCard({ data, qrUrl, scale = 1 }: WalletCardProps) {
     const container = containerRef.current
     if (!container) return
 
-    const updateWidth = () => setRenderWidth(container.getBoundingClientRect().width)
+    const updateWidth = () => setRenderWidth(container.offsetWidth)
     updateWidth()
 
     const observer = new ResizeObserver(updateWidth)

@@ -52,7 +52,7 @@ export function EventsContent({
           <EventsList
             events={pastEvents}
             emptyMessage={noPastEventsMessage}
-            hideSignup={true}
+            past
             headerSlot={
               <EventsSemesterSelector
                 currentSemester={semester}
