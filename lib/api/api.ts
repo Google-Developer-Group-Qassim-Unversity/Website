@@ -16,6 +16,7 @@ import type {
   ApiDepartmentPointsHistory,
   ApiEventsResponse,
   ApiSemestersResponse,
+  ApiMagazine,
   PublicClubStructure,
 } from './types'
 
@@ -81,4 +82,18 @@ export function fetchEvents(semester?: number | null): Promise<ApiEventsResponse
   if (semester != null) params.set('semester', String(semester))
   const qs = params.toString()
   return publicServerApi.get<ApiEventsResponse>(`/events${qs ? `?${qs}` : ''}`, { tags: ['events'] })
+}
+
+// ============================================================
+// MAGAZINES
+// ============================================================
+
+export function fetchMagazines(): Promise<ApiMagazine[]> {
+  return publicServerApi.get<ApiMagazine[]>('/magazines', { tags: ['magazines'] })
+}
+
+export function fetchMagazineById(identifier: string): Promise<ApiMagazine> {
+  return publicServerApi.get<ApiMagazine>(`/magazines/${encodeURIComponent(identifier)}`, {
+    tags: ['magazines', `magazine-${identifier}`],
+  })
 }
