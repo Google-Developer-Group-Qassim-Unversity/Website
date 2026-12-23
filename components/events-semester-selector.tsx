@@ -49,7 +49,7 @@ export function EventsSemesterSelector({ currentSemester, availableSemesters }: 
   const displayValue = currentSemester === null ? "all" : String(currentSemester)
 
   return (
-    <div className={`flex items-center gap-2 ${rtl ? "mr-auto" : "ml-auto"}`}>
+    <div className="flex items-center gap-2">
       <label className="text-sm font-medium text-ink-2">
         {t("semester.label")}
       </label>

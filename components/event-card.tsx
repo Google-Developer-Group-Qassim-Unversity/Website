@@ -1,5 +1,6 @@
 "use client"
 
+import { Children } from "react"
 import Link from "next/link"
 import { CalendarDays, Clock, MapPin, Video } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -145,5 +146,21 @@ export function EventLiveCard({ event }: { event: EventItem }) {
         <span>{t("eventCard.viewEvent")}</span>
       </Button>
     </article>
+  )
+}
+
+/** A row of posters that scrolls sideways on a phone, where a grid would leave each one too small. */
+export function EventRow({ children }: { children: React.ReactNode }) {
+  const count = Children.count(children)
+  return (
+    <div
+      className={cn(
+        "grid gap-3 lg:gap-5",
+        count === 3 ? "md:grid-cols-3 lg:max-w-[75%]" : "md:grid-cols-4",
+        "max-md:-mx-4 max-md:-mt-2 max-md:-mb-7 max-md:flex max-md:snap-x max-md:overflow-x-auto max-md:px-4 max-md:pt-2 max-md:pb-8 max-md:scrollbar-hide max-md:*:w-50 max-md:*:shrink-0 max-md:*:snap-start max-md:*:scroll-ms-4",
+      )}
+    >
+      {children}
+    </div>
   )
 }

@@ -47,8 +47,6 @@ export default async function EventDetailPage({
   const lang = await getLanguageFromCookies();
 
   return (
-    <div className="page py-4 lg:py-8">
-      <EventDetailContent id={id} lang={lang} />
-    </div>
+    <EventDetailContent id={id} lang={lang} />
   );
 }
