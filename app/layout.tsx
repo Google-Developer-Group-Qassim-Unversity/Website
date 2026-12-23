@@ -48,10 +48,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "white" },
-    { media: "(prefers-color-scheme: dark)", color: "#252525" },
-  ],
+  themeColor: "#f6f8fc",
 }
 
 export default async function RootLayout({
@@ -65,12 +62,9 @@ export default async function RootLayout({
   return (
     <html lang={lang} dir={rtl ? 'rtl' : 'ltr'} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&display=swap"
-          rel="stylesheet"
-        />
+        {["GoogleSans-400-700", "Tajawal-500", "Tajawal-700", "Tajawal-800"].map((font) => (
+          <link key={font} rel="preload" as="font" type="font/woff2" href={`/fonts/${font}.woff2`} crossOrigin="anonymous" />
+        ))}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-Z62ENW3LFQ"
           strategy="afterInteractive"

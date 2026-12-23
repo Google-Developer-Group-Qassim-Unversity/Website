@@ -29,7 +29,7 @@ function InputOTPSlot({ index, className, ...props }: React.ComponentProps<'div'
     <div
       data-active={isActive}
       className={cn(
-        'border-input bg-background relative flex size-9 items-center justify-center rounded-md border text-lg font-medium shadow-xs transition-all sm:size-11',
+        'border-input bg-card relative flex size-11 items-center justify-center rounded-lg border text-xl font-bold transition-all sm:size-13',
         'data-[active=true]:border-ring data-[active=true]:ring-ring/50 data-[active=true]:ring-[3px]',
         className,
       )}
