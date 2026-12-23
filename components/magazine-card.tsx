@@ -51,7 +51,7 @@ export function MagazineCard({ magazine }: MagazineCardProps) {
       ) : null}
       {magazine.downloadUrl ? (
         <div className="relative z-10 mt-2.5 px-1">
-          <Button asChild variant="secondary" size="sm">
+          <Button asChild variant="outline" size="sm">
             <a
               href={magazine.downloadUrl}
               target="_blank"
