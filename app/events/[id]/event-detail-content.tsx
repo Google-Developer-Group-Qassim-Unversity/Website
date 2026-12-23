@@ -218,7 +218,11 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
             <section className="mt-8.5">
               <h2 className="mb-2 text-xl leading-7 font-extrabold text-foreground">{t("eventDetail.about")}</h2>
               {event.description ? (
-                <p className="max-w-[62ch] text-[17px] leading-[1.75] wrap-break-word whitespace-pre-wrap" dir="auto">{linkify(event.description)}</p>
+                <div className="flex max-w-[62ch] flex-col gap-3 text-[17px] leading-[1.75] wrap-break-word">
+                  {event.description.trim().split(/\n\s*\n/).map((paragraph, i) => (
+                    <p key={i} className="align-page whitespace-pre-wrap" dir="auto">{linkify(paragraph)}</p>
+                  ))}
+                </div>
               ) : (
                 <p className="text-ink-3">{t("eventDetail.noDescription")}</p>
               )}
@@ -247,7 +251,7 @@ function Fact({ icon: Icon, tone, label, children }: { icon: LucideIcon; tone: s
       </span>
       <span className="min-w-0">
         <dt className="text-[13px] leading-[18px] text-ink-3">{label}</dt>
-        <dd className="text-base leading-6 font-bold wrap-break-word text-foreground lg:text-[17px]">{children}</dd>
+        <dd className="text-base leading-6 font-bold text-balance wrap-break-word text-foreground lg:text-[17px]">{children}</dd>
       </span>
     </div>
   );

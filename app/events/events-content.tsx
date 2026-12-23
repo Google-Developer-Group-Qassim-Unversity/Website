@@ -1,7 +1,11 @@
 "use client"
 
+import { BellRing, History } from "lucide-react"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n-client"
 import { EventsList } from "@/components/events-list"
 import { EventsSemesterSelector } from "@/components/events-semester-selector"
+import { NoticeCard } from "@/components/notice-card"
 import { useEvents, useOpenEvents } from "@/hooks/queries/use-events"
 import { isPastPublicEvent, isUpcomingOrLivePublicEvent } from "@/lib/event-utils"
 
@@ -10,8 +14,6 @@ interface EventsContentProps {
   availableSemesters: number[]
   openEventsTitle: string
   pastEventsTitle: string
-  emptyMessage: string
-  noPastEventsMessage: string
 }
 
 export function EventsContent({
@@ -19,9 +21,8 @@ export function EventsContent({
   availableSemesters,
   openEventsTitle,
   pastEventsTitle,
-  emptyMessage,
-  noPastEventsMessage,
 }: EventsContentProps) {
+  const { t } = useTranslation()
   const { data: openEvents = [] } = useOpenEvents()
   const { data: allEvents = [] } = useEvents(semester)
 
@@ -35,11 +36,11 @@ export function EventsContent({
 
   return (
     <div className="flex flex-col gap-13 lg:gap-22">
-      <EventsList title={openEventsTitle} events={upcomingAndLiveEvents} emptyMessage={emptyMessage} />
+      <EventsList title={openEventsTitle} events={upcomingAndLiveEvents} empty={<NoticeCard as="h3" icon={BellRing} title={t("home.noneTitle")} text={t("home.noneText")} />} />
       <EventsList
         title={pastEventsTitle}
         events={pastEvents}
-        emptyMessage={noPastEventsMessage}
+        empty={<NoticeCard as="h3" icon={History} title={t("events.noPastEvents")} />}
         past
         headerSlot={<EventsSemesterSelector currentSemester={semester} availableSemesters={availableSemesters} />}
       />

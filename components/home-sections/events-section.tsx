@@ -2,6 +2,7 @@
 
 import { BellRing } from "lucide-react"
 import { EventCard, EventLiveCard, EventRow, EventWideCard } from "@/components/event-card"
+import { NoticeCard } from "@/components/notice-card"
 import { SectionHeader } from "@/components/section-header"
 import { useEvents, useOpenEvents } from "@/hooks/queries/use-events"
 import { getEventPhase, isPastPublicEvent, isUpcomingOrLivePublicEvent } from "@/lib/event-utils"
@@ -23,15 +24,7 @@ export function EventsSection({ lang }: { lang: Language }) {
     const past = allEvents.filter((event) => isPastPublicEvent(event)).sort((a, b) => byStart(b, a)).slice(0, 4)
     return (
       <section className="page">
-        <div className="flex items-center gap-4.5 rounded-3xl bg-card px-5 py-5 shadow-card md:px-6">
-          <span className="grid size-14 shrink-0 place-items-center rounded-[20px] bg-yellow-soft text-yellow-ink">
-            <BellRing className="size-6.5" aria-hidden="true" />
-          </span>
-          <div>
-            <h2 className="text-xl leading-7 font-extrabold text-foreground">{t("home.noneTitle")}</h2>
-            <p>{t("home.noneText")}</p>
-          </div>
-        </div>
+        <NoticeCard icon={BellRing} title={t("home.noneTitle")} text={t("home.noneText")} />
         {past.length > 0 ? (
           <div className="mt-11">
             <SectionHeader title={t("home.lately")} link={link} />

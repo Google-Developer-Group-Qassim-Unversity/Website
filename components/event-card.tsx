@@ -43,11 +43,11 @@ export function EventState({ event }: { event: EventItem }) {
   }
 }
 
-function Fact({ icon: Icon, children, className }: { icon: typeof Clock; children: React.ReactNode; className?: string }) {
+function Fact({ icon: Icon, children, oneLine }: { icon: typeof Clock; children: React.ReactNode; oneLine?: boolean }) {
   return (
-    <span className={cn("flex min-w-0 items-start gap-1.5", className)}>
+    <span className="flex min-w-0 items-start gap-1.5">
       <Icon className="mt-[.28em] size-[15px] shrink-0 text-ink-3" aria-hidden="true" />
-      <span className="line-clamp-2 min-w-0">{children}</span>
+      <span className={cn("min-w-0", oneLine ? "truncate" : "line-clamp-2")}>{children}</span>
     </span>
   )
 }
@@ -63,6 +63,11 @@ function useEventFacts(event: EventItem) {
   }
 }
 
+/** An event's name, cut after some lines. It lines up with the page even when it is in the other language. */
+function EventName({ children, className }: { children: string; className: string }) {
+  return <bdi className={cn("align-page wrap-break-word", className)}>{children}</bdi>
+}
+
 const cardLink = "outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
 
 /** An event in a grid or a row: its poster, then the day, name, time and place. */
@@ -72,14 +77,14 @@ export function EventCard({ event, past = false }: { event: EventItem; past?: bo
     <article className="relative flex h-full flex-col rounded-[22px] bg-card p-2 pb-3.5 shadow-card transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-float motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:rounded-3xl lg:p-2.5 lg:pb-4">
       <EventPoster event={event} sizes="(max-width: 767px) 50vw, 280px" className="w-full rounded-[16px] lg:rounded-[18px]" />
       <p className="px-1.5 pt-2.5 text-sm font-bold text-blue-ink lg:px-2 lg:pt-3">{day}</p>
-      <h3 className="line-clamp-3 px-1.5 pt-0.5 pb-1.5 text-base leading-[1.45] font-bold text-foreground lg:px-2 lg:text-lg">
+      <h3 className="px-1.5 pt-0.5 pb-1.5 text-base leading-[1.5] font-bold text-foreground lg:px-2 lg:text-lg">
         <Link href={`/events/${event.id}`} className={cardLink}>
-          <bdi>{event.name}</bdi>
+          <EventName className="line-clamp-2">{event.name}</EventName>
         </Link>
       </h3>
       <div className="flex flex-col gap-0.5 px-1.5 text-[15px] leading-normal text-ink-2 lg:px-2">
         <Fact icon={Clock}>{time}</Fact>
-        {event.location ? <Fact icon={PlaceIcon}><bdi>{event.location}</bdi></Fact> : null}
+        {event.location ? <Fact icon={PlaceIcon} oneLine><bdi>{event.location}</bdi></Fact> : null}
       </div>
       {past && event.status !== "cancelled" ? null : (
         <div className="mt-auto px-1.5 pt-3 lg:px-2">
@@ -103,15 +108,15 @@ export function EventWideCard({ event, half }: { event: EventItem; half?: boolea
           <EventState event={event} />
           {when ? <Badge variant="secondary">{when}</Badge> : null}
         </div>
-        <h3 className={cn("mt-1.5 mb-1 line-clamp-4 text-xl leading-snug font-extrabold text-balance text-foreground ltr:tracking-tight md:mt-2.5 md:mb-2", half ? "md:text-2xl" : "md:text-[clamp(28px,3vw,38px)]")}>
-          <bdi>{event.name}</bdi>
+        <h3 className={cn("mt-1.5 mb-1 text-xl leading-[1.5] font-extrabold text-balance text-foreground ltr:tracking-tight md:mt-2.5 md:mb-2", half ? "md:text-2xl" : "md:text-[clamp(28px,3vw,38px)]")}>
+          <EventName className="line-clamp-3">{event.name}</EventName>
         </h3>
         <div className="flex flex-col gap-1 text-[15px] md:text-base">
           <Fact icon={CalendarDays}>{day}</Fact>
           <Fact icon={Clock}>{time}</Fact>
           {event.location ? <Fact icon={PlaceIcon}><bdi>{event.location}</bdi></Fact> : null}
         </div>
-        {event.description && !half ? <p className="mt-3 line-clamp-3 max-w-[56ch] max-md:hidden" dir="auto">{event.description}</p> : null}
+        {event.description && !half ? <p className="mt-3 max-w-[56ch] max-md:hidden"><bdi className="line-clamp-3 align-page">{event.description}</bdi></p> : null}
       </div>
       <Button asChild size="lg" variant={canRegister ? "default" : "outline"} className="max-md:col-span-2 md:mb-2 md:justify-self-start md:self-start">
         <Link href={`/events/${event.id}`}>{t(canRegister ? "eventCard.register" : "eventCard.viewEvent")}</Link>
@@ -132,9 +137,9 @@ export function EventLiveCard({ event }: { event: EventItem }) {
           <EventState event={event} />
           {when ? <Badge variant="secondary">{when}</Badge> : null}
         </div>
-        <h3 className="line-clamp-3 text-lg leading-snug font-extrabold text-foreground md:text-xl">
+        <h3 className="text-lg leading-[1.5] font-extrabold text-foreground md:text-xl">
           <Link href={`/events/${event.id}`} className={cardLink}>
-            <bdi>{event.name}</bdi>
+            <EventName className="line-clamp-2">{event.name}</EventName>
           </Link>
         </h3>
         <div className="mt-1 flex flex-wrap gap-x-4.5 gap-y-0.5 text-[15px]">

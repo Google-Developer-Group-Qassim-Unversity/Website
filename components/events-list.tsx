@@ -5,6 +5,7 @@ import { Search } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n-client"
 import { EventCard, EventWideCard } from "@/components/event-card"
+import { NoticeCard } from "@/components/notice-card"
 import { SectionHeader } from "@/components/section-header"
 import { Input } from "@/components/ui/input"
 import type { ApiEventItem, ApiOpenEventItem } from "@/lib/api/types"
@@ -15,13 +16,14 @@ const SEARCH_FROM = 10
 interface EventsListProps {
   title: string
   events: (ApiEventItem | ApiOpenEventItem)[]
-  emptyMessage: string
+  /** What stands here while there are none. */
+  empty: React.ReactNode
   past?: boolean
   headerSlot?: React.ReactNode
 }
 
 /** A section of events. What is running now leads it, and one or two events fill the row. */
-export function EventsList({ title, events, emptyMessage, past = false, headerSlot }: EventsListProps) {
+export function EventsList({ title, events, empty, past = false, headerSlot }: EventsListProps) {
   const { t } = useTranslation()
   const [query, setQuery] = useState("")
 
@@ -47,7 +49,7 @@ export function EventsList({ title, events, emptyMessage, past = false, headerSl
       </SectionHeader>
 
       {shown.length === 0 ? (
-        <p className="rounded-3xl bg-card px-6 py-12 text-center text-balance shadow-card">{needle ? t("events.noResults") : emptyMessage}</p>
+        needle ? <NoticeCard icon={Search} as="h3" title={t("events.noResults")} /> : empty
       ) : (
         <div className="flex flex-col gap-3 lg:gap-5">
           {live.map((event) => <EventWideCard key={event.id} event={event} />)}

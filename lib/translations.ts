@@ -82,7 +82,6 @@ export const resources = {
       "events.title": "Join Our Events",
       "events.subtitle": "Experience the excitement: Join, earn points, and lead the board!",
       "events.loading": "Loading events...",
-      "events.empty": "No events are currently available, but we have plenty on the way! 😉",
       "events.viewAll": "View All Events",
 
       // Navigation
@@ -159,8 +158,7 @@ export const resources = {
       "events.subHeading": "Discover upcoming events, sign up for open registrations, and explore past events",
       "events.openEvents": "Now and next",
       "events.pastEvents": "Past events",
-      "events.noOpenEvents": "There are currently no upcoming events. Check back soon!",
-      "events.noPastEvents": "Past events will appear here once they are completed.",
+      "events.noPastEvents": "No past events in this semester.",
       "events.SearchEvents": "Search events...",
       "events.noResults": "No events match your search.",
 
@@ -896,7 +894,6 @@ export const resources = {
       "events.title": "شارك في فعالياتنا",
       "events.subtitle": "عيش الحماس، شارك واكسب نقاط وتصدر القائمة!",
       "events.loading": "جاري تحميل الفعاليات...",
-      "events.empty": "ما عندنا فعاليات متاحة الحين، بس خلك قريب ترا فعالياتنا واجد 😉",
       "events.viewAll": "شف كل الفعاليات",
 
       // Navigation
@@ -977,8 +974,7 @@ export const resources = {
       "events.subHeading": "اكتشف الفعاليات القادمة، سجل في الفعاليات المفتوحة، واستكشف الفعاليات السابقة",
       "events.openEvents": "الحالية والقادمة",
       "events.pastEvents": "السابقة",
-      "events.noOpenEvents": "ما فيه فعاليات قادمة حالياً. ارجع بعدين!",
-      "events.noPastEvents": "الفعاليات السابقة راح تظهر هنا بعد ما تنتهي.",
+      "events.noPastEvents": "ما فيه فعاليات سابقة في هذا الفصل",
       "events.SearchEvents": "ابحث عن فعالية...",
       "events.noResults": "ما لقينا الفعالية اللي تبحث عنها",
 

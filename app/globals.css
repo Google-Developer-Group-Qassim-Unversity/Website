@@ -379,6 +379,14 @@
 }
 
 /* The page's width: one column for the bar, the content and the footer. */
+/* Text in the other language: it reads in its own direction, but lines up with the page. */
+@utility align-page {
+  text-align: left;
+  [dir="rtl"] & {
+    text-align: right;
+  }
+}
+
 @utility page {
   width: min(1200px, 100% - 32px);
   margin-inline: auto;

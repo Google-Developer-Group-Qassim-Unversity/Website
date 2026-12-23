@@ -43,8 +43,6 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
           availableSemesters={semesters}
           openEventsTitle={t('events.openEvents')}
           pastEventsTitle={t('events.pastEvents')}
-          emptyMessage={t('events.empty')}
-          noPastEventsMessage={t('events.noPastEvents')}
         />
       </HydrationBoundary>
     </div>
