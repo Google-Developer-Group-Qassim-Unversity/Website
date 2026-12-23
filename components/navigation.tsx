@@ -49,8 +49,8 @@ const navItems: NavItem[] = [
 const tabItems = navItems.filter((item) => item.tab)
 const moreItems = navItems.filter((item) => !item.tab)
 
-/** One thing to finish on these pages, so the phone's tab bar stays away from the keyboard and the buttons. */
-const TASK_PAGES = /^\/(sign-in|sign-up|forgot-password|onboarding|events\/[^/]+\/(form|attendance))(\/|$)/
+/** One thing to finish or read on these pages, so the phone's tab bar stays away from the keyboard and the buttons. */
+const TASK_PAGES = /^\/(sign-in|sign-up|forgot-password|onboarding|magazines\/[^/]+|events\/[^/]+\/(form|attendance))(\/|$)/
 
 const isCurrent = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
@@ -63,18 +63,18 @@ export function Navigation() {
   return (
     <>
       <header className="page z-40 flex h-16 items-center gap-1.5 lg:sticky lg:top-3.5 lg:mt-3.5 lg:h-17 lg:rounded-4xl lg:bg-card lg:ps-4.5 lg:pe-3 lg:shadow-card">
-        <Link href="/" className="me-3 flex min-h-11 items-center gap-2.5 text-lg font-extrabold whitespace-nowrap text-foreground">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center xl:me-3 gap-2.5 text-lg font-extrabold whitespace-nowrap text-foreground">
           <GdgLogo priority />
           {t("nav.brand")}
         </Link>
-        <nav aria-label={t("nav.label")} className="hidden gap-0.5 lg:flex">
+        <nav aria-label={t("nav.label")} className="hidden lg:flex xl:gap-0.5">
           {navItems.map(({ href, labelKey, prefetch }) => (
             <Link
               key={href}
               href={href}
               prefetch={prefetch}
               aria-current={isCurrent(pathname, href) ? "page" : undefined}
-              className="flex h-10 items-center rounded-full px-2.5 text-sm font-bold whitespace-nowrap text-ink-2 transition-colors hover:bg-surface-2 hover:text-foreground aria-[current]:bg-[image:var(--pill)] aria-[current]:text-pill-ink xl:px-3.5 xl:text-[15px]"
+              className="flex h-10 items-center rounded-full px-2 text-sm font-bold whitespace-nowrap text-ink-2 transition-colors hover:bg-surface-2 hover:text-foreground aria-[current]:bg-[image:var(--pill)] aria-[current]:text-pill-ink xl:px-3.5 xl:text-[15px]"
             >
               {t(labelKey)}
             </Link>
