@@ -49,24 +49,7 @@ export const resources = {
       "stats.events.badge": "Active",
 
       // Leaderboard Section
-      "leaderboard.badge": "Live Rankings",
-      "leaderboard.title": "Current Leaders",
-      "leaderboard.subtitle": "Check out the top competitors across members and departments. Updated in real-time!",
-      "leaderboard.topMembers": "Top Members",
-      "leaderboard.topDepartments": "Top Departments",
-      "leaderboard.viewAll": "View All",
-      "leaderboard.specializedDepts": "Specialized departments",
-      "leaderboard.administrativeDepts": "Administrative departments",
       "leaderboard.points": "points",
-      "leaderboard.viewDetails": "View Details",
-      "leaderboard.details": "Details",
-      "leaderboard.noMembersData": "No members data available",
-      "leaderboard.noSpecializedDeptsData": "No specialized departments data available",
-      "leaderboard.noAdministrativeDeptsData": "No administrative departments data available",
-      "leaderboard.showDetails": "Show Details",
-      "leaderboard.hideDetails": "Hide Details",
-      "leaderboard.show": "Show",
-      "leaderboard.hide": "Hide",
 
       // Semester
       "semester.label": "Semester",
@@ -90,6 +73,13 @@ export const resources = {
       "nav.more": "More",
       "nav.switchLanguage": "العربية",
       "nav.home": "Home",
+      "nav.leaderboard": "Leaderboard",
+      "pointsHistory.title": "Where the points came from",
+      "leaderboard.search": "Search by name",
+      "leaderboard.noResults": "No member with this name",
+      "leaderboard.yourPlace": "Your place: {{place}}",
+      "leaderboard.ties": "Ties share a place, and the ranking restarts every semester.",
+      "semester.short": "Semester",
       "nav.members": "Members",
       "nav.departments": "Departments",
       "nav.events": "Events",
@@ -138,20 +128,7 @@ export const resources = {
       "profile.personalSignIn.connectedBody": "You can sign in with your connected Google account anytime to open this same GDG account, even after your university email expires.",
 
       // Members Page
-      "members.backButton": "Back to Dashboard",
-      "members.heading": "Members Leaderboard",
-      "members.subHeading": "members ranked by total points earned through various activities and achievements",
-      "members.findMembers": "Find Members",
-      "members.searchPlaceholder": "Search members by name...",
-      "members.rankings": "Rankings",
-      "members.performance": "Individual member performance rankings",
-      "members.showingTop": "Showing top 100 members",
-      "members.of": "of",
-      "members.found": "members found",
-      "members.noResults": "No members found matching",
       "members.clearSearch": "Clear Search",
-      "members.noMembers": "No members available",
-      "members.viewYourRank": "View Your Rank",
 
       // Events Page
       "events.heading": "Events",
@@ -163,13 +140,8 @@ export const resources = {
       "events.noResults": "No events match your search.",
 
       // Departments Page
-      "departments.backButton": "Back to Dashboard",
-      "departments.heading": "Departments Leaderboard",
-      "departments.subHeading": "departments ranked by total points earned through team collaboration and achievements",
-      "departments.administrative": "Administrative Departments",
-      "departments.administrativeDesc": "Support and management teams",
-      "departments.specialized": "Specialized Departments",
-      "departments.specializedDesc": "Hands-on and technical teams",
+      "departments.administrative": "Administrative departments",
+      "departments.specialized": "Specialized departments",
 
       // Magazines Page
       "magazines.backButton": "Back to Dashboard",
@@ -368,23 +340,11 @@ export const resources = {
       "eventDetail.content.download": "Download",
 
       // Member Detail Page
-      "memberDetail.backToMembers": "Back to Members",
-      "memberDetail.memberProfile": "Member Profile",
       "memberDetail.member": "Member",
-      "memberDetail.totalPoints": "Total Points",
-      "memberDetail.pointsHistory": "Points History",
-      "memberDetail.detailedLog": "Detailed log of all points earned",
-      "memberDetail.points": "points",
       "memberDetail.noHistory": "No points history available for this member.",
 
       // Department Detail Page
-      "departmentDetail.backToDepartments": "Back to Departments",
-      "departmentDetail.departmentProfile": "Department Profile",
       "departmentDetail.department": "Department",
-      "departmentDetail.totalPoints": "Total Points",
-      "departmentDetail.pointsHistory": "Points History",
-      "departmentDetail.detailedLog": "Detailed log of all points earned by the department",
-      "departmentDetail.points": "points",
       "departmentDetail.noHistory": "No points history available for this department.",
 
       // Footer
@@ -867,23 +827,7 @@ export const resources = {
       "stats.events.badge": "فعّال",
 
       // Leaderboard Section
-      "leaderboard.title": "المتصدرين الآن",
-      "leaderboard.subtitle": "شوف أفضل المنافسين بين الاعضاء والاقسام، التحديث لحظي",
-      "leaderboard.topMembers": "أقوى الأعضاء",
-      "leaderboard.topDepartments": "أقوى الأقسام",
-      "leaderboard.viewAll": "الكل",
-      "leaderboard.specializedDepts": "الأقسام التخصصية",
-      "leaderboard.administrativeDepts": "الأقسام الإدارية",
       "leaderboard.points": "نقطة",
-      "leaderboard.viewDetails": "التفاصيل",
-      "leaderboard.details": "التفاصيل",
-      "leaderboard.noMembersData": "ما فيه بيانات للأعضاء",
-      "leaderboard.noSpecializedDeptsData": "ما فيه بيانات للأقسام التخصصية",
-      "leaderboard.noAdministrativeDeptsData": "ما فيه بيانات للأقسام الإدارية",
-      "leaderboard.showDetails": "إظهار التفاصيل",
-      "leaderboard.hideDetails": "إخفاء التفاصيل",
-      "leaderboard.show": "إظهار",
-      "leaderboard.hide": "إخفاء",
 
       // Semester
       "semester.label": "الفصل الدراسي",
@@ -902,6 +846,13 @@ export const resources = {
       "nav.more": "المزيد",
       "nav.switchLanguage": "English",
       "nav.home": "الرئيسية",
+      "nav.leaderboard": "المتصدرون",
+      "pointsHistory.title": "من وين جت النقاط",
+      "leaderboard.search": "ابحث باسم العضو",
+      "leaderboard.noResults": "ما لقينا عضو بهالاسم",
+      "leaderboard.yourPlace": "مركزك {{place}}",
+      "leaderboard.ties": "اللي نقاطهم متساوية لهم نفس المركز، والترتيب يبدأ من جديد كل فصل.",
+      "semester.short": "فصل",
       "nav.members": "الأعضاء",
       "nav.departments": "الأقسام",
       "nav.events": "الفعاليات",
@@ -955,19 +906,7 @@ export const resources = {
       "footer.button": "شوف الفعاليات الجاية",
 
       // Members Page
-      "members.backButton": "العودة للوحة التحكم",
-      "members.heading": "قائمة الأعضاء",
-      "members.subHeading": "عضو مرتبين حسب النقاط المكتسبة من خلال الأنشطة والإنجازات المختلفة",
-      "members.findMembers": "ابحث عن الأعضاء",
-      "members.searchPlaceholder": "ابحث عن الأعضاء بالاسم...",
-      "members.rankings": "الترتيب",
-      "members.performance": "ترتيب أداء الأعضاء الفردي",
-      "members.of": "من",
-      "members.found": "عضو",
-      "members.noResults": "ما لقينا أعضاء يطابقون",
       "members.clearSearch": "امسح البحث",
-      "members.noMembers": "ما فيه أعضاء متاحين",
-      "members.viewYourRank": "شوف ترتيبك",
 
       // Events Page
       "events.heading": "الفعاليات",
@@ -979,13 +918,8 @@ export const resources = {
       "events.noResults": "ما لقينا الفعالية اللي تبحث عنها",
 
       // Departments Page
-      "departments.backButton": "العودة للوحة التحكم",
-      "departments.heading": "قائمة الأقسام",
-      "departments.subHeading": "قسم مرتبين حسب النقاط المكتسبة من خلال التعاون والإنجازات الجماعية",
       "departments.administrative": "الأقسام الإدارية",
-      "departments.administrativeDesc": "فرق الدعم والإدارة",
       "departments.specialized": "الأقسام التخصصية",
-      "departments.specializedDesc": "الفرق العملية والتقنية",
 
       // Magazines Page
       "magazines.backButton": "العودة للوحة التحكم",
@@ -1186,23 +1120,11 @@ export const resources = {
       "eventDetail.content.download": "تنزيل",
 
       // Member Detail Page
-      "memberDetail.backToMembers": "العودة للأعضاء",
-      "memberDetail.memberProfile": "ملف العضو",
       "memberDetail.member": "عضو",
-      "memberDetail.totalPoints": "إجمالي النقاط",
-      "memberDetail.pointsHistory": "سجل النقاط",
-      "memberDetail.detailedLog": "سجل تفصيلي لجميع النقاط المكتسبة",
-      "memberDetail.points": "نقطة",
       "memberDetail.noHistory": "ما فيه سجل نقاط متاح لهذا العضو.",
 
       // Department Detail Page
-      "departmentDetail.backToDepartments": "العودة للأقسام",
-      "departmentDetail.departmentProfile": "ملف القسم",
       "departmentDetail.department": "قسم",
-      "departmentDetail.totalPoints": "إجمالي النقاط",
-      "departmentDetail.pointsHistory": "سجل النقاط",
-      "departmentDetail.detailedLog": "سجل تفصيلي لجميع النقاط المكتسبة للقسم",
-      "departmentDetail.points": "نقطة",
       "departmentDetail.noHistory": "ما فيه سجل نقاط متاح لهذا القسم.",
 
       // Footer

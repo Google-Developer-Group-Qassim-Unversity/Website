@@ -7,3 +7,19 @@ export function withPlaces<T>(rows: T[], points: (row: T) => number): (T & { pla
     return { ...row, place }
   })
 }
+
+/** The signed-in member's own row: by student number when they have one, by name otherwise. */
+export function findMember<T extends { name: string; uniId?: string | null }>(rows: T[], { uniId, name }: { uniId?: string; name?: string }): T | undefined {
+  const id = String(uniId ?? "").trim()
+  const lowerName = name?.trim().toLowerCase()
+  return (
+    (id ? rows.find((row) => String(row.uniId ?? "").trim() === id) : undefined) ??
+    (lowerName ? rows.find((row) => row.name.toLowerCase() === lowerName) : undefined)
+  )
+}
+
+/** Every word of the search has to be somewhere in the name. */
+export function matchesName(name: string, query: string): boolean {
+  const lowerName = name.toLowerCase()
+  return query.toLowerCase().split(/\s+/).every((word) => lowerName.includes(word))
+}

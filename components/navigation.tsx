@@ -8,7 +8,6 @@ import "../lib/i18n-client"
 import {
   BadgeHelp,
   BookOpen,
-  Building2,
   CalendarDays,
   ChevronRight,
   Home,
@@ -16,7 +15,7 @@ import {
   Layout,
   type LucideIcon,
   Menu,
-  Users,
+  Trophy,
   Wallet,
 } from "lucide-react"
 import { AuthButton } from "@/components/auth-button"
@@ -34,13 +33,14 @@ interface NavItem {
   prefetch?: false
   /** In the phone's tab bar. The others are under "More". */
   tab?: true
+  /** Other pages that belong to it. */
+  also?: RegExp
 }
 
 const navItems: NavItem[] = [
   { href: "/", labelKey: "nav.home", icon: Home, prefetch: false, tab: true },
   { href: "/events", labelKey: "nav.events", icon: CalendarDays, tab: true },
-  { href: "/members", labelKey: "nav.members", icon: Users, prefetch: false, tab: true },
-  { href: "/departments", labelKey: "nav.departments", icon: Building2, prefetch: false },
+  { href: "/leaderboard", labelKey: "nav.leaderboard", icon: Trophy, prefetch: false, tab: true, also: /^\/(members|departments)\// },
   { href: "/wallet", labelKey: "nav.wallet", icon: Wallet, tab: true },
   { href: "/magazines", labelKey: "nav.magazines", icon: BookOpen },
   { href: "/club-structure", labelKey: "nav.structure", icon: Layout },
@@ -52,8 +52,8 @@ const moreItems = navItems.filter((item) => !item.tab)
 /** One thing to finish or read on these pages, so the phone's tab bar stays away from the keyboard and the buttons. */
 const TASK_PAGES = /^\/(sign-in|sign-up|forgot-password|onboarding|magazines\/[^/]+|events\/[^/]+\/(form|attendance))(\/|$)/
 
-const isCurrent = (pathname: string, href: string) =>
-  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
+const isCurrent = (pathname: string, { href, also }: NavItem) =>
+  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`) || !!also?.test(pathname)
 
 export function Navigation() {
   const pathname = usePathname()
@@ -68,15 +68,15 @@ export function Navigation() {
           {t("nav.brand")}
         </Link>
         <nav aria-label={t("nav.label")} className="hidden lg:flex xl:gap-0.5">
-          {navItems.map(({ href, labelKey, prefetch }) => (
+          {navItems.map((item) => (
             <Link
-              key={href}
-              href={href}
-              prefetch={prefetch}
-              aria-current={isCurrent(pathname, href) ? "page" : undefined}
+              key={item.href}
+              href={item.href}
+              prefetch={item.prefetch}
+              aria-current={isCurrent(pathname, item) ? "page" : undefined}
               className="flex h-10 items-center rounded-full px-2 text-sm font-bold whitespace-nowrap text-ink-2 transition-colors hover:bg-surface-2 hover:text-foreground aria-[current]:bg-[image:var(--pill)] aria-[current]:text-pill-ink xl:px-3.5 xl:text-[15px]"
             >
-              {t(labelKey)}
+              {t(item.labelKey)}
             </Link>
           ))}
         </nav>
@@ -108,16 +108,16 @@ function TabBar({ pathname }: { pathname: string }) {
       aria-label={t("nav.label")}
       className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex h-18 items-center rounded-4xl bg-card px-1.5 shadow-float lg:hidden"
     >
-      {tabItems.map(({ href, labelKey, icon: Icon, prefetch }) => (
-        <Link key={href} href={href} prefetch={prefetch} aria-current={isCurrent(pathname, href) ? "page" : undefined} className={TAB_CLASS}>
-          <span className={TAB_ICON_CLASS}><Icon /></span>
-          {t(labelKey)}
+      {tabItems.map((item) => (
+        <Link key={item.href} href={item.href} prefetch={item.prefetch} aria-current={isCurrent(pathname, item) ? "page" : undefined} className={TAB_CLASS}>
+          <span className={TAB_ICON_CLASS}><item.icon /></span>
+          {t(item.labelKey)}
         </Link>
       ))}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger
           className={cn(TAB_CLASS, "cursor-pointer")}
-          aria-current={moreItems.some((item) => isCurrent(pathname, item.href)) ? "true" : undefined}
+          aria-current={moreItems.some((item) => isCurrent(pathname, item)) ? "true" : undefined}
         >
           <span className={TAB_ICON_CLASS}><Menu /></span>
           {t("nav.more")}
@@ -128,17 +128,17 @@ function TabBar({ pathname }: { pathname: string }) {
             <SheetDescription className="sr-only">{t("nav.label")}</SheetDescription>
           </SheetHeader>
           <ul className="px-2">
-            {moreItems.map(({ href, labelKey, icon: Icon, prefetch }) => (
-              <li key={href}>
+            {moreItems.map((item) => (
+              <li key={item.href}>
                 <Link
-                  href={href}
-                  prefetch={prefetch}
+                  href={item.href}
+                  prefetch={item.prefetch}
                   onClick={() => setOpen(false)}
-                  aria-current={isCurrent(pathname, href) ? "page" : undefined}
+                  aria-current={isCurrent(pathname, item) ? "page" : undefined}
                   className="flex min-h-14 items-center gap-3.5 rounded-lg px-3 text-base font-bold text-foreground hover:bg-surface-2 aria-[current]:bg-surface-2"
                 >
-                  <Icon className="size-5 text-ink-3" />
-                  {t(labelKey)}
+                  <item.icon className="size-5 text-ink-3" />
+                  {t(item.labelKey)}
                   <ChevronRight className="ms-auto size-4.5 text-ink-3 rtl:-scale-x-100" />
                 </Link>
               </li>
