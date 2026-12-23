@@ -33,7 +33,7 @@ export function EventState({ event }: { event: EventItem }) {
   }
   switch (getEffectiveRegistrationStatus(event)) {
     case "open":
-      return <Badge variant="green">{t("eventCard.open")}</Badge>
+      return <Badge variant="green"><span className="size-[7px] rounded-full bg-green" />{t("eventCard.open")}</Badge>
     case "not_open":
       return <Badge variant="yellow">{t("eventSignup.opensSoon")}</Badge>
     case "closed":
@@ -47,7 +47,7 @@ function Fact({ icon: Icon, children }: { icon: typeof Clock; children: React.Re
   return (
     <span className="flex min-w-0 items-start gap-1.5">
       <Icon className="mt-[.28em] size-[15px] shrink-0 text-ink-3" aria-hidden="true" />
-      <span className="line-clamp-2 min-w-0">{children}</span>
+      <span className="min-w-0">{children}</span>
     </span>
   )
 }
@@ -63,9 +63,12 @@ function useEventFacts(event: EventItem) {
   }
 }
 
-/** An event's name, cut after some lines. It lines up with the page even when it is in the other language. */
-function EventName({ children, className }: { children: string; className: string }) {
-  return <bdi className={cn("align-page wrap-break-word", className)}>{children}</bdi>
+/**
+ * A name or place, cut after some lines. It lines up with the page even when it is in the
+ * other language; its "..." then hangs just outside the line, which is what the side room is for.
+ */
+function Cut({ children, className }: { children: string; className: string }) {
+  return <bdi className={cn("-mx-3 align-page px-3 wrap-break-word", className)}>{children}</bdi>
 }
 
 const cardLink = "outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
@@ -79,12 +82,12 @@ export function EventCard({ event, past = false }: { event: EventItem; past?: bo
       <p className="px-1.5 pt-2.5 text-sm font-bold text-blue-ink lg:px-2 lg:pt-3">{day}</p>
       <h3 className="px-1.5 pt-0.5 pb-1.5 text-base leading-[1.5] font-bold text-foreground lg:px-2 lg:text-lg">
         <Link href={`/events/${event.id}`} className={cardLink}>
-          <EventName className="line-clamp-2">{event.name}</EventName>
+          <Cut className="line-clamp-2">{event.name}</Cut>
         </Link>
       </h3>
-      <div className="flex flex-col gap-0.5 px-1.5 text-[15px] leading-normal text-ink-2 lg:px-2">
+      <div className="flex flex-col gap-0.5 px-1.5 text-sm sm:text-[15px] leading-normal text-ink-2 lg:px-2">
         <Fact icon={Clock}>{time}</Fact>
-        {event.location ? <Fact icon={PlaceIcon}><bdi className="block truncate align-page">{event.location}</bdi></Fact> : null}
+        {event.location ? <Fact icon={PlaceIcon}><Cut className="line-clamp-2">{event.location}</Cut></Fact> : null}
       </div>
       {past && event.status !== "cancelled" ? null : (
         <div className="mt-auto px-1.5 pt-3 lg:px-2">
@@ -109,14 +112,14 @@ export function EventWideCard({ event, half }: { event: EventItem; half?: boolea
           {when ? <Badge variant="secondary">{when}</Badge> : null}
         </div>
         <h3 className={cn("mt-1.5 mb-1 text-xl leading-[1.5] font-extrabold text-balance text-foreground ltr:tracking-tight md:mt-2.5 md:mb-2", half ? "md:text-2xl" : "md:text-[clamp(28px,3vw,38px)]")}>
-          <EventName className="line-clamp-3">{event.name}</EventName>
+          <Cut className="line-clamp-3">{event.name}</Cut>
         </h3>
         <div className="flex flex-col gap-1 text-[15px] md:text-base">
           <Fact icon={CalendarDays}>{day}</Fact>
           <Fact icon={Clock}>{time}</Fact>
-          {event.location ? <Fact icon={PlaceIcon}><bdi>{event.location}</bdi></Fact> : null}
+          {event.location ? <Fact icon={PlaceIcon}><Cut className="line-clamp-2">{event.location}</Cut></Fact> : null}
         </div>
-        {event.description && !half ? <p className="mt-3 max-w-[56ch] max-md:hidden"><bdi className="line-clamp-3 align-page">{event.description}</bdi></p> : null}
+        {event.description && !half ? <p className="mt-3 max-w-[56ch] max-md:hidden"><Cut className="line-clamp-3">{event.description}</Cut></p> : null}
       </div>
       <Button asChild size="lg" variant={canRegister ? "default" : "outline"} className="max-md:col-span-2 md:mb-2 md:justify-self-start md:self-start">
         <Link href={`/events/${event.id}`}>{t(canRegister ? "eventCard.register" : "eventCard.viewEvent")}</Link>
@@ -139,12 +142,12 @@ export function EventLiveCard({ event }: { event: EventItem }) {
         </div>
         <h3 className="text-lg leading-[1.5] font-extrabold text-foreground md:text-xl">
           <Link href={`/events/${event.id}`} className={cardLink}>
-            <EventName className="line-clamp-2">{event.name}</EventName>
+            <Cut className="line-clamp-2">{event.name}</Cut>
           </Link>
         </h3>
         <div className="mt-1 flex flex-wrap gap-x-4.5 gap-y-0.5 text-[15px]">
           <Fact icon={Clock}>{time}</Fact>
-          {event.location ? <Fact icon={PlaceIcon}><bdi>{event.location}</bdi></Fact> : null}
+          {event.location ? <Fact icon={PlaceIcon}><Cut className="line-clamp-2">{event.location}</Cut></Fact> : null}
         </div>
       </div>
       <Button asChild variant="outline" className="max-md:hidden" tabIndex={-1} aria-hidden="true">

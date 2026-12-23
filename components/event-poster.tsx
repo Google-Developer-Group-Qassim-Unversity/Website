@@ -39,7 +39,7 @@ export function EventPoster({ event, sizes, priority, zoom, className }: { event
           className="absolute inset-0 -z-10 size-full"
         />
         <b className="text-[12cqi] leading-[1.4] font-black text-foreground" aria-hidden="true">
-          <bdi className="line-clamp-3 wrap-break-word align-page">{event.name}</bdi>
+          <bdi className="-mx-3 line-clamp-3 px-3 align-page wrap-break-word">{event.name}</bdi>
         </b>
       </span>
     )
