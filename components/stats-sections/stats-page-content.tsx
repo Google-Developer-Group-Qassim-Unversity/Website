@@ -6,6 +6,7 @@ import "@/lib/i18n-client"
 import { InitialAvatar, PlaceBadge } from "@/components/leaderboard"
 import { PageHeader } from "@/components/page-header"
 import { Ribbon } from "@/components/ribbon"
+import { Segmented } from "@/components/ui/segmented"
 import { SectionHeader } from "@/components/section-header"
 import { Activity, Bot, CalendarDays, Gamepad2, Lightbulb, Shield, Ticket, Trophy, Users, type LucideIcon } from "lucide-react"
 import { withPlaces } from "@/lib/ranking"
@@ -331,22 +332,12 @@ export function StatsPageContent({ lang }: { lang: Language }) {
 
       <section>
         <SectionHeader title={t("stats.department.title")}>
-          <div role="group" aria-label={t("stats.semester.comparison")} className="grid h-12 grid-cols-2 gap-1 rounded-[18px] bg-surface-3 p-1 dark:bg-surface-2">
-            {(["472", "471"] as const).map((sem) => (
-              <button
-                key={sem}
-                type="button"
-                aria-pressed={semester === sem}
-                onClick={() => setSemester(sem)}
-                className={cn(
-                  "cursor-pointer rounded-[14px] px-4 text-[15px] font-bold outline-none transition-colors focus-visible:outline-2 focus-visible:outline-ring",
-                  semester === sem ? "bg-card text-foreground shadow-card dark:bg-surface-3" : "text-ink-2 hover:text-foreground",
-                )}
-              >
-                {t(`stats.sem${sem}`)}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label={t("stats.semester.comparison")}
+            value={semester}
+            onChange={setSemester}
+            options={(["472", "471"] as const).map((sem) => ({ value: sem, label: t(`stats.sem${sem}`) }))}
+          />
         </SectionHeader>
         <div className="grid items-start gap-3 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {DEPARTMENTS.map((department) => {

@@ -15,7 +15,7 @@
  * The GDG look, shared with the iOS app (gdg-app src/theme/tokens.ts) and Admin
  * (its DESIGN.md explains it). Colour is always a state: green is done or open,
  * yellow is waiting, red is live, closed or failed, blue is a link or upcoming.
- * Dark values exist, but the site stays light until every page is checked in dark.
+ * The site follows the device, and the footer has a switch.
  */
 
 /* Tajawal draws the Arabic, Google Sans the Latin and the digits. Google Sans
