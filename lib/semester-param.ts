@@ -22,5 +22,6 @@ export function resolveSemesterParam(
 }
 
 export function withSemesterHref(path: string, querySemester?: number): string {
-  return querySemester != null ? `${path}?semester=${querySemester}` : path
+  if (querySemester == null) return path
+  return `${path}${path.includes("?") ? "&" : "?"}semester=${querySemester}`
 }
