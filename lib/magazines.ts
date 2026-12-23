@@ -6,6 +6,7 @@ export interface Magazine {
   title: string
   description: string
   pdfUrl: string
+  downloadUrl: string | null
   coverImage: string
   publishDate: string
   pages: number
@@ -25,6 +26,7 @@ export function toMagazine(item: ApiMagazine): Magazine {
     title: item.title,
     description: item.description ?? "",
     pdfUrl: item.pdf_url,
+    downloadUrl: item.download_url ?? null,
     coverImage: item.cover_image,
     publishDate: item.publish_date,
     pages: item.pages,

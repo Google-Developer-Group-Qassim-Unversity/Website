@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import { ArrowRight, Loader2 } from "lucide-react"
+import { ArrowRight, Download, Loader2 } from "lucide-react"
 import type { Metadata } from "next"
 import { Button } from "@/components/ui/button"
 import { fetchMagazineById } from "@/lib/api/api"
@@ -71,6 +71,19 @@ export default async function MagazineReaderPage({ params }: MagazineReaderPageP
         <h1 className="min-w-0 flex-1 truncate text-lg font-extrabold text-foreground lg:text-xl">
           <bdi>{magazine.title}</bdi>
         </h1>
+        {magazine.downloadUrl ? (
+          <Button asChild variant="secondary" size="sm" className="shrink-0">
+            <a
+              href={magazine.downloadUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${t("magazines.download")} ${magazine.title}`}
+            >
+              <Download className="size-4" />
+              <span className="max-sm:hidden">{t("magazines.download")}</span>
+            </a>
+          </Button>
+        ) : null}
       </header>
 
       <div className="relative isolate min-h-0 flex-1 overflow-hidden rounded-3xl bg-surface-2 shadow-card">

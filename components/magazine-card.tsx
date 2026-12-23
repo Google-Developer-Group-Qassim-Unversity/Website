@@ -2,6 +2,8 @@
 
 import Image from "next/image"
 import Link from "next/link"
+import { Download } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { canOptimizeCoverImage, type Magazine } from "@/lib/magazines"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n-client"
@@ -22,7 +24,7 @@ export function MagazineCard({ magazine }: MagazineCardProps) {
   const pagesKey = rtl ? getArabicPagesWord(magazine.pages) : "magazines.pages"
 
   return (
-    <article className="group relative">
+    <article className="group relative flex flex-col">
       <div className="overflow-hidden rounded-[22px] bg-surface-2 shadow-card transition-[translate,box-shadow] duration-200 group-hover:-translate-y-1 group-hover:shadow-float">
         <Image
           src={magazine.coverImage}
@@ -42,7 +44,26 @@ export function MagazineCard({ magazine }: MagazineCardProps) {
       <p className="mt-0.5 px-1 text-[15px] leading-6">
         {magazine.pages} {t(pagesKey)}
       </p>
-      {magazine.description ? <p className="mt-1 line-clamp-2 px-1 text-[15px] leading-6"><bdi>{magazine.description}</bdi></p> : null}
+      {magazine.description ? (
+        <p className="mt-1 line-clamp-2 px-1 text-[15px] leading-6">
+          <bdi>{magazine.description}</bdi>
+        </p>
+      ) : null}
+      {magazine.downloadUrl ? (
+        <div className="relative z-10 mt-2.5 px-1">
+          <Button asChild variant="secondary" size="sm">
+            <a
+              href={magazine.downloadUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${t("magazines.download")} ${magazine.title}`}
+            >
+              <Download className="size-3.5" />
+              {t("magazines.download")}
+            </a>
+          </Button>
+        </div>
+      ) : null}
     </article>
   )
 }
