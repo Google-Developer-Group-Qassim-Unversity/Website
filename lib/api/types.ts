@@ -1,84 +1,35 @@
-// All Type Definitions - Single source of truth
-// Edit this file when the API structure changes
+// All Type Definitions - Aliased from `lib/api/schema.generated.ts` (run `pnpm types` to regenerate)
+
+import type { components } from './schema.generated'
+
+type Schema<K extends keyof components['schemas']> = components['schemas'][K]
 
 // ===== API Response Types (from backend) =====
 
 // Member Points Model
-export interface ApiMemberPoints {
-  member_id: number
-  member_name: string
-  total_points: number | null
-  uni_id: string | null
+export type ApiMemberPoints = Required<Schema<'Member_points_model'>> & {
+  uni_id?: string | null
 }
 
 export type ApiMembersPointsResponse = ApiMemberPoints[]
 
 // Department Points Model
-export interface ApiDepartmentPoints {
-  department_id: number
-  department_name: string
-  ar_department_name: string
-  department_type: string
-  total_points: number
-}
-
-export interface ApiDepartmentsPointsResponse {
-  administrative: ApiDepartmentPoints[]
-  practical: ApiDepartmentPoints[]
-}
+export type ApiDepartmentPoints = Schema<'Department_points_model'>
+export type ApiDepartmentsPointsResponse = Schema<'Response_department_points_model'>
 
 // Public club structure (sanitized display data from the admin app)
-export interface PublicClubDepartment {
-  id: number
-  name: string
-  ar_name: string
-  type: 'administrative' | 'practical'
-  color: string
-  icon: string
-  show_in_leaderboard: boolean
-  leadership_enabled: boolean
-  leader: string | null
-  deputy: string | null
-  members: string[]
-}
+export type PublicClubDepartment = Schema<'PublicClubDepartmentResponse'>
+export type PublicClubSemester = Schema<'PublicClubSemesterResponse'>
+export type PublicClubStructure = Schema<'PublicClubStructureResponse'>
 
-export interface PublicClubSemester {
-  code: number
-  gregorian_code: number
-  name: string
-}
-
-export interface PublicClubStructure {
-  semester: PublicClubSemester
-  presidents: string[]
-  departments: PublicClubDepartment[]
-}
-
+// Magazines
+export type ApiMagazine = Schema<'MagazineResponse'>
 
 // Unified points history item (events + public bonuses)
-export interface ApiPointsHistoryItem {
-  kind: 'event' | 'bonus'
-  id: string
-  title: string
-  label_en: string | null
-  label_ar: string | null
-  points: number
-  occurred_at: string
-  end_datetime: string | null
-  event_id: number | null
-  bonus_id: string | null
-  location_type: 'online' | 'on-site' | null
-}
+export type ApiPointsHistoryItem = Required<Schema<'PointsHistoryItem_model'>>
 
 // Event Model (deprecated compat list for points history)
-export interface ApiPointsEvent {
-  event_name: string
-  event_id: number
-  start_datetime: string
-  end_datetime: string
-  points: number
-  action_name: string
-  ar_action_name: string | null
+export type ApiPointsEvent = Omit<Required<Schema<'Event_model'>>, 'location_type' | 'bonus_row'> & {
   /** 'online' / 'on-site' events have leaderboard pages; 'none' entries come from the points pages. */
   location_type: 'online' | 'on-site' | 'none'
   /** true when every action in this history row is a bonus action */
@@ -86,15 +37,20 @@ export interface ApiPointsEvent {
 }
 
 // Member Event History Response
-export interface ApiMemberPointsHistory {
+export type ApiMemberPointsHistory = Omit<
+  Schema<'Member_event_history_model'>,
+  'member' | 'history' | 'events'
+> & {
   member: ApiMemberPoints
   history?: ApiPointsHistoryItem[]
   events: ApiPointsEvent[]
 }
 
 // Department Event History Response
-export interface ApiDepartmentPointsHistory {
-  department: ApiDepartmentPoints
+export type ApiDepartmentPointsHistory = Omit<
+  Schema<'Department_points_history_model'>,
+  'history' | 'events'
+> & {
   history?: ApiPointsHistoryItem[]
   events: ApiPointsEvent[]
 }
@@ -124,7 +80,7 @@ export interface PointsHistoryEntry {
   source: string
   points: number
   entityId: string // member or department ID
-  entityType: "member" | "department"
+  entityType: 'member' | 'department'
 }
 
 export interface LeaderboardSummary {
@@ -134,177 +90,140 @@ export interface LeaderboardSummary {
   totalDepartments: number
 }
 
-// ===== Backward Compatibility Aliases =====
-// These map the new API types to the old names used in the codebase
-
-export type ApiMember = ApiMemberPoints
-export type ApiMembersResponse = ApiMembersPointsResponse
-export type ApiDepartment = ApiDepartmentPoints
-export type ApiDepartmentsResponse = ApiDepartmentsPointsResponse
-export type ApiEvent = ApiPointsEvent
-export type ApiMemberDetail = ApiMemberPointsHistory
-export type ApiDepartmentDetail = ApiDepartmentPointsHistory
-
 // ===== Events Types =====
 
-export type EventStatus = "draft" | "published" | "cancelled"
+export type EventStatus = Schema<'Events_model'>['status']
 
 /** Derived server-side from Riyadh wall-clock time. */
-export type EventPhase = "upcoming" | "live" | "ended"
+export type EventPhase = NonNullable<Schema<'Events_model'>['phase']>
 
-export type RegistrationStatus = "not_open" | "open" | "closed"
+export type RegistrationStatus = NonNullable<Schema<'EventsWithContentLinks_model'>['registration_status']>
 
 /** Derived server-side from event status, phase, and form registration settings/window. */
-export type EffectiveRegistrationStatus = "none" | "not_open" | "open" | "closed"
+export type EffectiveRegistrationStatus = Schema<'EventsWithContentLinks_model'>['effective_registration_status']
 
-export type EventFormType = "none" | "registration" | "google"
+export type EventFormType = Schema<'FormType'>
 
-export type MeetingUrlVisibility = "public" | "accepted" | "hidden"
+export type MeetingUrlVisibility = Schema<'Events_model'>['meeting_url_visibility']
 
 /** How much prior knowledge an event assumes. */
-export type EventLevel = "beginner" | "intermediate" | "advanced"
+export type EventLevel = NonNullable<Schema<'Events_model'>['level']>
 
-export interface ApiEventItem {
+// A link to event content (slides, recordings) an admin pasted in. The label
+// is the display name members see - never the Drive/YouTube filename behind it.
+export type ApiEventContentLink = Omit<Schema<'EventContentLink_model'>, 'id'> & {
+  id: string
+}
+
+export type ApiEventItem = Omit<
+  Schema<'EventsWithContentLinks_model'>,
+  | 'id'
+  | 'description'
+  | 'level'
+  | 'image_url'
+  | 'meeting_url'
+  | 'meeting_url_visibility'
+  | 'created_at'
+  | 'content_links'
+  | 'effective_registration_status'
+  | 'is_registration_open'
+> & {
   id: number
-  name: string
   description: string | null
-  location_type: "online" | "on-site" | "none" | "hidden"
-  location: string
-  start_datetime: string
-  end_datetime: string
-  status: EventStatus
   level: EventLevel
   image_url: string | null
-  /** Join link for remote events, set by an admin. Null when hidden/restricted or unset. */
   meeting_url: string | null
   meeting_url_visibility?: MeetingUrlVisibility
   created_at: string | null
-  published_at?: string | null
-  cancelled_at?: string | null
-  phase?: EventPhase | null
-  /** Published content links, attached server-side. Unpublished rows never arrive. */
   content_links?: ApiEventContentLink[]
-  form_id?: number | null
-  form_type?: EventFormType | null
-  registration_status?: RegistrationStatus | null
   effective_registration_status?: EffectiveRegistrationStatus
   is_registration_open?: boolean
-  google_responders_url?: string | null
 }
 
-export interface ApiOpenEventItem extends ApiEventItem {
-  form_type: EventFormType
-  form_id: number
+export type ApiOpenEventItem = Omit<
+  Schema<'Open_Events_model'>,
+  'id' | 'description' | 'level' | 'image_url' | 'meeting_url' | 'meeting_url_visibility' | 'created_at' | 'google_responders_url'
+> & {
+  id: number
+  description: string | null
+  level: EventLevel
+  image_url: string | null
+  meeting_url: string | null
+  meeting_url_visibility?: MeetingUrlVisibility
+  created_at: string | null
   google_responders_url: string | null
-  registration_status?: RegistrationStatus | null
-  effective_registration_status: EffectiveRegistrationStatus
-  is_registration_open: boolean
+  content_links?: ApiEventContentLink[]
 }
 
-export interface ApiMySubmissionItem {
-  submission_id: number
-  form_id: number
-  event_id: number
-  submission_type: "none" | "partial" | "google" | "registration"
-  submitted_at: string
-  is_accepted: boolean
-  is_invited: boolean
-  meeting_url?: string | null
-}
+export type ApiMySubmissionItem = Schema<'MySubmission_model'>
 
 export type ApiEventsResponse = ApiEventItem[]
 export type ApiOpenEventsResponse = ApiOpenEventItem[]
 
-// A link to event content (slides, recordings) an admin pasted in. The label
-// is the display name members see - never the Drive/YouTube filename behind it.
-export interface ApiEventContentLink {
-  id: string
-  label: string
-  url: string
-  kind: 'slides' | 'recording' | 'other'
-  published: boolean
-  /** Direct-download URL for Drive-hosted files, derived server-side. Null (or
-   * absent) keeps the row Open-only - never a broken Download action. */
-  download_url?: string | null
-}
-
 // ===== Submission Types =====
 
-export type SubmissionStatus = false | true | 'partial'
+export type SubmissionStatus = Schema<'submission_exists_model'>['submission_status']
 
 // Type for the submission_type query parameter sent to the API
 export type SubmissionType = 'none' | 'partial'
 
-export interface ApiSubmissionResponse {
-  submission_status: SubmissionStatus
-  submission_timestamp?: string
+export type ApiSubmissionResponse = Omit<
+  Schema<'submission_exists_model'>,
+  'submission_timestamp' | 'is_accepted'
+> & {
+  submission_timestamp?: string | null
   is_accepted?: boolean
-  meeting_url?: string | null
 }
 
 // ===== Semesters Types =====
 
-export interface ApiSemestersResponse {
+export type ApiSemesterSummary = Schema<'Semester_summary_model'>
+
+export type ApiSemestersResponse = Omit<Schema<'Semesters_model'>, 'current_semester' | 'details'> & {
   current_semester: number
-  semesters: number[]
+  details?: ApiSemesterSummary[]
 }
 
 // ===== Attendance Types =====
 
-export interface AttendanceResponse {
-  success: boolean
-  status: number
-  message?: string
-}
+export type AttendanceResponse = Schema<'CheckInResponse'>
+
+export type AttendanceFeedback = Schema<'AttendanceFeedbackResponse'>
+
+export type SubmitAttendanceFeedbackPayload = Schema<'SubmitAttendanceFeedbackRequest'>
 
 // ===== Current Member Types =====
 
-export interface CurrentMember {
+export type CurrentMember = Omit<
+  Required<Schema<'Member_model'>>,
+  'id' | 'public_name' | 'clerk_user_id'
+> & {
   id: number
-  name: string
   public_name: string
-  email: string
-  phone_number: string | null
-  uni_id: string | null
-  gender: 'Male' | 'Female'
-  uni_level: number | null
-  uni_college: string | null
-  created_at: string | null
-  updated_at: string | null
-  is_authenticated: boolean | null
+  clerk_user_id?: string | null
 }
 
-export interface UpdateMemberData {
+export type UpdateMemberData = Omit<
+  Schema<'MemberUpdateModel'>,
+  'name' | 'public_name' | 'email' | 'phone_number' | 'gender'
+> & {
   name?: string
   public_name?: string
   email?: string
   phone_number?: string
   gender?: 'Male' | 'Female'
-  uni_level?: number | null
-  uni_college?: string | null
 }
 
-export interface AttendanceDate {
-  date: string
-  attended: boolean
-}
+export type AttendanceDate = Schema<'AttendanceDateEntry'>
 
-export interface ApiMyEventItem extends ApiEventItem {
+export type ApiMyEventItem = ApiEventItem & {
   is_official: number
   attendance_dates: AttendanceDate[]
 }
 
-export interface ApiMemberBonus {
-  bonus_id: string
-  title: string
-  given_at: string
-  semester_id: string
-  points: number
-  label_en: string | null
-  label_ar: string | null
-}
+export type ApiMemberBonus = Required<Schema<'MemberBonus_model'>>
 
-export interface ApiMyEventsResponse {
+export type ApiMyEventsResponse = {
   attended: ApiMyEventItem[]
   participated: ApiMyEventItem[]
   bonuses?: ApiMemberBonus[]

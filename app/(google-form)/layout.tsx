@@ -14,8 +14,8 @@ export default function GoogleFormLayout({
   children: React.ReactNode
 }>) {
   return (
-    <main className="h-[calc(100vh-64px)]">
+    <div className="h-[calc(100dvh-5rem)] lg:mt-4 lg:h-[calc(100dvh-7rem)]">
       {children}
-    </main>
+    </div>
   )
 }

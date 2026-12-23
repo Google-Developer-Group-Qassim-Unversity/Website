@@ -1,16 +1,15 @@
 import type { MetadataRoute } from "next"
 import { config } from "@/lib/config"
-import { fetchEvents, fetchMembers, fetchDepartments } from "@/lib/api/api"
+import { fetchEvents, fetchMembers, fetchDepartments, fetchMagazines } from "@/lib/api/api"
 import { isPublicEventLocation } from "@/lib/event-utils"
-import { getAllMagazines } from "@/lib/magazines"
 
 const baseUrl = config.thisAppUrl
 
 const staticRoutes: MetadataRoute.Sitemap = [
   { url: `${baseUrl}/`, changeFrequency: "daily", priority: 1 },
   { url: `${baseUrl}/events`, changeFrequency: "daily", priority: 0.9 },
-  { url: `${baseUrl}/members`, changeFrequency: "daily", priority: 0.8 },
-  { url: `${baseUrl}/departments`, changeFrequency: "daily", priority: 0.8 },
+  { url: `${baseUrl}/leaderboard`, changeFrequency: "daily", priority: 0.8 },
+  { url: `${baseUrl}/leaderboard?tab=departments`, changeFrequency: "daily", priority: 0.8 },
   { url: `${baseUrl}/magazines`, changeFrequency: "weekly", priority: 0.7 },
   { url: `${baseUrl}/club-structure`, changeFrequency: "monthly", priority: 0.5 },
   { url: `${baseUrl}/how`, changeFrequency: "monthly", priority: 0.5 },
@@ -21,10 +20,11 @@ const staticRoutes: MetadataRoute.Sitemap = [
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [eventsResult, membersResult, departmentsResult] = await Promise.allSettled([
+  const [eventsResult, membersResult, departmentsResult, magazinesResult] = await Promise.allSettled([
     fetchEvents(),
     fetchMembers(),
     fetchDepartments(),
+    fetchMagazines(),
   ])
 
   const eventRoutes: MetadataRoute.Sitemap =
@@ -60,12 +60,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }))
       : []
 
-  const magazineRoutes: MetadataRoute.Sitemap = getAllMagazines().map((m) => ({
-    url: `${baseUrl}/magazines/${m.id}`,
-    lastModified: m.publishDate,
-    changeFrequency: "yearly",
-    priority: 0.4,
-  }))
+  const magazineRoutes: MetadataRoute.Sitemap =
+    magazinesResult.status === "fulfilled"
+      ? magazinesResult.value.map((m) => ({
+          url: `${baseUrl}/magazines/${m.slug}`,
+          lastModified: m.publish_date,
+          changeFrequency: "yearly",
+          priority: 0.4,
+        }))
+      : []
 
   return [
     ...staticRoutes,

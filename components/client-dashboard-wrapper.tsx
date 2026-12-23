@@ -1,31 +1,18 @@
 'use client';
 
-import { useEffect } from 'react';
-import { I18nextProvider, useTranslation } from 'react-i18next';
-import i18n from '../lib/i18n-client';
+import { useState } from 'react';
+import { I18nextProvider } from 'react-i18next';
+import i18n from '@/lib/i18n-client';
+import type { Language } from '@/lib/translations';
 
 interface ClientDashboardWrapperProps {
+  /** From the `lang` cookie, so the server's HTML is already in the visitor's language. */
+  lang: Language;
   children: React.ReactNode;
 }
 
-function I18nHandler({ children }: { children: React.ReactNode }) {
-  const { i18n: i18nInstance } = useTranslation();
-  
-  useEffect(() => {
-    // Set HTML direction based on language
-    document.documentElement.dir = i18nInstance.language === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.lang = i18nInstance.language;
-  }, [i18nInstance.language]);
-
-  return <>{children}</>;
-}
-
-export function ClientDashboardWrapper({ children }: ClientDashboardWrapperProps) {
-  return (
-    <I18nextProvider i18n={i18n}>
-      <I18nHandler>
-        {children}
-      </I18nHandler>
-    </I18nextProvider>
-  );
+export function ClientDashboardWrapper({ lang, children }: ClientDashboardWrapperProps) {
+  // An instance per tree: on the server the module's own is shared by every visitor.
+  const [instance] = useState(() => i18n.cloneInstance({ lng: lang }));
+  return <I18nextProvider i18n={instance}>{children}</I18nextProvider>;
 }

@@ -2,23 +2,16 @@
 
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import "../../lib/i18n-client"
-import Image from "next/image"
-import { Card, CardContent } from "@/components/ui/card"
-import {
-  CalendarDays,
-  ClipboardList,
-  Users,
-  Trophy,
-  TrendingUp,
-  Bot,
-  Shield,
-  Lightbulb,
-  Gamepad2,
-  BarChart3,
-  Activity,
-} from "lucide-react"
+import "@/lib/i18n-client"
+import { InitialAvatar, PlaceBadge } from "@/components/leaderboard"
+import { PageHeader } from "@/components/page-header"
+import { Ribbon } from "@/components/ribbon"
+import { Segmented } from "@/components/ui/segmented"
+import { SectionHeader } from "@/components/section-header"
+import { Activity, Bot, CalendarDays, Gamepad2, Lightbulb, Shield, Ticket, Trophy, Users, type LucideIcon } from "lucide-react"
+import { withPlaces } from "@/lib/ranking"
 import type { Language } from "@/lib/translations"
+import { cn } from "@/lib/utils"
 
 // ============================================================
 // HARDCODED DATA (real events = events with composite/department actions)
@@ -43,7 +36,7 @@ const ACTION_BREAKDOWN: ActionBreakdown[] = [
   { name: "Online Course", nameAr: "دورة أونلاين", count: 25 },
   { name: "Educational Content", nameAr: "محتوى تعليمي", count: 23 },
   { name: "Tech Meetup / Monthly Session", nameAr: "لقاء / جلسة شهرية", count: 22 },
-  { name: "Bootcamp (On-site)", nameAr: "معسكر حضورياً", count: 16 },
+  { name: "Bootcamp (On-site)", nameAr: "معسكر حضوري", count: 16 },
   { name: "On-site Course", nameAr: "دورة حضورية", count: 16 },
   { name: "Telegram Competition", nameAr: "مسابقة تيليجرام", count: 15 },
   { name: "Internal Competition", nameAr: "مسابقة داخلية", count: 10 },
@@ -79,12 +72,19 @@ const SEMESTERS: Record<string, {
   },
 }
 
+const TONE = {
+  blue: "bg-blue-soft text-blue-ink",
+  green: "bg-green-soft text-green-ink",
+  yellow: "bg-yellow-soft text-yellow-ink",
+  red: "bg-red-soft text-red-ink",
+}
+
 interface DeptData {
   id: number
   name: string
   nameAr: string
-  icon: React.ElementType
-  color: string
+  icon: LucideIcon
+  tone: keyof typeof TONE
   semesters: Record<string, {
     realEvents: number
     totalEvents: number
@@ -95,10 +95,10 @@ interface DeptData {
 
 const DEPARTMENTS: DeptData[] = [
   {
-    id: 6, name: "Robotics", nameAr: "الروبوتات", icon: Bot, color: "blue",
+    id: 6, name: "Robotics", nameAr: "الروبوتات", icon: Bot, tone: "yellow",
     semesters: {
       "471": { realEvents: 9, totalEvents: 12, attendance: 399, actions: [
-        { name: "Bootcamp (On-site)", nameAr: "معسكر حضورياً", count: 3 },
+        { name: "Bootcamp (On-site)", nameAr: "معسكر حضوري", count: 3 },
         { name: "Tech Meetup", nameAr: "لقاء / جلسة شهرية", count: 2 },
         { name: "Internal Competition", nameAr: "مسابقة داخلية", count: 1 },
         { name: "On-site Course", nameAr: "دورة حضورية", count: 1 },
@@ -109,7 +109,7 @@ const DEPARTMENTS: DeptData[] = [
         { name: "Online Course", nameAr: "دورة أونلاين", count: 6 },
         { name: "Educational Content", nameAr: "محتوى تعليمي", count: 6 },
         { name: "Telegram Competition", nameAr: "مسابقة تيليجرام", count: 4 },
-        { name: "Bootcamp (On-site)", nameAr: "معسكر حضورياً", count: 3 },
+        { name: "Bootcamp (On-site)", nameAr: "معسكر حضوري", count: 3 },
         { name: "Twitter Space", nameAr: "مساحة تويتر", count: 3 },
         { name: "Online Bootcamp", nameAr: "معسكر أونلاين", count: 2 },
         { name: "External Competition", nameAr: "مسابقة خارجية", count: 2 },
@@ -121,12 +121,12 @@ const DEPARTMENTS: DeptData[] = [
     },
   },
   {
-    id: 7, name: "Cybersecurity", nameAr: "الأمن السيبراني", icon: Shield, color: "rose",
+    id: 7, name: "Cybersecurity", nameAr: "الأمن السيبراني", icon: Shield, tone: "red",
     semesters: {
       "471": { realEvents: 14, totalEvents: 18, attendance: 558, actions: [
         { name: "Internal Competition", nameAr: "مسابقة داخلية", count: 3 },
         { name: "On-site Course", nameAr: "دورة حضورية", count: 3 },
-        { name: "Bootcamp (On-site)", nameAr: "معسكر حضورياً", count: 2 },
+        { name: "Bootcamp (On-site)", nameAr: "معسكر حضوري", count: 2 },
         { name: "Tech Meetup", nameAr: "لقاء / جلسة شهرية", count: 2 },
         { name: "Educational Content", nameAr: "محتوى تعليمي", count: 2 },
         { name: "Online Bootcamp", nameAr: "معسكر أونلاين", count: 1 },
@@ -141,10 +141,10 @@ const DEPARTMENTS: DeptData[] = [
     },
   },
   {
-    id: 8, name: "AI & Data", nameAr: "الذكاء الاصطناعي", icon: Lightbulb, color: "purple",
+    id: 8, name: "AI & Data", nameAr: "الذكاء الاصطناعي", icon: Lightbulb, tone: "red",
     semesters: {
       "471": { realEvents: 25, totalEvents: 31, attendance: 1509, actions: [
-        { name: "Bootcamp (On-site)", nameAr: "معسكر حضورياً", count: 5 },
+        { name: "Bootcamp (On-site)", nameAr: "معسكر حضوري", count: 5 },
         { name: "On-site Course", nameAr: "دورة حضورية", count: 4 },
         { name: "Online Course", nameAr: "دورة أونلاين", count: 4 },
         { name: "Tech Meetup", nameAr: "لقاء / جلسة شهرية", count: 3 },
@@ -157,7 +157,7 @@ const DEPARTMENTS: DeptData[] = [
         { name: "Educational Content", nameAr: "محتوى تعليمي", count: 5 },
         { name: "Online Course", nameAr: "دورة أونلاين", count: 4 },
         { name: "Telegram Competition", nameAr: "مسابقة تيليجرام", count: 4 },
-        { name: "Bootcamp (On-site)", nameAr: "معسكر حضورياً", count: 2 },
+        { name: "Bootcamp (On-site)", nameAr: "معسكر حضوري", count: 2 },
         { name: "Online Bootcamp", nameAr: "معسكر أونلاين", count: 2 },
         { name: "Twitter Space", nameAr: "مساحة تويتر", count: 2 },
         { name: "Internal Competition", nameAr: "مسابقة داخلية", count: 2 },
@@ -168,7 +168,7 @@ const DEPARTMENTS: DeptData[] = [
     },
   },
   {
-    id: 9, name: "Business", nameAr: "ريادة الأعمال", icon: Trophy, color: "amber",
+    id: 9, name: "Business", nameAr: "ريادة الأعمال", icon: Trophy, tone: "blue",
     semesters: {
       "471": { realEvents: 17, totalEvents: 22, attendance: 334, actions: [
         { name: "Telegram Competition", nameAr: "مسابقة تيليجرام", count: 5 },
@@ -182,14 +182,14 @@ const DEPARTMENTS: DeptData[] = [
         { name: "Online Course", nameAr: "دورة أونلاين", count: 3 },
         { name: "Tech Meetup", nameAr: "لقاء / جلسة شهرية", count: 2 },
         { name: "On-site Course", nameAr: "دورة حضورية", count: 2 },
-        { name: "Bootcamp (On-site)", nameAr: "معسكر حضورياً", count: 1 },
+        { name: "Bootcamp (On-site)", nameAr: "معسكر حضوري", count: 1 },
         { name: "Introductory Event / Booth", nameAr: "فعالية تعريفية", count: 1 },
         { name: "Telegram Competition", nameAr: "مسابقة تيليجرام", count: 1 },
       ]},
     },
   },
   {
-    id: 10, name: "Esports", nameAr: "الرياضات الإلكترونية", icon: Gamepad2, color: "emerald",
+    id: 10, name: "Esports", nameAr: "الرياضات الإلكترونية", icon: Gamepad2, tone: "green",
     semesters: {
       "471": { realEvents: 0, totalEvents: 0, attendance: 0, actions: [] },
       "472": { realEvents: 5, totalEvents: 9, attendance: 8, actions: [
@@ -218,430 +218,169 @@ const TOP_MEMBERS_472 = [
   { name: "ريماس حمود المطير", attendance: 17 },
 ]
 
-// ============================================================
-// HELPER COMPONENTS
-// ============================================================
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  gradient = "from-blue-500 to-indigo-600",
-}: {
-  icon: React.ElementType
-  label: string
-  value: number
-  gradient?: string
-}) {
+function Tile({ icon: Icon, tone }: { icon: LucideIcon; tone: keyof typeof TONE }) {
   return (
-    <Card className="bg-white border border-slate-200 rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden">
-      <CardContent className="p-4 sm:p-6 flex flex-col items-center justify-center text-center">
-        <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center shadow-lg mb-3`}>
-          <Icon className="h-6 w-6 text-white" />
-        </div>
-        <p className="text-3xl sm:text-4xl font-black text-slate-900">{value.toLocaleString()}</p>
-        <p className="text-sm font-semibold text-slate-700 mt-1">{label}</p>
-      </CardContent>
-    </Card>
+    <span className={cn("grid size-11 shrink-0 place-items-center rounded-[14px]", TONE[tone])}>
+      <Icon className="size-5.5" aria-hidden="true" />
+    </span>
   )
 }
 
-function SectionHeader({ icon: Icon, title, subtitle, gradient = "from-blue-600 to-purple-600" }: { icon: React.ElementType; title: string; subtitle?: string; gradient?: string }) {
-  return (
-    <div className="text-center mb-8 space-y-3">
-      <div className={`inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br ${gradient} rounded-2xl shadow-lg`}>
-        <Icon className="w-7 h-7 text-white" />
-      </div>
-      <h2 className="text-2xl md:text-4xl font-black tracking-tight text-slate-900">{title}</h2>
-      {subtitle && <p className="text-slate-600 text-sm md:text-base max-w-2xl mx-auto">{subtitle}</p>}
-    </div>
-  )
-}
-
-function ActionBar({ item, maxCount, isAr }: { item: ActionBreakdown; maxCount: number; isAr: boolean }) {
-  const percentage = maxCount > 0 ? (item.count / maxCount) * 100 : 0
-  const label = isAr ? item.nameAr : item.name
-  return (
-    <div className="flex items-center gap-2 sm:gap-3 group">
-      <div className="w-32 sm:w-44 text-xs sm:text-sm text-slate-700 font-medium shrink-0" dir={isAr ? "rtl" : "ltr"}>
-        {label}
-      </div>
-      <div className="flex-1 flex items-center gap-2">
-        <div className="flex-1 bg-slate-100 rounded-full h-7 overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-500"
-            style={{ width: `${Math.max(percentage, 4)}%` }}
-          />
-        </div>
-        <span className="text-sm font-bold text-slate-700 w-7 text-right shrink-0">{item.count}</span>
-      </div>
-    </div>
-  )
-}
-
-// Color utility
-const colorMap: Record<string, string> = {
-  blue: "from-blue-500 to-blue-600",
-  rose: "from-rose-500 to-rose-600",
-  purple: "from-purple-500 to-purple-600",
-  amber: "from-amber-500 to-amber-600",
-  emerald: "from-emerald-500 to-emerald-600",
-}
-
-const borderColorMap: Record<string, string> = {
-  blue: "border-blue-200",
-  rose: "border-rose-200",
-  purple: "border-purple-200",
-  amber: "border-amber-200",
-  emerald: "border-emerald-200",
-}
-
-const actionColorMap: Record<string, string> = {
-  "Online Course": "from-blue-400 to-blue-500",
-  "Tech Meetup / Monthly Session": "from-violet-400 to-violet-500",
-  "Tech Meetup": "from-violet-400 to-violet-500",
-  "Bootcamp (On-site)": "from-emerald-400 to-emerald-500",
-  "On-site Course": "from-teal-400 to-teal-500",
-  "Online Bootcamp": "from-cyan-400 to-cyan-500",
-  "Internal Competition": "from-orange-400 to-orange-500",
-  "Twitter Space": "from-purple-400 to-purple-500",
-  "Telegram Competition": "from-yellow-400 to-yellow-500",
-  "Massive Event (300+)": "from-red-400 to-red-500",
-  "Educational Content": "from-indigo-400 to-indigo-500",
-  "External Competition": "from-pink-400 to-pink-500",
-  "Introductory Event / Booth": "from-amber-400 to-amber-500",
-  "Host a Tournament": "from-lime-400 to-lime-500",
-  "Published Project": "from-sky-400 to-sky-500",
-}
-
-function DeptActionTag({ name, nameAr, count, isAr }: { name: string; nameAr: string; count: number; isAr: boolean }) {
-  const gradient = actionColorMap[name] || "from-slate-400 to-slate-500"
-  return (
-    <div className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs text-white bg-gradient-to-r ${gradient} shadow-sm`}>
-      <span>{isAr ? nameAr : name}</span>
-      <span className="font-bold">×{count}</span>
-    </div>
-  )
-}
-
-// ============================================================
-// MAIN COMPONENT
-// ============================================================
-
-interface StatsPageContentProps {
-  lang: Language
-}
-
-export function StatsPageContent({ lang }: StatsPageContentProps) {
+function TopMembers({ title, members }: { title: string; members: { name: string; attendance: number }[] }) {
   const { t } = useTranslation()
-  const isAr = lang === "ar"
-  const [deptSemester, setDeptSemester] = useState<"471" | "472">("472")
+  return (
+    <section className="overflow-hidden rounded-4xl bg-card pb-2 shadow-card">
+      <h3 className="px-5 pt-5 pb-3 text-xl leading-7 font-extrabold text-foreground lg:px-6">{title}</h3>
+      <ol>
+        {withPlaces(members, (member) => member.attendance).map((member, index) => (
+          <li key={member.name} className="flex min-h-16 items-center gap-3 border-t border-line px-5 py-2.5 lg:px-6">
+            <PlaceBadge place={member.place} />
+            <InitialAvatar name={member.name} seed={index} />
+            <b className="min-w-0 flex-1 leading-6 wrap-break-word text-foreground"><bdi>{member.name}</bdi></b>
+            <span className="flex items-baseline gap-1.5 text-sm">
+              <span className="text-lg font-bold text-foreground tabular-nums">{member.attendance}</span>
+              {t("stats.attended")}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+/** A look back at two semesters that have ended, so its numbers are written here and never change. */
+export function StatsPageContent({ lang }: { lang: Language }) {
+  const { t } = useTranslation()
+  const [semester, setSemester] = useState<"471" | "472">("472")
+  const name = (item: { name: string; nameAr: string }) => (lang === "ar" ? item.nameAr : item.name)
+  const number = (value: number) => value.toLocaleString("en-US")
+
+  const totals = [
+    { icon: CalendarDays, tone: "blue", value: OVERVIEW.totalRealEvents, label: t("stats.overview.totalEvents") },
+    { icon: Ticket, tone: "green", value: OVERVIEW.totalAttendanceForRealEvents, label: t("stats.overview.attendanceEntries") },
+    { icon: Users, tone: "yellow", value: OVERVIEW.totalUniqueMembers, label: t("stats.overview.totalMembers") },
+    { icon: Activity, tone: "red", value: OVERVIEW.avgPerEvent, label: t("stats.semester.avgPerEvent") },
+  ] as const
+  const comparison = [
+    ["stats.semester.events", "realEvents"],
+    ["stats.semester.attendance", "attendance"],
+    ["stats.semester.members", "uniqueMembers"],
+    ["stats.semester.avgPerEvent", "avgPerEvent"],
+  ] as const
 
   return (
-    <div className="max-w-7xl mx-auto">
-      {/* ===== HERO SECTION ===== */}
-      <section className="relative px-4 pt-16 sm:pt-24 pb-12 text-center overflow-visible">
-        <div className="absolute inset-0 -top-24 overflow-hidden pointer-events-none" style={{ maskImage: "linear-gradient(to bottom, black 60%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 60%, transparent 100%)" }}>
-          <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-blue-400/20 rounded-full mix-blend-multiply filter blur-3xl animate-blob" />
-          <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-purple-400/20 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000" />
-          <div className="absolute bottom-0 left-1/2 w-[500px] h-[500px] bg-indigo-400/20 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-4000" />
-        </div>
-
-        <div className="relative z-10">
-          <div className="flex flex-col items-center gap-4 mb-6">
-            <div className="relative">
-              <Image src="/gdg.png" alt="GDG Logo" width={80} height={80} className="rounded-2xl shadow-lg" unoptimized />
-              <div className="absolute -top-2 -right-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs font-bold px-2 py-0.5 rounded-full shadow-md">
-                ✦
-              </div>
+    <div className="page flex flex-col gap-13 lg:gap-22">
+      <div>
+        <PageHeader heading={t("stats.title")} subHeading={t("stats.subtitle")} />
+        <dl className="relative isolate grid grid-cols-2 gap-y-7 overflow-hidden rounded-4xl bg-card px-1.5 pt-24 pb-6 shadow-card lg:grid-cols-4 lg:px-2 lg:pt-38 lg:pb-9">
+          <Ribbon
+            box={[1200, 190]}
+            stroke={26}
+            d="M 1240 60 C 1080 150, 940 20, 760 60 C 620 92, 520 10, 440 50 C 372 86, 400 160, 466 146 C 530 130, 500 44, 400 50 C 260 60, 180 150, -40 110"
+            className="absolute top-0 left-1/2 -z-10 h-auto w-full min-w-[620px] -translate-x-1/2"
+          />
+          {totals.map(({ icon, tone, value, label }, index) => (
+            <div key={label} className={cn("flex flex-col border-line px-4 lg:px-6", index % 2 === 1 && "border-s", index === 2 && "lg:border-s")}>
+              <Tile icon={icon} tone={tone} />
+              <dd className="mt-3 text-[40px] leading-[1.15] font-black text-foreground tabular-nums lg:text-[60px]" dir="ltr"><span className="block rtl:text-right">{number(value)}</span></dd>
+              <dt className="order-last text-[15px] lg:text-base">{label}</dt>
             </div>
-          </div>
+          ))}
+        </dl>
+      </div>
 
-          <h1 className="text-4xl md:text-6xl font-black tracking-tight mb-4">
-            <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">
-              {t("stats.title")}
-            </span>
-          </h1>
-          <p className="text-slate-600 text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
-            {t("stats.subtitle")}
-          </p>
-        </div>
+      <section>
+        <SectionHeader title={t("stats.types.title")} />
+        <ul className="grid gap-x-12 gap-y-4 rounded-4xl bg-card px-4.5 py-5 shadow-card md:grid-flow-col md:grid-cols-2 md:grid-rows-7 md:px-7.5 md:py-6.5">
+          {ACTION_BREAKDOWN.map((item) => (
+            <li key={item.name}>
+              <span className="flex items-baseline justify-between gap-3 font-bold text-foreground">
+                {name(item)}
+                <span className="tabular-nums">{item.count}</span>
+              </span>
+              <span className="mt-1.5 block h-2.5 overflow-hidden rounded-full bg-surface-3">
+                <span className="block h-full min-w-2.5 rounded-full bg-blue" style={{ width: `${(item.count / ACTION_BREAKDOWN[0].count) * 100}%` }} />
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* ===== BIG NUMBERS ===== */}
-      <section className="container mx-auto px-4 pb-12">
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:gap-6">
-          <StatCard
-            icon={CalendarDays}
-            label={t("stats.overview.totalEvents")}
-            value={OVERVIEW.totalRealEvents}
-            gradient="from-blue-500 to-indigo-600"
-          />
-          <StatCard
-            icon={ClipboardList}
-            label={t("stats.overview.attendanceEntries")}
-            value={OVERVIEW.totalAttendanceForRealEvents}
-            gradient="from-purple-500 to-indigo-600"
-          />
-          <StatCard
-            icon={Users}
-            label={t("stats.overview.totalMembers")}
-            value={OVERVIEW.totalUniqueMembers}
-            gradient="from-emerald-500 to-teal-600"
-          />
-          <StatCard
-            icon={Activity}
-            label={isAr ? "متوسط الحضور لكل فعالية" : "Avg Attendance / Event"}
-            value={OVERVIEW.avgPerEvent}
-            gradient="from-amber-500 to-orange-600"
-          />
-        </div>
-      </section>
-
-      {/* ===== EVENTS BY ACTION TYPE ===== */}
-      <section className="container mx-auto px-4 pb-12">
-        <SectionHeader icon={BarChart3} title={t("stats.types.title")} />
-
-        <Card className="bg-white border border-slate-200 rounded-2xl shadow-lg max-w-2xl mx-auto">
-          <CardContent className="p-4 sm:p-6">
-            <h3 className="text-lg font-bold text-slate-900 mb-5 flex items-center gap-2">
-              <Activity className="h-5 w-5 text-blue-500" />
-              {t("stats.all")}
-            </h3>
-            <div className="space-y-2.5">
-              {ACTION_BREAKDOWN.map(item => (
-                <ActionBar key={item.name} item={item} maxCount={ACTION_BREAKDOWN[0].count} isAr={isAr} />
+      <section>
+        <SectionHeader title={t("stats.semester.comparison")} />
+        <div className="overflow-hidden rounded-4xl bg-card shadow-card">
+          <table className="w-full text-start">
+            <thead>
+              <tr className="text-foreground lg:text-lg">
+                <td />
+                {(["471", "472"] as const).map((sem) => <th key={sem} scope="col" className="px-3.5 pt-5 pb-3 text-start font-extrabold whitespace-nowrap max-lg:text-[15px] lg:px-7">{t(`stats.sem${sem}`)}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {comparison.map(([label, key]) => (
+                <tr key={key} className="border-t border-line">
+                  <th scope="row" className="px-4.5 py-4 text-start font-medium lg:px-7">{t(label)}</th>
+                  {(["471", "472"] as const).map((sem) => (
+                    <td key={sem} className="px-3.5 py-4 text-[22px] leading-8 font-bold text-foreground tabular-nums lg:px-7 lg:text-3xl">{number(SEMESTERS[sem][key])}</td>
+                  ))}
+                </tr>
               ))}
-            </div>
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* ===== SEMESTER COMPARISON ===== */}
-      <section className="container mx-auto px-4 pb-12">
-        <SectionHeader icon={TrendingUp} title={t("stats.semester.comparison")} gradient="from-emerald-500 to-teal-600" />
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-6">
-          {/* Semester 471 */}
-          <Card className="relative overflow-hidden rounded-2xl shadow-lg">
-            <div className="absolute inset-0 bg-gradient-to-b from-blue-500/10 via-transparent to-transparent pointer-events-none" />
-            <CardContent className="relative p-5 sm:p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow">
-                  <CalendarDays className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900">{t("stats.sem471")}</h3>
-                  <p className="text-xs text-slate-500">Aug 2025 – Jan 2026</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-2xl font-black text-slate-900">{SEMESTERS["471"].realEvents}</p>
-                  <p className="text-xs text-slate-500">{t("stats.semester.events")}</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-black text-slate-900">{SEMESTERS["471"].attendance.toLocaleString()}</p>
-                  <p className="text-xs text-slate-500">{t("stats.semester.attendance")}</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-black text-slate-900">{SEMESTERS["471"].uniqueMembers.toLocaleString()}</p>
-                  <p className="text-xs text-slate-500">{t("stats.semester.members")}</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-black text-slate-900">{SEMESTERS["471"].avgPerEvent}</p>
-                  <p className="text-xs text-slate-500">{t("stats.attendanceLabel")}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Semester 472 */}
-          <Card className="relative overflow-hidden rounded-2xl shadow-lg">
-            <div className="absolute inset-0 bg-gradient-to-b from-purple-500/10 via-transparent to-transparent pointer-events-none" />
-            <CardContent className="relative p-5 sm:p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow">
-                  <CalendarDays className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900">{t("stats.sem472")}</h3>
-                  <p className="text-xs text-slate-500">Jan 2026 – May 2026</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-2xl font-black text-slate-900">{SEMESTERS["472"].realEvents}</p>
-                  <p className="text-xs text-slate-500">{t("stats.semester.events")}</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-black text-slate-900">{SEMESTERS["472"].attendance.toLocaleString()}</p>
-                  <p className="text-xs text-slate-500">{t("stats.semester.attendance")}</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-black text-slate-900">{SEMESTERS["472"].uniqueMembers.toLocaleString()}</p>
-                  <p className="text-xs text-slate-500">{t("stats.semester.members")}</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-black text-slate-900">{SEMESTERS["472"].avgPerEvent}</p>
-                  <p className="text-xs text-slate-500">{t("stats.attendanceLabel")}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+            </tbody>
+          </table>
         </div>
       </section>
 
-      {/* ===== DEPARTMENT PERFORMANCE ===== */}
-      <section className="container mx-auto px-4 pb-12">
-        <SectionHeader icon={BarChart3} title={t("stats.department.title")} gradient="from-amber-500 to-orange-600" />
-
-        <div className="flex justify-center mb-6">
-          <div className="inline-flex bg-slate-100 rounded-xl p-1 gap-1">
-            {(["472", "471"] as const).map(sem => (
-              <button
-                key={sem}
-                onClick={() => setDeptSemester(sem)}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 cursor-pointer ${
-                  deptSemester === sem
-                    ? "bg-white shadow-md text-slate-900"
-                    : "text-slate-500 hover:text-slate-700"
-                }`}
-              >
-                {t(`stats.sem${sem}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {DEPARTMENTS.map(dept => {
-            const data = dept.semesters[deptSemester]
-            const Icon = dept.icon
-            if (!data || data.realEvents === 0) return (
-              <Card key={dept.id} className="relative overflow-hidden rounded-2xl shadow-lg opacity-50">
-                <CardContent className="relative p-5">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${colorMap[dept.color] || "from-slate-400 to-slate-500"} flex items-center justify-center shadow`}>
-                      <Icon className="h-5 w-5 text-white" />
-                    </div>
-                    <h3 className="text-base font-bold text-slate-900">{isAr ? dept.nameAr : dept.name}</h3>
-                  </div>
-                  <p className="text-sm text-slate-400 text-center py-6">{isAr ? "لا توجد فعاليات في هذا الفصل" : "No events this semester"}</p>
-                </CardContent>
-              </Card>
-            )
+      <section>
+        <SectionHeader title={t("stats.department.title")}>
+          <Segmented
+            label={t("stats.semester.comparison")}
+            value={semester}
+            onChange={setSemester}
+            options={(["472", "471"] as const).map((sem) => ({ value: sem, label: t(`stats.sem${sem}`) }))}
+          />
+        </SectionHeader>
+        <div className="grid items-start gap-3 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          {DEPARTMENTS.map((department) => {
+            const { realEvents, attendance, actions } = department.semesters[semester]
             return (
-              <Card key={dept.id} className={`relative overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 ${borderColorMap[dept.color] || "border-slate-200"}`}>
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-transparent pointer-events-none" style={{ "--dept-color": dept.color } as React.CSSProperties} />
-                <CardContent className="relative p-5">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${colorMap[dept.color] || "from-slate-400 to-slate-500"} flex items-center justify-center shadow`}>
-                      <Icon className="h-5 w-5 text-white" />
-                    </div>
-                    <h3 className="text-base font-bold text-slate-900">
-                      {isAr ? dept.nameAr : dept.name}
-                    </h3>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 mb-3">
-                    <div>
-                      <p className="text-xl font-black text-slate-900">{data.realEvents}</p>
-                      <p className="text-xs text-slate-500">{t("stats.department.actualEvents")}</p>
-                    </div>
-                    <div>
-                      <p className="text-xl font-black text-slate-900">{data.attendance.toLocaleString()}</p>
-                      <p className="text-xs text-slate-500">{t("stats.department.attendance")}</p>
-                    </div>
-                  </div>
-                  {data.actions.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-3 border-t border-slate-100">
-                      {data.actions.map(a => (
-                        <DeptActionTag key={a.name} name={a.name} nameAr={a.nameAr} count={a.count} isAr={isAr} />
+              <article key={department.id} className="rounded-4xl bg-card p-5 shadow-card">
+                <h3 className="flex items-center gap-3 text-lg leading-7 font-extrabold text-foreground">
+                  <Tile icon={department.icon} tone={department.tone} />
+                  {name(department)}
+                </h3>
+                {realEvents === 0 ? (
+                  <p className="mt-4">{t("stats.department.none")}</p>
+                ) : (
+                  <>
+                    <p className="mt-4 mb-4.5 flex gap-7">
+                      {[[realEvents, "stats.semester.events"], [attendance, "stats.semester.attendance"]].map(([value, label]) => (
+                        <span key={label}>
+                          <span className="block text-[32px] leading-10 font-bold text-foreground tabular-nums">{number(Number(value))}</span>
+                          {t(String(label))}
+                        </span>
                       ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+                    </p>
+                    <ul className="flex flex-wrap gap-1.5">
+                      {actions.map((action) => (
+                        <li key={action.name} className="flex h-7 items-center gap-1.5 rounded-full bg-surface-2 px-3 text-sm">
+                          {name(action)}
+                          <b className="font-bold text-foreground tabular-nums">{action.count}</b>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </article>
             )
           })}
         </div>
       </section>
 
-      {/* ===== TOP MEMBERS ===== */}
-      <section className="container mx-auto px-4 pb-16">
-        <SectionHeader icon={Trophy} title={t("stats.highlights.topMembers")} gradient="from-amber-500 to-yellow-500" />
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-          {/* All Time Top Members */}
-          <Card className="relative overflow-hidden rounded-2xl shadow-lg">
-            <div className="absolute inset-0 bg-gradient-to-b from-amber-500/10 via-transparent to-transparent pointer-events-none" />
-            <CardContent className="relative p-5 sm:p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow">
-                  <Trophy className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900">2025–2026</h3>
-                  <p className="text-xs text-slate-500">{isAr ? "جميع الفصول" : "All semesters"}</p>
-                </div>
-              </div>
-              <div className="space-y-3">
-                {TOP_MEMBERS_ALL.map((member, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
-                      i === 0 ? "bg-gradient-to-br from-yellow-400 to-amber-500 text-white" :
-                      i === 1 ? "bg-gradient-to-br from-slate-300 to-slate-400 text-white" :
-                      i === 2 ? "bg-gradient-to-br from-amber-600 to-amber-700 text-white" :
-                      "bg-slate-100 text-slate-600"
-                    }`}>
-                      {i + 1}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 truncate">{member.name}</p>
-                    </div>
-                    <div className="text-sm font-bold text-slate-700 shrink-0">
-                      {member.attendance} <span className="text-xs font-normal text-slate-500">{t("stats.highlights.attendance")}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Semester 472 Top Members */}
-          <Card className="relative overflow-hidden rounded-2xl shadow-lg">
-            <div className="absolute inset-0 bg-gradient-to-b from-purple-500/10 via-transparent to-transparent pointer-events-none" />
-            <CardContent className="relative p-5 sm:p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow">
-                  <Trophy className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900">{t("stats.sem472")}</h3>
-                </div>
-              </div>
-              <div className="space-y-3">
-                {TOP_MEMBERS_472.map((member, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
-                      i === 0 ? "bg-gradient-to-br from-yellow-400 to-amber-500 text-white" :
-                      i === 1 ? "bg-gradient-to-br from-slate-300 to-slate-400 text-white" :
-                      i === 2 ? "bg-gradient-to-br from-amber-600 to-amber-700 text-white" :
-                      "bg-slate-100 text-slate-600"
-                    }`}>
-                      {i + 1}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 truncate">{member.name}</p>
-                    </div>
-                    <div className="text-sm font-bold text-slate-700 shrink-0">
-                      {member.attendance} <span className="text-xs font-normal text-slate-500">{t("stats.highlights.attendance")}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+      <section>
+        <SectionHeader title={t("stats.highlights.topMembers")} />
+        <div className="grid items-start gap-3 lg:grid-cols-2 lg:gap-5">
+          <TopMembers title={t("stats.allSemesters")} members={TOP_MEMBERS_ALL} />
+          <TopMembers title={t("stats.sem472")} members={TOP_MEMBERS_472} />
         </div>
       </section>
     </div>

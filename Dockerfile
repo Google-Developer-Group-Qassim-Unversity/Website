@@ -43,7 +43,7 @@ ENV SENTRY_ORG=${SENTRY_ORG} \
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# next.config.mjs ignores eslint/ts errors during build; disable telemetry
+# Disable telemetry during the production build
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN --mount=type=secret,id=sentry_auth_token \
     SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" pnpm build

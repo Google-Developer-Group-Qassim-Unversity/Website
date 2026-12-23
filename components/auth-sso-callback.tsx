@@ -88,7 +88,7 @@ export function AuthSsoCallback() {
   }, [clerk, signIn, signUp, router, redirectParam])
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6">
+    <div className="flex min-h-[70vh] items-center justify-center p-6">
       <div id="clerk-captcha" />
       {error ? <p>{t('auth.entry.error.googleCallback')} <Link href={withRedirectParam('/sign-in', redirectParam)} className="underline">{t('auth.entry.startOver')}</Link></p> : <p>{t('auth.entry.completing')}</p>}
     </div>

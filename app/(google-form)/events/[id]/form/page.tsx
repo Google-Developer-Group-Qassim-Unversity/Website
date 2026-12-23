@@ -28,7 +28,7 @@ function GoogleFormContent() {
   if (!formUrl) {
     return (
       <div className="flex items-center justify-center h-full">
-        <p className="text-slate-600">{t('googleForm.noFormUrl')}</p>
+        <p className="text-ink-2">{t('googleForm.noFormUrl')}</p>
       </div>
     )
   }
@@ -36,7 +36,7 @@ function GoogleFormContent() {
   if (!isLoaded || !user) {
     return (
       <div className="flex items-center justify-center h-full">
-        <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+        <Loader2 className="h-8 w-8 animate-spin text-ink-3" />
       </div>
     )
   }
@@ -54,8 +54,6 @@ function GoogleFormContent() {
   }
   const arabicGender = gender ? genderMap[gender] || "" : ""
 
-  console.log(`User Data for Form Prefill: ${userName}, ${userEmail}, ${uniId}`)
-  
   const url = new URL(formUrl)
   if (uniId) url.searchParams.append(`entry.${UNI_ID_ENTRY_ID}`, uniId)
   if (userName) url.searchParams.append(`entry.${NAME_ENTRY_ID}`, userName)
@@ -84,7 +82,7 @@ export default function GoogleFormPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center h-full">
-          <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+          <Loader2 className="h-8 w-8 animate-spin text-ink-3" />
         </div>
       }
     >

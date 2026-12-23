@@ -1,116 +1,63 @@
 "use client"
 
-import Link from 'next/link'
-import Image from 'next/image'
-import { CalendarDays, Check, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { CertificateDownloadButton } from './certificate-download-button'
-import type { ApiMyEventItem, AttendanceDate } from '@/lib/api/types'
-import { useTranslation } from 'react-i18next'
-import '@/lib/i18n-client'
+import Link from "next/link"
+import { Check, Clock, X } from "lucide-react"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n-client"
+import { cardLink, Cut, Fact, useEventFacts } from "@/components/event-card"
+import { EventPoster } from "@/components/event-poster"
+import type { ApiMyEventItem, AttendanceDate } from "@/lib/api/types"
+import { eventDay } from "@/lib/event-dates"
+import type { Language } from "@/lib/translations"
+import { cn } from "@/lib/utils"
+import { CertificateDownloadButton } from "./certificate-download-button"
 
-interface AttendedEventCardProps {
-  event: ApiMyEventItem
-  locale: string
-}
-
-function formatEventDate(dateStr: string, locale: string) {
-  return new Date(dateStr).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-}
-
-function formatDayDate(dateStr: string, locale: string) {
-  return new Date(dateStr).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US', {
-    month: 'short',
-    day: 'numeric',
-  })
-}
-
-function AttendanceIndicator({ dates, locale, className }: { dates: AttendanceDate[]; locale: string; className?: string }) {
-  const { t } = useTranslation()
-  const attendedCount = dates.filter(d => d.attended).length
-
+/** A mark for each day of an event that ran over several. */
+function AttendedDays({ dates }: { dates: AttendanceDate[] }) {
+  const { t, i18n } = useTranslation()
   return (
-    <div className={`flex items-center gap-1 ${className ?? ''}`}>
-      {dates.map((d, i) => (
-        <div
-          key={d.date}
-          title={dates.length > 1
-            ? `${t('profile.day')} ${i + 1} - ${formatDayDate(d.date, locale)}`
-            : formatDayDate(d.date, locale)
-          }
-          className={`w-5 h-5 rounded-full flex items-center justify-center ${
-            d.attended
-              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-              : 'bg-destructive/15 text-destructive'
-          }`}
-        >
-          {d.attended ? (
-            <Check className="h-3 w-3" strokeWidth={3} />
-          ) : (
-            <X className="h-3 w-3" strokeWidth={3} />
-          )}
-        </div>
-      ))}
-      {dates.length > 1 && (
-        <span className="text-[10px] text-muted-foreground ms-1">
-          {attendedCount}/{dates.length}
-        </span>
-      )}
-    </div>
+    <ul className="flex flex-wrap items-center gap-1.5">
+      {dates.map(({ date, attended }, index) => {
+        const day = eventDay({ start_datetime: date, end_datetime: date }, i18n.language as Language)
+        const label = `${t("profile.day")} ${index + 1}, ${day}: ${t(attended ? "profile.attended" : "profile.notAttended")}`
+        const Icon = attended ? Check : X
+        return (
+          <li key={date} title={label} className={cn("grid size-6 place-items-center rounded-full", attended ? "bg-green-soft text-green-ink" : "bg-red-soft text-red-ink")}>
+            <Icon className="size-3.5" strokeWidth={3} aria-hidden="true" />
+            <span className="sr-only">{label}</span>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
-export function AttendedEventCard({ event, locale }: AttendedEventCardProps) {
+/** An event you attended, with your certificate. A row on a phone, a poster card on wider screens. */
+export function AttendedEventCard({ event }: { event: ApiMyEventItem }) {
   const { t } = useTranslation()
-  const allAttended = event.attendance_dates.length > 0
-    && event.attendance_dates.every(d => d.attended)
+  const { day, time, PlaceIcon } = useEventFacts(event)
+  const dates = event.attendance_dates
+  const attendedAll = dates.length > 0 && dates.every((date) => date.attended)
 
   return (
-    <div className="h-full w-72 shrink-0 flex flex-col rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden">
-      {event.image_url && (
-        <div className="relative w-full h-32 overflow-hidden">
-          <Image
-            src={event.image_url}
-            alt={event.name}
-            fill
-            sizes="288px"
-            className="object-cover"
-          />
+    <article className="relative flex h-full gap-3.5 rounded-3xl bg-card p-2.5 shadow-card transition-shadow hover:shadow-float md:flex-col md:gap-0 md:pb-4">
+      <EventPoster event={event} sizes="(max-width: 767px) 96px, 380px" className="w-24 shrink-0 self-start rounded-[16px] md:w-full md:rounded-[18px]" />
+      <div className="flex min-w-0 flex-1 flex-col md:px-2">
+        <p className="pt-1 text-sm font-bold text-blue-ink md:pt-3">{day}</p>
+        <h3 className="pt-0.5 pb-1.5 text-base leading-[1.5] font-bold text-foreground md:text-lg">
+          <Link href={`/events/${event.id}`} className={cardLink}>
+            <Cut className="line-clamp-2">{event.name}</Cut>
+          </Link>
+        </h3>
+        <div className="flex flex-col gap-0.5 text-sm leading-normal text-ink-2 md:text-[15px]">
+          <Fact icon={Clock}>{time}</Fact>
+          {event.location ? <Fact icon={PlaceIcon}><Cut className="line-clamp-2">{event.location}</Cut></Fact> : null}
         </div>
-      )}
-
-      <div className="flex flex-col p-3 flex-1">
-        <div>
-          <h3 className="font-semibold text-sm line-clamp-1">
-            <Link href={`/events/${event.id}`} className="hover:underline">
-              {event.name}
-            </Link>
-          </h3>
-          <div className="flex items-center gap-1 text-[11px] text-muted-foreground mt-0.5">
-            <CalendarDays className="h-3 w-3 shrink-0" />
-            <span>{formatEventDate(event.start_datetime, locale)}</span>
-          </div>
+        <div className="relative z-10 mt-auto flex w-fit max-w-full flex-col items-start gap-3 pt-3">
+          {dates.length > 1 ? <AttendedDays dates={dates} /> : null}
+          {attendedAll ? <CertificateDownloadButton eventId={event.id} /> : <p className="text-sm">{t("profile.certificateDisabledTooltip")}</p>}
         </div>
-
-        <p className="text-xs text-muted-foreground line-clamp-2 mt-2 min-h-[2.5em]">
-          {event.description || '\u00A0'}
-        </p>
-
-        <AttendanceIndicator dates={event.attendance_dates} locale={locale} className="mt-1.5" />
       </div>
-
-      <div className="flex items-center gap-2 px-3 pb-3 pt-0">
-        <Link href={`/events/${event.id}`}>
-          <Button variant="outline" size="sm" className="text-xs h-8">
-            {t('profile.details')}
-          </Button>
-        </Link>
-        <CertificateDownloadButton eventId={event.id} disabled={!allAttended} />
-      </div>
-    </div>
+    </article>
   )
 }

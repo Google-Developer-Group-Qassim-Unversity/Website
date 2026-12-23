@@ -44,17 +44,14 @@ export function SemesterSelector({ currentSemester, defaultSemester, availableSe
 
   return (
     <div className="flex items-center gap-2">
-      <label className="text-sm font-medium text-slate-600">
-        {t("semester.label")}
-      </label>
       <Select
         value={String(currentSemester)}
         onValueChange={handleChange}
         disabled={isPending}
         dir={rtl ? "rtl" : "ltr"}
       >
-        <SelectTrigger className="w-[120px]">
-          <SelectValue />
+        <SelectTrigger aria-label={t("semester.label")} className="rounded-full">
+          <span>{t("semester.short")} <SelectValue /></span>
         </SelectTrigger>
         <SelectContent>
           {availableSemesters.map((sem) => (

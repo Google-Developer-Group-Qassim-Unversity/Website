@@ -1,83 +1,63 @@
+import type { ApiMagazine } from "@/lib/api/types"
+
 export interface Magazine {
   id: string
+  slug: string
   title: string
   description: string
-  pdfUrl: string // External URL to hosted PDF
+  pdfUrl: string
+  downloadUrl: string | null
   coverImage: string
   publishDate: string
   pages: number
 }
 
-// Static magazine data - add more magazines as needed
-export const magazines: Magazine[] = [
-  {
-    id: "gdg-volume-1",
-    title: "مجلة قوقل لشهر سبتمبر 2025",
-    description: "",
-    pdfUrl: "https://heyzine.com/flip-book/4717de5304.html", 
-    coverImage: "/magazine/picV1.jpg",
-    publishDate: "2025-10-03",
-    pages: 8
-  },
-  {
-    id: "gdg-volume-2",
-    title: "مجلة قوقل لشهر أكتوبر 2025",
-    description: "",
-    pdfUrl: "https://heyzine.com/flip-book/cccf4781db.html", 
-    coverImage: "/magazine/picV2.jpg",
-    publishDate: "2025-11-06",
-    pages: 12
-  },
-  {
-    id: "gdg-volume-3",
-    title: "مجلة قوقل لشهر مارس 2026",
-    description: "",
-    pdfUrl: "https://heyzine.com/flip-book/5bc6bcb06a.html", 
-    coverImage: "/magazine/picV3.png",
-    publishDate: "2026-03-24",
-    pages: 10
-  },
-  {
-    id: "gdg-volume-6",
-    title: "مجلة قوقل لشهر سبتمبر 2026",
-    description: "",
-    pdfUrl: "https://heyzine.com/flip-book/5bfd5b6f7d.html",
-    coverImage: "/magazine/picV6.jpg",
-    publishDate: "2026-10-10",
-    pages: 16
+// Keep in sync with `images.remotePatterns` in next.config.mjs.
+const OPTIMIZED_IMAGE_HOSTS = new Set([
+  "refactor.albrrak773.com",
+  "pub-f5984f635d2f4f58ac4cef365a6e4ada.r2.dev",
+  "pub-02b17ea2dc194ea9ac917c5e8f1caa7e.r2.dev",
+])
+
+export function toMagazine(item: ApiMagazine): Magazine {
+  return {
+    id: item.id,
+    slug: item.slug,
+    title: item.title,
+    description: item.description ?? "",
+    pdfUrl: item.pdf_url,
+    downloadUrl: item.download_url ?? null,
+    coverImage: item.cover_image,
+    publishDate: item.publish_date,
+    pages: item.pages,
   }
-]
-
-// Utility functions for magazine operations
-export function getAllMagazines(): Magazine[] {
-  return magazines.sort((a, b) => new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime())
 }
 
-export function getMagazineById(id: string): Magazine | undefined {
-  return magazines.find(magazine => magazine.id === id)
+/**
+ * Local public paths and hosts listed in `next.config.mjs` can run through
+ * Next.js image optimization. Any other remote URL falls back to `unoptimized`
+ * so an admin-entered external cover image never crashes `<Image>`.
+ */
+export function canOptimizeCoverImage(src: string): boolean {
+  if (src.startsWith("/")) return true
+  try {
+    const url = new URL(src)
+    return (
+      (url.protocol === "https:" && OPTIMIZED_IMAGE_HOSTS.has(url.hostname)) ||
+      (url.protocol === "http:" && url.hostname === "localhost" && url.port === "7001")
+    )
+  } catch {
+    return false
+  }
 }
 
-export function getMagazinesByYear(year: number): Magazine[] {
-  return magazines.filter(magazine => new Date(magazine.publishDate).getFullYear() === year)
-}
-
-export function getLatestMagazines(count: number = 3): Magazine[] {
-  return getAllMagazines().slice(0, count)
-}
-
-// Format date for display
-export function formatMagazineDate(dateString: string, language: 'en' | 'ar' = 'en'): string {
+export function formatMagazineDate(dateString: string, language: "en" | "ar" = "en"): string {
   const date = new Date(dateString)
-  const locale = language === 'ar' ? 'ar-SA' : 'en-US'
+  const locale = language === "ar" ? "ar-SA" : "en-US"
   return date.toLocaleDateString(locale, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    numberingSystem: 'latn' // Use Latin/Western numerals
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    numberingSystem: "latn",
   })
-}
-
-// Function to open PDF in new tab/window
-export function openMagazinePDF(pdfUrl: string): void {
-  window.open(pdfUrl, '_blank', 'noopener,noreferrer')
 }

@@ -1,271 +1,151 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
-import { usePathname, useRouter } from "next/navigation"
-import { useState, useEffect, useRef } from "react"
-import { useUser } from "@clerk/nextjs"
-import { useTranslation } from 'react-i18next'
-import '../lib/i18n-client'
+import { usePathname } from "next/navigation"
+import { useState } from "react"
+import { useTranslation } from "react-i18next"
+import "../lib/i18n-client"
 import {
-  Home,
-  Users,
-  Building2,
-  BookOpen,
   BadgeHelp,
-  Menu,
-  X,
-  Layout,
+  BookOpen,
   CalendarDays,
-  LucideIcon,
-  Globe,
+  ChevronRight,
+  Home,
+  Languages,
+  Layout,
+  type LucideIcon,
+  Menu,
+  Trophy,
   Wallet,
 } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { AuthButton } from "@/components/auth-button"
+import { GdgLogo } from "@/components/gdg-logo"
 import { Button } from "@/components/ui/button"
-import { NewBadge } from "@/components/new-badge"
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet"
-import { AuthButton, AuthButtonMobile } from "@/components/auth-button"
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { useSwitchLanguage } from "@/hooks/use-switch-language"
+import { cn } from "@/lib/utils"
 
-// Fetch points pages on click so their payload reflects the latest totals.
-const navItems = [
-  { href: "/", prefetch: false, labelKey: "nav.home", icon: Home },
-  { href: "/members", prefetch: false, labelKey: "nav.members", icon: Users },
-  { href: "/departments", prefetch: false, labelKey: "nav.departments", icon: Building2 },
-  { href: "/events", labelKey: "nav.events", icon: CalendarDays },
-  { href: "/wallet", labelKey: "nav.wallet", icon: Wallet, isNew: true },
+interface NavItem {
+  href: string
+  labelKey: string
+  icon: LucideIcon
+  /** Points pages are fetched on click, so their payload has the latest totals. */
+  prefetch?: false
+  /** In the phone's tab bar. The others are under "More". */
+  tab?: true
+  /** Other pages that belong to it. */
+  also?: RegExp
+}
+
+const navItems: NavItem[] = [
+  { href: "/", labelKey: "nav.home", icon: Home, prefetch: false, tab: true },
+  { href: "/events", labelKey: "nav.events", icon: CalendarDays, tab: true },
+  { href: "/leaderboard", labelKey: "nav.leaderboard", icon: Trophy, prefetch: false, tab: true, also: /^\/(members|departments)\// },
+  { href: "/wallet", labelKey: "nav.wallet", icon: Wallet, tab: true },
   { href: "/magazines", labelKey: "nav.magazines", icon: BookOpen },
   { href: "/club-structure", labelKey: "nav.structure", icon: Layout },
   { href: "/how", labelKey: "nav.howItWorks", icon: BadgeHelp },
 ]
+const tabItems = navItems.filter((item) => item.tab)
+const moreItems = navItems.filter((item) => !item.tab)
 
-function NavLink({ href, labelKey, icon: Icon, isActive, isNew, prefetch = true }: { href: string; labelKey: string; icon: LucideIcon; isActive: boolean; isNew?: boolean; prefetch?: boolean }) {
-  const { t, i18n } = useTranslation();
-  const isRTL = i18n.language === 'ar';
+/** One thing to finish or read on these pages, so the phone's tab bar stays away from the keyboard and the buttons. */
+const TASK_PAGES = /^\/(sign-in|sign-up|forgot-password|onboarding|magazines\/[^/]+|events\/[^/]+\/(form|attendance))(\/|$)/
 
-  return (
-    <Link
-      href={href}
-      prefetch={prefetch}
-      className={cn(
-        "flex items-center gap-1.5 px-2 lg:px-3 py-2 rounded-md font-semibold transition-colors",
-        isRTL && "flex-row-reverse",
-        isActive ? "bg-foreground text-background" : "text-foreground/70 hover:text-foreground hover:bg-accent"
-      )}
-    >
-      <Icon className="h-4 w-4 shrink-0" strokeWidth={2.5} />
-      <span className="text-[13px] whitespace-nowrap">{t(labelKey)}</span>
-      {isNew && <NewBadge />}
-    </Link>
-  )
-}
-
-function MobileNavLink({ href, labelKey, icon: Icon, isActive, isNew, prefetch = true, onClick }: { href: string; labelKey: string; icon: LucideIcon; isActive: boolean; isNew?: boolean; prefetch?: boolean; onClick: () => void }) {
-  const { t } = useTranslation();
-
-  return (
-    <Link
-      href={href}
-      onClick={onClick}
-      prefetch={prefetch}
-      className={cn(
-        "flex items-center gap-3 px-3 py-3 rounded-md font-semibold transition-colors text-base",
-        isActive ? "bg-foreground text-background" : "text-foreground/70 hover:text-foreground hover:bg-accent"
-      )}
-    >
-      <Icon className="h-5 w-5" strokeWidth={2.5} />
-      <span>{t(labelKey)}</span>
-      {isNew && <NewBadge />}
-    </Link>
-  )
-}
-
-// Helper to get current language from cookie
-function getLanguageFromCookie(): 'en' | 'ar' {
-  if (typeof document === 'undefined') return 'ar';
-  const match = document.cookie.match(/(?:^|; )lang=([^;]*)/);
-  const lang = match ? match[1] : null;
-  return lang === 'en' ? 'en' : 'ar';
-}
+const isCurrent = (pathname: string, { href, also }: NavItem) =>
+  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`) || !!also?.test(pathname)
 
 export function Navigation() {
   const pathname = usePathname()
-  const router = useRouter()
-  const [isOpen, setIsOpen] = useState(false)
-  const { isLoaded, isSignedIn } = useUser()
-  const { i18n } = useTranslation()
-  const [currentLang, setCurrentLang] = useState<'en' | 'ar'>('ar')
-  const [isLangOpen, setIsLangOpen] = useState(false)
-  const langMenuRef = useRef<HTMLDivElement>(null)
-  // Handle click outside to close language menu
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (langMenuRef.current && !langMenuRef.current.contains(event.target as Node)) {
-        setIsLangOpen(false)
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [])
-
-  // Sync with cookie on mount
-  useEffect(() => {
-    const cookieLang = getLanguageFromCookie();
-    setCurrentLang(cookieLang);
-    // Also sync i18n for client components that still use it
-    if (i18n.language !== cookieLang) {
-      i18n.changeLanguage(cookieLang);
-    }
-  }, [i18n]);
-
-  const handleLanguageChange = (newLang: 'en' | 'ar') => {
-    if (newLang === currentLang) return;
-
-    // Set cookie with 1 year expiry
-    document.cookie = `lang=${newLang}; path=/; max-age=31536000; SameSite=Lax`;
-
-    // Update i18n for client components
-    i18n.changeLanguage(newLang);
-
-    // Refresh the page to trigger SSR with new language
-    router.refresh();
-
-    // Force a full page reload to ensure SSR picks up the new cookie
-    window.location.reload();
-  };
+  const { t } = useTranslation()
+  const switchLanguage = useSwitchLanguage()
 
   return (
-    <nav dir="ltr" className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4 gap-4">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-          <Image src="/gdg.png" alt="GDG Logo" width={32} height={32} className="rounded" unoptimized />
-          <span className="font-bold text-lg hidden sm:block">GDG Qassim</span>
-          <span className="font-bold text-lg sm:hidden">GDG</span>
+    <>
+      <header className="page z-40 flex h-16 items-center gap-1.5 lg:sticky lg:top-3.5 lg:mt-3.5 lg:h-17 lg:rounded-4xl lg:bg-card lg:ps-4.5 lg:pe-3 lg:shadow-card">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 text-lg font-extrabold lg:max-xl:gap-1.5 lg:max-xl:text-base xl:me-3 whitespace-nowrap text-foreground">
+          <GdgLogo priority />
+          {t("nav.brand")}
         </Link>
-
-        {/* Desktop & Tablet Navigation - hidden on mobile */}
-        <div className="hidden md:flex items-center gap-0.5 lg:gap-1 flex-1 justify-center">
+        <nav aria-label={t("nav.label")} className="hidden lg:flex xl:gap-0.5">
           {navItems.map((item) => (
-            <NavLink key={item.href} {...item} isActive={pathname === item.href} />
+            <Link
+              key={item.href}
+              href={item.href}
+              prefetch={item.prefetch}
+              aria-current={isCurrent(pathname, item) ? "page" : undefined}
+              className="flex h-10 items-center rounded-full px-2 text-sm font-bold whitespace-nowrap text-ink-2 transition-colors hover:bg-surface-2 hover:text-foreground aria-[current]:bg-[image:var(--pill)] aria-[current]:text-pill-ink xl:px-3.5 xl:text-[15px]"
+            >
+              {t(item.labelKey)}
+            </Link>
           ))}
-        </div>
-
-        {/* Auth Button, Language Switcher & Mobile Menu */}
-        <div className="flex items-center gap-2">
-          {/* Language Switcher - Hidden on mobile, and hidden when signed in
-              since the Clerk avatar menu has its own language toggle then.
-              Gated on isLoaded too, so it doesn't flash for signed-in users
-              during the brief window before Clerk resolves isSignedIn. */}
-          {isLoaded && !isSignedIn && (
-            <div className="relative hidden md:block" ref={langMenuRef}>
-              <Button
-                onClick={() => setIsLangOpen(!isLangOpen)}
-                variant="ghost"
-                size="icon"
-                className="text-foreground/70 hover:text-foreground hover:bg-accent cursor-pointer"
-              >
-                <Globe className="w-4 h-4" />
-                <span className="sr-only">Toggle language</span>
-              </Button>
-
-              {isLangOpen && (
-                <div className="absolute right-0 top-full mt-1 w-32 rounded-md border bg-popover p-1 text-popover-foreground shadow-md z-[100]">
-                  <button
-                    onClick={() => {
-                      handleLanguageChange('en');
-                      setIsLangOpen(false);
-                    }}
-                    className="w-full flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground"
-                  >
-                    English
-                  </button>
-                  <button
-                    onClick={() => {
-                      handleLanguageChange('ar');
-                      setIsLangOpen(false);
-                    }}
-                    className="w-full flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground"
-                  >
-                    العربية
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-
+        </nav>
+        <div className="ms-auto flex items-center gap-1.5">
+          <Button variant="ghost" size="icon" onClick={switchLanguage} aria-label={t("nav.switchLanguage")} title={t("nav.switchLanguage")}>
+            <Languages className="size-5" />
+          </Button>
           <AuthButton />
-
-          {/* Mobile Menu - visible only on mobile */}
-          <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden">
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Open menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[280px] p-0 [&>button]:hidden">
-              <div className="flex flex-col h-full">
-                {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b">
-                  <Link href="/" className="flex items-center gap-2" onClick={() => setIsOpen(false)}>
-                    <Image src="/gdg.png" alt="GDG Logo" width={32} height={32} className="rounded" unoptimized />
-                    <span className="font-bold">GDG-Qassim</span>
-                  </Link>
-                  <SheetClose asChild>
-                    <Button variant="ghost" size="icon" className="rounded-full">
-                      <X className="h-5 w-5" strokeWidth={2.5} />
-                      <span className="sr-only">Close</span>
-                    </Button>
-                  </SheetClose>
-                </div>
-
-                {/* Nav Items */}
-                <div className="flex-1 overflow-y-auto p-3">
-                  <div className="flex flex-col gap-1">
-                    {navItems.map((item) => (
-                      <MobileNavLink key={item.href} {...item} isActive={pathname === item.href} onClick={() => setIsOpen(false)} />
-                    ))}
-                  </div>
-
-                  {/* Language Switcher in Mobile Menu - hidden when signed in
-                      since the Clerk avatar menu has its own language toggle then.
-                      Gated on isLoaded too, so it doesn't flash for signed-in users
-                      during the brief window before Clerk resolves isSignedIn. */}
-                  {isLoaded && !isSignedIn && (
-                    <div className="mt-4 px-3 flex flex-col gap-2">
-                      <p className="text-xs font-semibold text-foreground/50 px-3 uppercase tracking-wider">
-                        {i18n.language === 'ar' ? 'اللغة' : 'Language'}
-                      </p>
-                      <div className="flex flex-col gap-1">
-                        <Button
-                          onClick={() => handleLanguageChange('en')}
-                          variant={currentLang === 'en' ? "secondary" : "ghost"}
-                          className="w-full justify-start gap-3 py-3 h-auto"
-                        >
-                          <span className="font-medium">English</span>
-                        </Button>
-                        <Button
-                          onClick={() => handleLanguageChange('ar')}
-                          variant={currentLang === 'ar' ? "secondary" : "ghost"}
-                          className="w-full justify-start gap-3 py-3 h-auto"
-                        >
-                          <span className="font-medium">العربية</span>
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Auth Section in Mobile Menu */}
-                  <div className="mt-4 px-3 pt-4 border-t">
-                    <AuthButtonMobile />
-                  </div>
-                </div>
-              </div>
-            </SheetContent>
-          </Sheet>
         </div>
-      </div>
+      </header>
+      {TASK_PAGES.test(pathname) ? null : <TabBar pathname={pathname} />}
+    </>
+  )
+}
+
+const TAB_CLASS =
+  "group flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs leading-4 font-bold text-ink-3 aria-[current]:text-foreground"
+const TAB_ICON_CLASS =
+  "grid h-7.5 w-11 place-items-center rounded-full transition-colors group-aria-[current]:bg-[image:var(--pill)] group-aria-[current]:text-pill-ink [&_svg]:size-5"
+
+/** The phone's navigation. A page with its own bottom bar marks it `data-action-bar`, which hides this one. */
+function TabBar({ pathname }: { pathname: string }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+
+  return (
+    <nav
+      data-tab-bar
+      aria-label={t("nav.label")}
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex h-18 items-center rounded-4xl bg-card px-1.5 shadow-float lg:hidden"
+    >
+      {tabItems.map((item) => (
+        <Link key={item.href} href={item.href} prefetch={item.prefetch} aria-current={isCurrent(pathname, item) ? "page" : undefined} className={TAB_CLASS}>
+          <span className={TAB_ICON_CLASS}><item.icon /></span>
+          {t(item.labelKey)}
+        </Link>
+      ))}
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger
+          className={cn(TAB_CLASS, "cursor-pointer")}
+          aria-current={moreItems.some((item) => isCurrent(pathname, item)) ? "true" : undefined}
+        >
+          <span className={TAB_ICON_CLASS}><Menu /></span>
+          {t("nav.more")}
+        </SheetTrigger>
+        <SheetContent side="bottom" className="gap-2 rounded-t-4xl border-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <SheetHeader className="pb-1">
+            <SheetTitle>{t("nav.more")}</SheetTitle>
+            <SheetDescription className="sr-only">{t("nav.label")}</SheetDescription>
+          </SheetHeader>
+          <ul className="px-2">
+            {moreItems.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  prefetch={item.prefetch}
+                  onClick={() => setOpen(false)}
+                  aria-current={isCurrent(pathname, item) ? "page" : undefined}
+                  className="flex min-h-14 items-center gap-3.5 rounded-lg px-3 text-base font-bold text-foreground hover:bg-surface-2 aria-[current]:bg-surface-2"
+                >
+                  <item.icon className="size-5 text-ink-3" />
+                  {t(item.labelKey)}
+                  <ChevronRight className="ms-auto size-4.5 text-ink-3 rtl:-scale-x-100" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </SheetContent>
+      </Sheet>
     </nav>
   )
 }

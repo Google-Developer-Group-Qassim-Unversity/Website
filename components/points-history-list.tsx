@@ -1,15 +1,9 @@
 import Link from "next/link"
-import { BookOpen, Calendar, Sparkle } from "lucide-react"
-import { isSameDayOrOvernight, getEffectiveEndDate } from "@/lib/event-utils"
+import { CalendarDays, ChevronRight, Sparkle, type LucideIcon } from "lucide-react"
 import type { ApiPointsEvent, ApiPointsHistoryItem } from "@/lib/api/types"
+import { eventDay } from "@/lib/event-dates"
 import type { Language } from "@/lib/translations"
-
-const HISTORY_ROW_CLICKABLE =
-  "flex items-center justify-between p-4 bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-lg hover:border-slate-300 dark:hover:border-gray-600 transition-all duration-200 active:scale-[0.99] group cursor-pointer"
-const HISTORY_ROW_PLAIN =
-  "flex items-center justify-between p-4 bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-lg transition-all duration-200"
-const HISTORY_ROW_NAME =
-  "font-semibold text-slate-800 dark:text-white group-hover:text-blue-600 transition-colors"
+import { cn } from "@/lib/utils"
 
 export function resolveHistoryItems(
   history: ApiPointsHistoryItem[] | undefined,
@@ -36,84 +30,60 @@ interface PointsHistoryListProps {
   events: ApiPointsEvent[]
   lang: Language
   emptyText: string
-  pointsLabel: string
 }
 
-export function PointsHistoryList({
-  history,
-  events,
-  lang,
-  emptyText,
-  pointsLabel,
-}: PointsHistoryListProps) {
+/** Where the points came from: events, and what was given or taken outside them. Goes inside a card. */
+export function PointsHistoryList({ history, events, lang, emptyText }: PointsHistoryListProps) {
   const items = resolveHistoryItems(history, events)
-
-  if (items.length === 0) {
-    return (
-      <div className="text-center py-12">
-        <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <p className="text-gray-500">{emptyText}</p>
-      </div>
-    )
-  }
+  if (items.length === 0) return <p className="px-5 pb-8 lg:px-7">{emptyText}</p>
 
   return (
-    <div className="space-y-3">
-      {items.map((item) => {
-        const isBonus = item.kind === "bonus"
-        const isClickable = item.event_id !== null
-        const subtitle =
-          lang === "ar"
-            ? item.label_ar || item.label_en || (isBonus ? (item.points < 0 ? "خصم" : "مكافأة") : "")
-            : item.label_en || item.label_ar || (isBonus ? (item.points < 0 ? "Discount" : "Bonus") : "")
-        const startDate = new Date(item.occurred_at)
-        const endDate = item.end_datetime ? new Date(item.end_datetime) : startDate
-        const isSameDay = isSameDayOrOvernight(startDate, endDate)
-        const effectiveEndDate = getEffectiveEndDate(startDate, endDate)
-        const dateText = isSameDay
-          ? startDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
-          : `${startDate.toLocaleDateString("en-US", { month: "long", day: "numeric" })} - ${effectiveEndDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`
-        const pointsText = item.points > 0 ? `+${item.points}` : `${item.points}`
-        const pointsColor =
-          item.points > 0 ? "text-green-600" : item.points < 0 ? "text-red-600" : "text-slate-500"
-
-        const inner = (
-          <>
-            <div className="flex items-center gap-3">
-              {isBonus ? (
-                <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
-                  <Sparkle className="h-5 w-5 text-blue-600" />
-                </div>
-              ) : (
-                <div className="w-10 h-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center shrink-0">
-                  <BookOpen className="h-5 w-5 text-orange-600" />
-                </div>
-              )}
-              <div>
-                <p className={HISTORY_ROW_NAME}>{item.title}</p>
-                {subtitle ? <p className="text-sm text-gray-600 dark:text-gray-400">{subtitle}</p> : null}
-                <p className="text-sm text-gray-500">{dateText}</p>
-              </div>
+    <ul className="pb-2">
+      {items.map((item) => (
+        <li key={item.id} className="border-t border-line">
+          {item.event_id !== null ? (
+            <Link href={`/events/${item.event_id}`} className="group flex min-h-18 items-center gap-3.5 px-5 py-3 transition-colors outline-none hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:px-7">
+              <HistoryLine item={item} lang={lang} />
+              <ChevronRight className="-ms-1 size-4.5 shrink-0 text-ink-3 rtl:-scale-x-100" aria-hidden="true" />
+            </Link>
+          ) : (
+            <div className="flex min-h-18 items-center gap-3.5 px-5 py-3 lg:px-7">
+              <HistoryLine item={item} lang={lang} />
+              <span className="-ms-1 w-4.5 shrink-0" />
             </div>
-            <div className="text-right shrink-0">
-              <p className={`font-bold text-lg ${pointsColor}`} dir="ltr">
-                {pointsText}
-              </p>
-              <p className="text-xs text-gray-500">{pointsLabel}</p>
-            </div>
-          </>
-        )
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
 
-        return isClickable ? (
-          <Link key={item.id} href={`/events/${item.event_id}`} className={HISTORY_ROW_CLICKABLE}>
-            {inner}
-          </Link>
-        ) : (
-          <div key={item.id} className={HISTORY_ROW_PLAIN}>
-            {inner}
-          </div>
-        )
-      })}
-    </div>
+function HistoryLine({ item, lang }: { item: ApiPointsHistoryItem; lang: Language }) {
+  const isBonus = item.kind === "bonus"
+  const Icon: LucideIcon = isBonus ? Sparkle : CalendarDays
+  const label =
+    lang === "ar"
+      ? item.label_ar || item.label_en || (isBonus ? (item.points < 0 ? "خصم" : "مكافأة") : "")
+      : item.label_en || item.label_ar || (isBonus ? (item.points < 0 ? "Discount" : "Bonus") : "")
+  const day = eventDay({ start_datetime: item.occurred_at, end_datetime: item.end_datetime ?? item.occurred_at }, lang)
+
+  return (
+    <>
+      <span className={cn("grid size-10 shrink-0 place-items-center rounded-[14px]", isBonus ? "bg-yellow-soft text-yellow-ink" : "bg-blue-soft text-blue-ink")}>
+        <Icon className="size-5" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-base leading-[1.5] font-bold wrap-break-word text-foreground">
+          <bdi>{item.title}</bdi>
+        </span>
+        <span className="flex flex-wrap gap-x-2.5 text-sm">
+          {label ? <bdi>{label}</bdi> : null}
+          <span className="text-ink-3">{day}</span>
+        </span>
+      </span>
+      <span className={cn("shrink-0 text-lg font-bold tabular-nums", item.points > 0 ? "text-green-ink" : item.points < 0 ? "text-red-ink" : "text-ink-3")} dir="ltr">
+        {item.points > 0 ? `+${item.points}` : item.points}
+      </span>
+    </>
   )
 }

@@ -1,248 +1,122 @@
-"use client"
+import { Check, Palette, Star, Ticket, Trophy, type LucideIcon } from "lucide-react"
+import { PageHeader } from "@/components/page-header"
+import { Ribbon } from "@/components/ribbon"
+import { SectionHeader } from "@/components/section-header"
+import { getLanguageFromCookies, getTranslation } from "@/lib/server-i18n"
+import { cn } from "@/lib/utils"
 
-import React from 'react';
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Award, Users, Building2, Calendar, Star, Check } from "lucide-react";
-import { useTranslation } from 'react-i18next';
-import '@/lib/i18n-client';
+type Unit = "perDay" | "perShift"
 
-export default function PointsSystemPage() {
-  const { t, i18n } = useTranslation();
-  const rtl = i18n.language === 'ar';
+const TONE = {
+  green: "bg-green-soft text-green-ink",
+  yellow: "bg-yellow-soft text-yellow-ink",
+  blue: "bg-blue-soft text-blue-ink",
+}
 
-  const memberPoints = [
-    { actionKey: "how.memberAction.0", points: "6" },
-    { actionKey: "how.memberAction.1", points: "4" },
-    { actionKey: "how.memberAction.2", points: "10" },
-    { actionKey: "how.memberAction.3", points: "6" },
-    { actionKey: "how.memberAction.4", points: "15" },
-    { actionKey: "how.memberAction.5", points: "3" },
-    { actionKey: "how.memberAction.6", points: "6" },
-    { actionKey: "how.memberAction.7", points: "12" },
-    { actionKey: "how.memberAction.8", points: "18" },
-    { actionKey: "how.memberAction.9", points: "8" },
-    { actionKey: "how.memberAction.10", points: "20" },
-    { actionKey: "how.memberAction.11", points: "5/شفت" },
-    { actionKey: "how.memberAction.12", points: "6" },
-    { actionKey: "how.memberAction.13", points: "10" },
-    { actionKey: "how.memberAction.14", points: "10" },
-  ];
+/** Member actions by their number in the texts (`how.memberAction.N`), in the group a member would look for them. */
+const MEMBER_GROUPS: { title: string; icon: LucideIcon; tone: keyof typeof TONE; actions: [text: number, points: string, unit?: Unit][] }[] = [
+  { title: "how.group.attend", icon: Ticket, tone: "green", actions: [[0, "6"], [1, "4"], [2, "10", "perDay"], [3, "6", "perDay"], [4, "15"], [5, "3"]] },
+  { title: "how.group.takePart", icon: Star, tone: "yellow", actions: [[6, "6"], [7, "12"], [8, "18"], [9, "8"], [10, "20"]] },
+  { title: "how.group.organize", icon: Palette, tone: "blue", actions: [[11, "5", "perShift"], [12, "6"], [13, "10"], [14, "10"]] },
+]
 
-  const departmentPoints = [
-    { typeKey: "how.deptType.0", descKey: "how.deptDesc.0", points: "15" },
-    { typeKey: "how.deptType.1", descKey: "how.deptDesc.1", points: "9" },
-    { typeKey: "how.deptType.2", descKey: "how.deptDesc.2", points: "20/يوم" },
-    { typeKey: "how.deptType.3", descKey: "how.deptDesc.3", points: "13/يوم" },
-    { typeKey: "how.deptType.4", descKey: "how.deptDesc.4", points: "50+" },
-    { typeKey: "how.deptType.5", descKey: "how.deptDesc.5", points: "7" },
-    { typeKey: "how.deptType.6", descKey: "how.deptDesc.6", points: "6" },
-    { typeKey: "how.deptType.7", descKey: "how.deptDesc.7", points: "12" },
-    { typeKey: "how.deptType.8", descKey: "how.deptDesc.8", points: "10" },
-    { typeKey: "how.deptType.9", descKey: "how.deptDesc.9", points: "20" },
-    { typeKey: "how.deptType.10", descKey: "how.deptDesc.10", points: "8" },
-    { typeKey: "how.deptType.11", descKey: "how.deptDesc.11", points: "15-30" },
-    { typeKey: "how.deptType.12", descKey: "how.deptDesc.12", points: "10" },
-  ];
+/** Points of each department activity, in the order of the texts (`how.deptType.N`). */
+const DEPARTMENT_POINTS: [points: string, unit?: Unit][] = [
+  ["15"], ["9"], ["20", "perDay"], ["13", "perDay"], ["50+"], ["7"], ["6"], ["12"], ["10"], ["20"], ["8"], ["15 – 30"], ["10"],
+]
+
+const RECOGNITION: { title: string; icon: LucideIcon; tone: keyof typeof TONE; items: string[] }[] = [
+  { title: "how.monthly", icon: Star, tone: "yellow", items: ["how.monthly.topMembers", "how.monthly.topDept"] },
+  { title: "how.endOfTerm", icon: Trophy, tone: "blue", items: ["how.endOfTerm.top5", "how.endOfTerm.specialized", "how.endOfTerm.administrative"] },
+]
+
+function Points({ children, unit }: { children: string; unit?: string }) {
+  return (
+    <span className="min-w-14 shrink-0 text-center">
+      <span dir="ltr" className="block text-2xl leading-8 font-bold whitespace-nowrap text-foreground tabular-nums">{children}</span>
+      {unit ? <span className="block text-[13px] leading-5 whitespace-nowrap">{unit}</span> : null}
+    </span>
+  )
+}
+
+export default async function PointsSystemPage() {
+  const lang = await getLanguageFromCookies()
+  const t = (key: string) => getTranslation(lang, key)
+  const unitOf = (unit?: Unit) => unit && t(`how.${unit}`)
 
   return (
-    <div dir={rtl ? 'rtl' : 'ltr'} className={`min-h-screen bg-white text-slate-800 ${rtl ? 'rtl' : 'ltr'}`}>
-      <div className="container max-w-6xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="text-center mb-8 sm:mb-12">
-          <div className="flex items-center justify-center flex-col md:flex-row gap-3 sm:gap-4 mb-4 sm:mb-6">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-blue-500 rounded-lg flex items-center justify-center">
-              <Award className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900">
-              {t('how.title')}
-            </h1>
-          </div>
-          <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-            {t('how.subtitle')}
-          </p>
-        </div>
-
-        {/* General Idea Section */}
-        <div className="bg-white rounded-lg p-4 sm:p-8 border border-slate-200 mb-6 sm:mb-8">
-          <div className="text-center mb-6 sm:mb-8">
-            <h2 className={`text-xl sm:text-2xl font-bold text-slate-900 inline-flex items-center gap-2 sm:gap-3 ${!rtl ? 'flex-row-reverse' : ''}`}>
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-500 rounded-lg flex items-center justify-center">
-                <Star className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
-              </div>
-              {t('how.generalIdea')}
-            </h2>
-          </div>
-
-          <p className="text-slate-600 text-base leading-relaxed text-center mb-8 max-w-3xl mx-auto">
-            {t('how.generalIdea.desc')}
-          </p>
-
-          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-8">
-            {/* Monthly Recognition */}
-            <Card className="bg-white border border-slate-200 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className={`text-slate-900 flex items-center gap-3 text-lg font-bold justify-center ${!rtl ? 'flex-row-reverse' : ''}`}>
-                  <span className="flex items-center gap-2 justify-center w-full">
-                    <Calendar className="h-5 w-5 text-blue-600" />
-                    <span className="text-center">{t('how.monthly')}</span>
-                  </span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="bg-slate-50 rounded-lg px-4 py-3 border border-slate-200">
-                  <p className="text-slate-700 text-sm text-center">{t('how.monthly.topMembers')}</p>
-                </div>
-                <div className="bg-slate-50 rounded-lg px-4 py-3 border border-slate-200">
-                  <p className="text-slate-700 text-sm text-center">{t('how.monthly.topDept')}</p>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Term Recognition */}
-            <Card className="bg-white border border-slate-200 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className={`text-slate-900 flex items-center gap-3 text-lg font-bold justify-center ${!rtl ? 'flex-row-reverse' : ''}`}>
-                  <span className="flex items-center gap-2 justify-center w-full">
-                    <Star className="h-5 w-5 text-yellow-600" />
-                    <span className="text-center">{t('how.endOfTerm')}</span>
-                  </span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="bg-slate-50 rounded-lg px-4 py-3 border border-slate-200">
-                  <p className="text-slate-700 text-sm text-center">{t('how.endOfTerm.top5')}</p>
-                </div>
-                <div className="bg-slate-50 rounded-lg px-4 py-3 border border-slate-200">
-                  <p className="text-slate-700 text-sm text-center">{t('how.endOfTerm.specialized')}</p>
-                </div>
-                <div className="bg-slate-50 rounded-lg px-4 py-3 border border-slate-200">
-                  <p className="text-slate-700 text-sm text-center">{t('how.endOfTerm.administrative')}</p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="max-w-3xl mx-auto space-y-3">
-            <div className="flex items-center gap-3 bg-slate-50 rounded-lg px-4 py-3 border border-slate-200">
-              <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
-                <Check className="h-3 w-3 text-white" />
-              </div>
-              <span className="text-slate-700 text-sm">{t('how.note.multipliers')}</span>
-            </div>
-            <div className="flex items-center gap-3 bg-slate-50 rounded-lg px-4 py-3 border border-slate-200">
-              <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
-                <Check className="h-3 w-3 text-white" />
-              </div>
-              <span className="text-slate-700 text-sm">{t('how.note.bothTypes')}</span>
-            </div>
+    <div className="overflow-x-clip">
+      <div className="page flex flex-col gap-13 lg:gap-22">
+        <div className="relative isolate -mb-6 lg:-mb-12">
+          <Ribbon
+            box={[640, 240]}
+            stroke={24}
+            d="M 20 206 C 90 214, 170 150, 260 150 C 380 150, 420 220, 480 170 C 536 120, 470 40, 420 80 C 376 118, 460 190, 680 60"
+            className="absolute -end-40 -top-2 -z-10 hidden h-auto w-[600px] overflow-visible lg:block rtl:-scale-x-100"
+          />
+          <div className="lg:max-w-[640px]">
+            <PageHeader heading={t("nav.howItWorks")} subHeading={t("how.intro")} />
           </div>
         </div>
 
-        {/* Members Points Section */}
-        <div className="bg-white rounded-lg p-4 sm:p-8 border border-slate-200 mb-6 sm:mb-8">
-          <div className="text-center mb-6 sm:mb-8">
-            <h2 className={`text-xl sm:text-2xl font-bold text-slate-900 inline-flex items-center gap-2 sm:gap-3 ${!rtl ? 'flex-row-reverse' : ''}`}>
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-green-500 rounded-lg flex items-center justify-center">
-                <Users className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
-              </div>
-              {t('how.memberPoints')}
-            </h2>
-            <p className="text-slate-600 mt-2 text-sm sm:text-base">{t('how.memberPoints.subtitle')}</p>
+        <section>
+          <SectionHeader title={t("how.memberPoints")} />
+          <div className="grid items-start gap-3 lg:grid-cols-3 lg:gap-5">
+            {MEMBER_GROUPS.map(({ title, icon: Icon, tone, actions }) => (
+              <section key={title} className="overflow-hidden rounded-4xl bg-card pb-1 shadow-card">
+                <h3 className="flex items-center gap-3 px-5 pt-5 pb-3.5 text-xl leading-7 font-extrabold text-foreground">
+                  <span className={cn("grid size-10 place-items-center rounded-[14px]", TONE[tone])}><Icon className="size-5" aria-hidden="true" /></span>
+                  {t(title)}
+                </h3>
+                <ul>
+                  {actions.map(([text, points, unit]) => (
+                    <li key={text} className="flex min-h-16 items-center gap-3.5 border-t border-line py-2.5 ps-5 pe-3">
+                      <span className="flex-1 leading-6 font-semibold text-foreground">{t(`how.memberAction.${text}`)}</span>
+                      <Points unit={unitOf(unit)}>{points}</Points>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
           </div>
+        </section>
 
-          {/* Mobile: Card layout */}
-          <div className="sm:hidden space-y-3">
-            {memberPoints.map((item, index) => (
-              <div key={index} className="bg-slate-50 rounded-lg p-4 border border-slate-200 flex items-center justify-between gap-3">
-                <span className="text-slate-700 text-sm flex-1">{t(item.actionKey)}</span>
-                <span className="inline-flex items-center justify-center px-3 py-1 bg-green-100 text-green-800 font-bold text-sm rounded-lg min-w-[50px]">
-                  {item.points}
+        <section>
+          <SectionHeader title={t("how.deptPoints")} />
+          <ul className="grid gap-px overflow-hidden rounded-4xl bg-line shadow-card md:grid-cols-2">
+            {DEPARTMENT_POINTS.map(([points, unit], index) => (
+              <li key={index} className="flex min-h-20 items-center gap-3.5 bg-card py-3 ps-5 pe-3 md:last:odd:col-span-2 lg:ps-7 lg:pe-5">
+                <span className="flex-1">
+                  <b className="block leading-6 text-foreground">{t(`how.deptType.${index}`)}</b>
+                  <span className="block text-[15px] leading-6">{t(`how.deptDesc.${index}`)}</span>
                 </span>
-              </div>
+                <Points unit={unitOf(unit)}>{points}</Points>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4">{t("how.note.multipliers")}</p>
+        </section>
+
+        <section>
+          <SectionHeader title={t("how.recognition")} />
+          <div className="grid gap-3 md:grid-cols-2 lg:gap-5">
+            {RECOGNITION.map(({ title, icon: Icon, tone, items }) => (
+              <section key={title} className="rounded-4xl bg-card p-5 shadow-card lg:p-7">
+                <span className={cn("grid size-14 place-items-center rounded-[20px]", TONE[tone])}><Icon className="size-6.5" aria-hidden="true" /></span>
+                <h3 className="mt-3.5 mb-2 text-2xl leading-9 font-extrabold text-foreground">{t(title)}</h3>
+                <ul className="flex flex-col gap-2 text-[17px] leading-7">
+                  {items.map((item) => (
+                    <li key={item} className="flex gap-2.5">
+                      <Check className="mt-1.5 size-4 shrink-0 text-green" strokeWidth={2.8} aria-hidden="true" />
+                      {t(item)}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
           </div>
-
-          {/* Desktop: Table layout */}
-          <div className="hidden sm:block overflow-x-auto">
-            <table className="min-w-full">
-              <thead>
-                <tr className="border-b border-slate-200">
-                  <th className="px-6 py-4 text-sm font-semibold text-slate-700 text-right">{t('how.tableHeader.action')}</th>
-                  <th className="px-6 py-4 text-sm font-semibold text-slate-700 text-center">{t('how.tableHeader.points')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {memberPoints.map((item, index) => (
-                  <tr key={index} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-6 py-4 text-slate-700 text-sm">{t(item.actionKey)}</td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-flex items-center justify-center px-3 py-1 bg-green-100 text-green-800 font-bold text-sm rounded-lg min-w-[60px]">
-                        {item.points}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Department Activities Section */}
-        <div className="bg-white rounded-lg p-4 sm:p-8 border border-slate-200">
-          <div className="text-center mb-6 sm:mb-8">
-            <h2 className={`text-xl sm:text-2xl font-bold text-slate-900 inline-flex items-center gap-2 sm:gap-3 ${!rtl ? 'flex-row-reverse' : ''}`}>
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-yellow-500 rounded-lg flex items-center justify-center">
-                <Building2 className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
-              </div>
-              {t('how.deptPoints')}
-            </h2>
-            <p className="text-slate-600 mt-2 text-sm sm:text-base">{t('how.deptPoints.subtitle')}</p>
-          </div>
-
-          {/* Mobile: Card layout */}
-          <div className="sm:hidden space-y-3">
-            {departmentPoints.map((item, index) => (
-              <div key={index} className="bg-slate-50 rounded-lg p-4 border border-slate-200">
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <span className="text-slate-900 text-sm font-medium flex-1">{t(item.typeKey)}</span>
-                  <span className="inline-flex items-center justify-center px-3 py-1 bg-yellow-100 text-yellow-800 font-bold text-sm rounded-lg min-w-[50px]">
-                    {item.points}
-                  </span>
-                </div>
-                <p className="text-slate-500 text-xs">{t(item.descKey)}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Desktop: Table layout */}
-          <div className="hidden sm:block overflow-x-auto">
-            <table className="min-w-full">
-              <thead>
-                <tr className="border-b border-slate-200">
-                  <th className="px-6 py-4 text-sm font-semibold text-slate-700 text-right">{t('how.tableHeader.type')}</th>
-                  <th className="px-6 py-4 text-sm font-semibold text-slate-700 text-right">{t('how.tableHeader.definition')}</th>
-                  <th className="px-6 py-4 text-sm font-semibold text-slate-700 text-center">{t('how.tableHeader.points')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {departmentPoints.map((item, index) => (
-                  <tr key={index} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-6 py-4 text-slate-700 text-sm font-medium whitespace-nowrap">{t(item.typeKey)}</td>
-                    <td className="px-6 py-4 text-slate-500 text-sm">{t(item.descKey)}</td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-flex items-center justify-center px-3 py-1 bg-yellow-100 text-yellow-800 font-bold text-sm rounded-lg min-w-[60px]">
-                        {item.points}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        </section>
       </div>
     </div>
-  );
+  )
 }

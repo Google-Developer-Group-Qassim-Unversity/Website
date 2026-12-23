@@ -1,52 +1,17 @@
 import type React from "react"
 import Link from "next/link"
-import type { LucideIcon } from "lucide-react"
-import { ArrowLeft, ArrowRight } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
-import { getTranslation, isRTL, type Language } from "@/lib/i18n"
+import { PageHeader } from "@/components/page-header"
+import { isRTL, type Language } from "@/lib/i18n"
 
-/**
- * The frame of the text pages (privacy, support): back link, icon and title, an optional "last updated" line, and
- * the body in one card. Same look as the terms page, in the visitor's language and direction.
- */
-export function LegalPage({
-  lang,
-  icon: Icon,
-  title,
-  subtitle,
-  children,
-}: {
-  lang: Language
-  icon: LucideIcon
-  title: string
-  subtitle?: string
-  children: React.ReactNode
-}) {
-  const rtl = isRTL(lang)
-  const BackArrow = rtl ? ArrowRight : ArrowLeft
-
+/** The frame of the text pages (privacy, terms, support): a title, an optional "last updated" line, and the text in one card. */
+export function LegalPage({ lang, title, subtitle, children }: { lang: Language; title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <div dir={rtl ? "rtl" : "ltr"} lang={lang} className="min-h-screen bg-white text-slate-800">
-      <div className="container max-w-3xl mx-auto px-4 py-8 sm:py-12">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800 transition-colors mb-8"
-        >
-          <BackArrow className="h-4 w-4" />
-          {getTranslation(lang, "legal.backHome")}
-        </Link>
-
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center shrink-0">
-            <Icon className="h-5 w-5 text-white" />
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{title}</h1>
+    <div dir={isRTL(lang) ? "rtl" : "ltr"} lang={lang} className="page">
+      <div className="mx-auto max-w-[820px]">
+        <PageHeader heading={title} subHeading={subtitle} />
+        <div className="flex flex-col gap-8 rounded-4xl bg-card px-5 py-7 text-[17px] leading-8 text-ink-2 shadow-card lg:gap-10 lg:px-10 lg:py-10 [&_strong]:text-foreground">
+          {children}
         </div>
-        {subtitle ? <p className="text-sm text-slate-500 mb-8">{subtitle}</p> : <div className="mb-8" />}
-
-        <Card className="border-slate-200">
-          <CardContent className="max-w-none pt-6 space-y-6 text-slate-700 leading-relaxed">{children}</CardContent>
-        </Card>
       </div>
     </div>
   )
@@ -56,7 +21,7 @@ export function LegalPage({
 export function LegalSection({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24">
-      <h2 className="text-lg font-semibold text-slate-900 mb-2">{title}</h2>
+      <h2 className="mb-2 text-[22px] leading-8 font-extrabold text-foreground">{title}</h2>
       <div className="space-y-2">{children}</div>
     </section>
   )
@@ -69,7 +34,7 @@ export function LegalList({ children }: { children: React.ReactNode }) {
 
 /** A link inside the text: an internal page, a mailto or an outside site (opened in a new tab). */
 export function LegalLink({ href, children }: { href: string; children: React.ReactNode }) {
-  const className = "text-blue-600 hover:underline"
+  const className = "font-bold text-blue underline-offset-4 hover:underline"
   if (href.startsWith("/")) {
     return (
       <Link href={href} className={className}>

@@ -1,39 +1,32 @@
 import { notFound } from "next/navigation";
-import Image from "next/image";
-import { fetchEvents } from "@/lib/api/api";
+import { AlertTriangle, CalendarDays, CalendarPlus, Clock, Globe, Hourglass, MapPin, QrCode, Ticket, Users, Video, type LucideIcon } from "lucide-react";
+import { AcceptedMeetingLinkButton } from "@/components/accepted-meeting-link-button";
+import { EventCard, EventRow, EventState } from "@/components/event-card";
+import { EventContentDialog } from "@/components/event-content-dialog";
+import { EventLevel } from "@/components/event-level";
+import { EventPoster } from "@/components/event-poster";
+import { EventSignupButton } from "@/components/event-signup-button";
+import { Ribbon } from "@/components/ribbon";
+import { SectionHeader } from "@/components/section-header";
+import { ShareButton } from "@/components/share-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import {
-  AlertTriangle,
-  Calendar,
-  CalendarPlus,
-  Clock,
-  MapPin,
-  Globe,
-  Info,
-  Video,
-} from "lucide-react";
+import { fetchEvents } from "@/lib/api/api";
 import type { ApiEventItem } from "@/lib/api/types";
-import { cn } from "@/lib/utils";
-import { PageBreadcrumb } from "@/components/page-breadcrumb";
-import { ImageZoom } from "@/components/ui/shadcn-io/image-zoom";
-import { getTranslation } from "@/lib/server-i18n";
-import { EventSignupButton } from "@/components/event-signup-button";
-import { AcceptedMeetingLinkButton } from "@/components/accepted-meeting-link-button";
-import { EventContentDialog } from "@/components/event-content-dialog";
+import { eventDay, eventTime, eventWhen } from "@/lib/event-dates";
 import {
-  isSameDayOrOvernight,
-  getEventDayCount,
-  getEffectiveEndDate,
   buildGoogleCalendarUrl,
-  getEventPhase,
   getEffectiveRegistrationStatus,
+  getEventPhase,
+  isPastPublicEvent,
   isPublicEventLocation,
+  isSameDayOrOvernight,
+  isUpcomingOrLivePublicEvent,
 } from "@/lib/event-utils";
+import { getTranslation } from "@/lib/server-i18n";
 import type { Language } from "@/lib/translations";
+import { cn } from "@/lib/utils";
 
 // Draft events stay hidden (404); cancelled events are accessible directly with a clear notice.
 const VISIBLE_STATUSES: ApiEventItem["status"][] = ["published", "cancelled"];
@@ -63,7 +56,7 @@ function linkify(text: string) {
           href={href}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className="text-blue-600 dark:text-blue-400 underline underline-offset-2 hover:text-blue-800 dark:hover:text-blue-300 transition-colors"
+          className="text-blue-ink underline underline-offset-2 hover:text-blue-ink transition-colors"
         >
           {part}
         </a>
@@ -85,149 +78,10 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
   const isCancelled = event.status === "cancelled";
   const isPublished = event.status === "published";
   const phase = getEventPhase(event);
-  const effectiveReg = getEffectiveRegistrationStatus(event);
-
-  // Image URL is now returned as full URL from the API
-  const imageUrl = event.image_url;
-
-  // Get location icon based on location type
-  const LocationIcon = event.location_type === "online" ? Globe : MapPin;
-
-  // Format date with proper localization
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const locale = lang === "ar" ? "ar-SA" : "en-US";
-    return date.toLocaleDateString(locale, {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      numberingSystem: "latn", // Use Western numerals
-    });
-  };
-
-  // Format time with proper localization and Arabic AM/PM
-  const formatTime = (dateString: string) => {
-    const date = new Date(dateString);
-    const locale = lang === "ar" ? "ar-SA" : "en-US";
-    let timeString = date.toLocaleTimeString(locale, {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-      numberingSystem: "latn", // Use Western numerals
-    });
-
-    // Replace English AM/PM with Arabic equivalents
-    if (lang === "ar") {
-      timeString = timeString.replace(/AM/gi, "صباحاً").replace(/PM/gi, "مساءً");
-    }
-
-    return timeString;
-  };
-
-  const startDate = formatDate(event.start_datetime);
-  const start = new Date(event.start_datetime);
-  const end = new Date(event.end_datetime);
-  const isSameDay = isSameDayOrOvernight(start, end);
-  const effectiveEndDate = getEffectiveEndDate(start, end);
-  const endDate = isSameDay ? startDate : formatDate(effectiveEndDate.toISOString());
-  const diffDays = getEventDayCount(start, end);
-  const dailyStartTime = formatTime(event.start_datetime);
-  const dailyEndTime = formatTime(event.end_datetime);
-
-  // Get translated location type label
-  const getLocationTypeLabel = () => {
-    switch (event.location_type) {
-      case "online":
-        return t("eventDetail.locationType.online");
-      case "on-site":
-        return t("eventDetail.locationType.onsite");
-      case "none":
-      case "hidden":
-        return t("eventDetail.locationType.none");
-      default:
-        return event.location_type;
-    }
-  };
-
-  const renderStatusBadges = () => {
-    if (isCancelled) {
-      return (
-        <Badge variant="destructive" className="text-sm px-3 py-1">
-          {t("eventDetail.status.cancelled")}
-        </Badge>
-      );
-    }
-
-    const phaseBadge =
-      phase === "live" ? (
-        <Badge
-          variant="outline"
-          className="text-sm px-3 py-1 border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-        >
-          <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-          {t("eventDetail.status.live")}
-        </Badge>
-      ) : phase === "upcoming" ? (
-        <Badge
-          variant="outline"
-          className="text-sm px-3 py-1 border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
-        >
-          {t("eventDetail.status.upcoming")}
-        </Badge>
-      ) : (
-        <Badge variant="secondary" className="text-sm px-3 py-1">
-          {t("eventDetail.status.ended")}
-        </Badge>
-      );
-
-    if (phase === "ended") {
-      return phaseBadge;
-    }
-
-    let regBadge: React.ReactNode = null;
-    if (effectiveReg === "open") {
-      regBadge = (
-        <Badge
-          variant="outline"
-          className="text-sm px-3 py-1 border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950/60 dark:text-green-300"
-        >
-          {t("eventDetail.status.open")}
-        </Badge>
-      );
-    } else if (effectiveReg === "not_open") {
-      regBadge = (
-        <Badge
-          variant="outline"
-          className="text-sm px-3 py-1 border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-        >
-          {t("eventDetail.status.opensSoon")}
-        </Badge>
-      );
-    } else if (effectiveReg === "closed") {
-      regBadge = (
-        <Badge variant="secondary" className="text-sm px-3 py-1">
-          {t("eventDetail.status.registrationClosed")}
-        </Badge>
-      );
-    } else if (event.form_type === "none") {
-      regBadge = (
-        <Badge
-          variant="outline"
-          className="text-sm px-3 py-1 border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
-        >
-          {t("eventDetail.status.openToJoin")}
-        </Badge>
-      );
-    }
-
-    return (
-      <>
-        {phaseBadge}
-        {regBadge}
-      </>
-    );
-  };
+  const isOnline = event.location_type === "online";
+  const canRegister = isPublished && getEffectiveRegistrationStatus(event) === "open";
+  const when = isCancelled ? null : eventWhen(event, lang);
+  const isOneDay = isSameDayOrOvernight(new Date(event.start_datetime), new Date(event.end_datetime));
 
   // No registration required for this event: safe to offer adding it to Google Calendar
   const showAddToCalendar =
@@ -259,188 +113,158 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
         (link) => link.published && isSafeHttpUrl(link.url)
       );
 
+  const more = events
+    .filter((other) => other.id !== event.id && isUpcomingOrLivePublicEvent(other))
+    .sort((a, b) => a.start_datetime.localeCompare(b.start_datetime));
+  const moreEvents = (more.length > 0 ? more : events
+    .filter((other) => other.id !== event.id && isPastPublicEvent(other))
+    .sort((a, b) => b.start_datetime.localeCompare(a.start_datetime))).slice(0, 4);
+
   return (
     <>
-      <PageBreadcrumb
-        className="mb-6"
-        items={[
-          { label: t("nav.home"), href: "/" },
-          { label: t("nav.events"), href: "/events" },
-          { label: event.name },
-        ]}
-      />
+      <div className="relative isolate overflow-x-clip">
+        <Ribbon
+          box={[1700, 130]}
+          stroke={26}
+          d="M 1780 62 C 1600 20, 1400 90, 1200 60 C 1050 38, 920 16, 856 48 C 800 80, 850 116, 888 88 C 926 54, 846 18, 740 34 C 520 62, 300 100, -80 40"
+          className="absolute -top-1 left-1/2 -z-10 h-32.5 w-[1700px] max-w-none -translate-x-1/2 max-lg:hidden"
+        />
+        <Ribbon
+          box={[390, 70]}
+          stroke={14}
+          d="M 410 22 C 350 60, 300 4, 230 16 C 180 24, 110 4, 104 38 C 102 62, 140 62, 136 38 C 130 10, 60 18, -20 48"
+          className="absolute -top-1.5 left-0 -z-10 h-auto w-full md:hidden"
+        />
+        <div className="page grid grid-cols-[minmax(0,1fr)] items-start gap-5 pt-13 md:grid-cols-[320px_minmax(0,1fr)] md:gap-8 md:pt-6 lg:grid-cols-[440px_minmax(0,1fr)] lg:gap-14 lg:pt-30">
+          <EventPoster event={event} sizes="(max-width: 767px) 100vw, 440px" priority zoom className="w-full rounded-4xl shadow-card md:sticky md:top-26" />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-8 items-start">
-        {/* Event Image - Left Side */}
-        <div className="flex justify-center lg:justify-start">
-          {imageUrl ? (
-            <ImageZoom zoomMargin={20}>
-              <Image
-                src={imageUrl}
-                alt={event.name}
-                width={600}
-                height={200}
-                className="rounded-xl border border-border shadow-lg max-w-full lg:max-w-md xl:max-w-lg h-auto max-h-150 object-contain"
-                priority
-              />
-            </ImageZoom>
-          ) : (
-            <div className="flex items-center justify-center w-64 h-64 bg-muted rounded-xl text-muted-foreground">
-              <div className="text-center">
-                <Calendar className="h-16 w-16 mx-auto mb-2 opacity-50" />
-                <span className="text-sm">{t("eventDetail.noImage")}</span>
-              </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap gap-1.5">
+              <EventState event={event} />
+              {when ? <Badge variant="secondary">{when}</Badge> : null}
+              {event.level ? <Badge variant="secondary"><EventLevel level={event.level} className="text-[13px] font-bold text-ink-2" /></Badge> : null}
             </div>
-          )}
-        </div>
+            <h1 className="mt-3 text-[34px] leading-[1.25] font-black text-balance wrap-break-word text-foreground ltr:tracking-tight md:text-[clamp(34px,4.6vw,60px)]">
+              <bdi>{event.name}</bdi>
+            </h1>
 
-        {/* Event Info - Right Side */}
-        <div className="space-y-6 min-w-0">
-          {/* Title */}
-          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold" dir="auto">
-            {event.name}
-          </h1>
+            {isCancelled && (
+              <Alert variant="destructive" className="mt-5">
+                <AlertTriangle />
+                <AlertTitle>{t("eventDetail.cancelledNoticeTitle")}</AlertTitle>
+                <AlertDescription>{t("eventDetail.cancelledNoticeDescription")}</AlertDescription>
+              </Alert>
+            )}
 
-          {/* Badges */}
-          <div className="flex flex-wrap items-center gap-2">
-            {renderStatusBadges()}
-          </div>
+            <dl className="my-4.5 grid grid-cols-2 gap-2.5 md:my-6.5 md:gap-3">
+              <Fact icon={CalendarDays} tone="bg-blue-soft text-blue-ink" label={t("eventDetail.date")}>{eventDay(event, lang, "long")}</Fact>
+              <Fact icon={Clock} tone="bg-yellow-soft text-yellow-ink" label={t("eventDetail.time")}>
+                {eventTime(event, lang)}{isOneDay ? null : ` ${t("eventDetail.daily")}`}
+              </Fact>
+              {isPublicEventLocation(event.location_type) && event.location ? (
+                <Fact icon={isOnline ? Video : MapPin} tone="bg-red-soft text-red-ink" label={t("eventDetail.place")}><bdi>{event.location}</bdi></Fact>
+              ) : null}
+              {isPublicEventLocation(event.location_type) ? (
+                <Fact icon={isOnline ? Globe : Users} tone="bg-green-soft text-green-ink" label={t("eventDetail.attendance")}>{t(isOnline ? "eventDetail.online" : "eventDetail.inPerson")}</Fact>
+              ) : null}
+            </dl>
 
-          {isCancelled && (
-            <Alert variant="destructive" dir={lang === "ar" ? "rtl" : "ltr"}>
-              <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>{t("eventDetail.cancelledNoticeTitle")}</AlertTitle>
-              <AlertDescription>
-                {t("eventDetail.cancelledNoticeDescription")}
-              </AlertDescription>
-            </Alert>
-          )}
-
-          {/* Date & Time */}
-          <div className="space-y-3">
-            <div className="flex items-start gap-2 text-muted-foreground">
-              <Calendar className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-              <div className="flex-1" dir="auto">
-                {isSameDay ? (
-                  <span className="font-medium text-foreground text-base sm:text-lg">
-                    {startDate}
-                  </span>
-                ) : (
-                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-2">
-                    <span className="font-medium text-foreground text-base sm:text-lg">
-                      {startDate}
-                    </span>
-                    <span className="hidden sm:inline">—</span>
-                    <span className="font-medium text-foreground text-base sm:text-lg">
-                      {endDate}
-                    </span>
-                    {diffDays > 1 && (
-                      <span className="text-sm text-muted-foreground font-normal">
-                        ({diffDays} {t("eventDetail.days")})
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <Clock className="h-5 w-5 text-primary shrink-0" />
-              <span className="font-medium text-foreground" dir="auto">
-                {dailyStartTime} - {dailyEndTime}
-              </span>
-              {!isSameDay && (
-                <span className="text-sm text-muted-foreground">({t("eventDetail.daily")})</span>
-              )}
-            </div>
-          </div>
-
-          {/* Location */}
-          {isPublicEventLocation(event.location_type) && (
-            <div className="flex items-start gap-2 text-muted-foreground">
-              <LocationIcon className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-              <div>
-                <span className="text-sm">{getLocationTypeLabel()}</span>
-                <p className="font-medium text-foreground">{event.location}</p>
-              </div>
-            </div>
-          )}
-
-          <Separator />
-          {(showMeetingLink || showAddToCalendar) && (
-            <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex flex-col gap-2.5">
               {showMeetingLink && (
-                <Button
-                  asChild
-                  size="lg"
-                  className={cn("w-full", showAddToCalendar && "sm:flex-1")}
-                >
+                <Button asChild size="lg">
                   <a href={event.meeting_url!} target="_blank" rel="noopener noreferrer nofollow">
-                    <Video className="h-5 w-5" />
-                    {phase === "live"
-                      ? t("eventDetail.joinMeeting")
-                      : t("eventDetail.meetingLink")}
+                    <Video />
+                    {phase === "live" ? t("eventDetail.joinMeeting") : t("eventDetail.meetingLink")}
                   </a>
                 </Button>
               )}
+              {showAcceptedMeetingLink && (
+                <AcceptedMeetingLinkButton formId={event.form_id!} phase={phase} joinLabel={t("eventDetail.joinMeeting")} linkLabel={t("eventDetail.meetingLink")} />
+              )}
               {showAddToCalendar && (
-                <Button
-                  asChild
-                  variant="secondary"
-                  size="lg"
-                  className={cn("w-full", showMeetingLink && "sm:w-auto sm:shrink-0")}
-                >
-                  <a
-                    href={buildGoogleCalendarUrl(event)}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                  >
-                    <CalendarPlus className="h-5 w-5" />
+                <Button asChild variant={showMeetingLink ? "outline" : "default"} size="lg">
+                  <a href={buildGoogleCalendarUrl(event)} target="_blank" rel="noopener noreferrer nofollow">
+                    <CalendarPlus />
                     {t("eventDetail.addToCalendar")}
                   </a>
                 </Button>
               )}
+              {showSignup && contentLinks.length > 0 && <EventContentDialog links={contentLinks} lang={lang} variant="tonal" />}
+              {/* While registration is open, a phone keeps this row in reach at the bottom of the screen. */}
+              <div
+                data-action-bar={showSignup && canRegister ? "" : undefined}
+                className={cn(
+                  "flex gap-2.5",
+                  showSignup && canRegister && "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:rounded-t-4xl max-md:bg-card max-md:px-4 max-md:pt-3.5 max-md:pb-[max(18px,env(safe-area-inset-bottom))] max-md:shadow-float",
+                )}
+              >
+                {!showSignup && contentLinks.length > 0 && <EventContentDialog links={contentLinks} lang={lang} className="flex-1" />}
+                {showSignup && <EventSignupButton event={event} className="flex-1 [&_[data-slot=button]:first-child]:h-12 [&_[data-slot=button]:first-child]:text-base" />}
+                <ShareButton title={event.name} label={t("eventDetail.share")} copiedLabel={t("eventDetail.linkCopied")} className="max-md:w-12 max-md:px-0" />
+              </div>
             </div>
-          )}
-          {showAcceptedMeetingLink && (
-            <AcceptedMeetingLinkButton
-              formId={event.form_id!}
-              phase={phase}
-              joinLabel={t("eventDetail.joinMeeting")}
-              linkLabel={t("eventDetail.meetingLink")}
-            />
-          )}
-          {showSignup && (
-            <EventSignupButton event={event} className="w-full" />
-          )}
-          {contentLinks.length > 0 && (
-            <EventContentDialog links={contentLinks} lang={lang} className="w-full" />
-          )}
 
-          {/* Description Section */}
-          <Card>
-            <CardHeader className="flex flex-row items-center gap-2 py-4">
-              <Info className="h-4 w-4 text-muted-foreground" />
-              <CardTitle className="text-xl font-semibold">
-                {t("eventDetail.description")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pb-6">
+            {showSignup && canRegister && !isOnline ? (
+              <section className="mt-6.5 rounded-3xl bg-card px-4 py-5.5 shadow-card md:px-6">
+                <h2 className="text-xl leading-7 font-extrabold text-foreground max-md:px-1">{t("eventDetail.steps")}</h2>
+                <ol className="mt-3.5 grid grid-cols-3 gap-2.5">
+                  <Step icon={Ticket} tone="bg-[image:var(--pill)] text-pill-ink">{t("eventDetail.stepRegister")}</Step>
+                  <Step icon={Hourglass} tone="bg-blue-soft text-blue-ink">{t("eventDetail.stepWait")}</Step>
+                  <Step icon={QrCode} tone="bg-green-soft text-green-ink">{t("eventDetail.stepScan")}</Step>
+                </ol>
+              </section>
+            ) : null}
+
+            <section className="mt-8.5">
+              <h2 className="mb-2 text-xl leading-7 font-extrabold text-foreground">{t("eventDetail.about")}</h2>
               {event.description ? (
-                <p
-                  className="text-muted-foreground leading-relaxed whitespace-pre-wrap"
-                  dir="auto"
-                >
-                  {linkify(event.description)}
-                </p>
+                <div className="flex max-w-[62ch] flex-col gap-3 text-[17px] leading-[1.75] wrap-break-word">
+                  {event.description.trim().split(/\n\s*\n/).map((paragraph, i) => (
+                    <p key={i} className="align-page whitespace-pre-wrap" dir="auto">{linkify(paragraph)}</p>
+                  ))}
+                </div>
               ) : (
-                <p className="text-muted-foreground italic">
-                  {t("eventDetail.noDescription")}
-                </p>
+                <p className="text-ink-3">{t("eventDetail.noDescription")}</p>
               )}
-            </CardContent>
-          </Card>
+            </section>
+          </div>
         </div>
       </div>
+
+      {moreEvents.length > 0 ? (
+        <section className="page mt-13 lg:mt-22">
+          <SectionHeader title={t(more.length > 0 ? "eventDetail.more" : "home.lately")} link={{ href: "/events", label: t("home.allEvents") }} />
+          <EventRow>
+            {moreEvents.map((other) => <EventCard key={other.id} event={other} past={more.length === 0} />)}
+          </EventRow>
+        </section>
+      ) : null}
     </>
+  );
+}
+
+function Fact({ icon: Icon, tone, label, children }: { icon: LucideIcon; tone: string; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-2.5 rounded-[20px] bg-card p-3.5 shadow-card max-lg:flex-col lg:items-center lg:gap-3.5 lg:p-4">
+      <span className={cn("grid size-10 shrink-0 place-items-center rounded-[14px]", tone)}>
+        <Icon className="size-5" aria-hidden="true" />
+      </span>
+      <span className="min-w-0">
+        <dt className="text-[13px] leading-[18px] text-ink-3">{label}</dt>
+        <dd className="text-base leading-6 font-bold text-balance wrap-break-word text-foreground lg:text-[17px]">{children}</dd>
+      </span>
+    </div>
+  );
+}
+
+/** One step of registering, joined to the one before it by a line. */
+function Step({ icon: Icon, tone, children }: { icon: LucideIcon; tone: string; children: React.ReactNode }) {
+  return (
+    <li className="relative text-center text-[15px] leading-snug font-bold text-foreground not-first:before:absolute not-first:before:-start-[calc(50%-30px)] not-first:before:top-[23px] not-first:before:h-0.5 not-first:before:w-[calc(100%-60px)] not-first:before:bg-line-strong">
+      <span className={cn("relative mx-auto mb-2 grid size-12 place-items-center rounded-full", tone)}>
+        <Icon className="size-5" aria-hidden="true" />
+      </span>
+      {children}
+    </li>
   );
 }

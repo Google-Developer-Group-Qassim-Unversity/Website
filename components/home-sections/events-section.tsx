@@ -1,78 +1,83 @@
 "use client"
 
-import Link from "next/link"
+import { BellRing, CloudOff } from "lucide-react"
+import { EventCard, EventLiveCard, EventRow, EventWideCard } from "@/components/event-card"
+import { NoticeCard } from "@/components/notice-card"
+import { SectionHeader } from "@/components/section-header"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Calendar, MoveRight } from "lucide-react"
-import { EventCard } from "@/components/event-card"
-import { HomeSectionHeader } from "@/components/home-sections/home-section-header"
-import { useOpenEvents } from "@/hooks/queries/use-events"
-import { isUpcomingOrLivePublicEvent } from "@/lib/event-utils"
+import { useEvents, useOpenEvents } from "@/hooks/queries/use-events"
+import { getEventPhase, isPastPublicEvent, isUpcomingOrLivePublicEvent } from "@/lib/event-utils"
 import { getTranslation } from "@/lib/i18n"
 import type { Language } from "@/lib/translations"
+import { cn } from "@/lib/utils"
 
+/** What this shows depends on how many events are coming: none, one, or a row of them. */
 export function EventsSection({ lang }: { lang: Language }) {
   const t = (key: string) => getTranslation(lang, key)
+  const { data: openEvents, isError, isFetching, refetch } = useOpenEvents()
+  const { data: allEvents = [] } = useEvents()
 
-  const { data: openEvents = [], isError } = useOpenEvents()
+  const byStart = (a: { start_datetime: string }, b: { start_datetime: string }) => a.start_datetime.localeCompare(b.start_datetime)
+  // A failed request is not "no events": say so, and let them try again.
+  if (!openEvents) {
+    if (!isError) return null
+    return (
+      <section className="page">
+        <NoticeCard
+          icon={CloudOff}
+          title={t("home.eventsFailed")}
+          action={<Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>{t("magazines.loadError.retry")}</Button>}
+        />
+      </section>
+    )
+  }
 
-  const events = openEvents
-    .filter((event) => isUpcomingOrLivePublicEvent(event))
-    .slice(0, 6)
+  const open = openEvents.filter((event) => isUpcomingOrLivePublicEvent(event)).sort(byStart)
+  const link = { href: "/events", label: t("home.allEvents") }
 
-  return (
-    <section className="container mx-auto px-4 py-12">
-      <HomeSectionHeader
-        icon={Calendar}
-        title={t('events.title')}
-        subtitle={t('events.subtitle')}
-      />
-
-      <Card className="bg-white rounded-2xl shadow-lg border border-slate-200 hover:shadow-xl transition-shadow duration-300 overflow-hidden w-full max-w-full min-w-0">
-        <div className="p-1">
-          <CardHeader className="pb-6">
-            <div className="flex items-center justify-between gap-3 mb-2">
-              <CardTitle className="text-xl font-bold text-slate-900 flex items-center gap-3">
-                <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center shadow-md shrink-0">
-                  <Calendar className="h-4 w-4 text-white" />
-                </div>
-                <span className="wrap-break-word leading-tight">{t('events.title')}</span>
-              </CardTitle>
-              <Link href="/events" prefetch>
-                <Button variant="outline" size="default" className="bg-white/80 hover:bg-white border-slate-300 text-slate-700 font-medium shadow-sm hover:shadow-md transition-shadow duration-200 text-xs sm:text-sm px-2 sm:px-3 shrink-0 cursor-pointer">
-                  {t('events.viewAll')}
-                  <MoveRight className="h-3 w-3 sm:h-4 sm:w-4 ms-1.5 rtl:rotate-180" />
-                </Button>
-              </Link>
+  if (open.length === 0) {
+    const past = allEvents.filter((event) => isPastPublicEvent(event)).sort((a, b) => byStart(b, a)).slice(0, 4)
+    return (
+      <section className="page">
+        <NoticeCard icon={BellRing} title={t("home.noneTitle")} text={t("home.noneText")} />
+        {past.length > 0 ? (
+          <div className="mt-11">
+            <SectionHeader title={t("home.lately")} link={link} />
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-5">
+              {past.map((event) => <EventCard key={event.id} event={event} past />)}
             </div>
-          </CardHeader>
+          </div>
+        ) : null}
+      </section>
+    )
+  }
 
-          <CardContent className="relative px-3 sm:px-6">
-            {isError ? (
-              <div className="text-center py-12">
-                <p className="text-slate-500 cursor-default">Events currently unavailable</p>
-              </div>
-            ) : events.length === 0 ? (
-              <div className="text-center py-12">
-                <p className="text-slate-500 cursor-default">{t('events.empty')}</p>
-              </div>
-            ) : (
-              <div className="w-full max-w-full min-w-0 overflow-hidden">
-                <div
-                  className="flex gap-6 overflow-x-auto overflow-y-hidden pb-4 snap-x snap-mandatory scrollbar-hide"
-                  style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-                >
-                  {events.map((event) => (
-                    <div key={event.id} className="min-w-75 w-75 shrink-0 snap-center">
-                      <EventCard event={event} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </div>
-      </Card>
+  if (open.length === 1) {
+    return (
+      <section className="page">
+        <SectionHeader title={t(getEventPhase(open[0]) === "live" ? "eventDetail.status.live" : "home.next")} link={link} />
+        <EventWideCard event={open[0]} />
+      </section>
+    )
+  }
+
+  const live = open.filter((event) => getEventPhase(event) === "live")
+  const upcoming = open.filter((event) => getEventPhase(event) !== "live").slice(0, 4)
+  return (
+    <section className="page">
+      <SectionHeader title={t("home.upcoming")} link={link} />
+      <div className="flex flex-col gap-3 lg:gap-5">
+        {live.map((event) => <EventLiveCard key={event.id} event={event} />)}
+        {upcoming.length <= 2 ? (
+          <div className={cn("grid gap-3 lg:gap-5", upcoming.length === 2 && "lg:grid-cols-2")}>
+            {upcoming.map((event) => <EventWideCard key={event.id} event={event} half={upcoming.length === 2} />)}
+          </div>
+        ) : (
+          <EventRow>
+            {upcoming.map((event) => <EventCard key={event.id} event={event} />)}
+          </EventRow>
+        )}
+      </div>
     </section>
   )
 }

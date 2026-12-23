@@ -20,7 +20,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { Loader2, Lock, User, GraduationCap, Mail } from 'lucide-react'
+import { Loader2, Lock } from 'lucide-react'
 import { QU_COLLEGES, UNI_LEVELS, GRADUATED_LEVEL } from '@/lib/constants'
 import { useTranslation } from 'react-i18next'
 import '@/lib/i18n-client'
@@ -107,12 +107,24 @@ function OptionalMark({ label }: { label: string }) {
   return <span className="text-muted-foreground font-normal text-xs"> ({label})</span>
 }
 
-function SectionHeading({ icon: Icon, children }: { icon: React.ElementType; children: React.ReactNode }) {
+
+/** A value that comes from the account and can't be edited here. */
+function LockedInput(props: React.ComponentProps<typeof Input>) {
   return (
-    <legend className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wide mb-4 w-full">
-      <Icon className="h-3.5 w-3.5" />
+    <div dir="ltr" className="relative">
+      <Input {...props} disabled className="border-transparent bg-surface-2 pe-11 text-foreground disabled:opacity-100" />
+      <Lock className="absolute end-4 top-1/2 size-4 -translate-y-1/2 text-ink-3" aria-hidden="true" />
+    </div>
+  )
+}
+
+/** One choice, with the whole row to press. */
+function Choice({ value, children }: { value: string; children: React.ReactNode }) {
+  return (
+    <label className="flex min-h-13 cursor-pointer items-center gap-3 rounded-2xl px-4 py-2.5 leading-6 font-bold text-foreground ring-1 ring-line-strong transition-colors ring-inset hover:bg-surface-2 has-data-[state=checked]:bg-blue-soft has-data-[state=checked]:ring-2 has-data-[state=checked]:ring-blue">
+      <RadioGroupItem value={value} />
       {children}
-    </legend>
+    </label>
   )
 }
 
@@ -228,10 +240,10 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-5">
         {/* ===== Personal info ===== */}
-        <fieldset className="space-y-5">
-          <SectionHeading icon={User}>{t('onboarding.section.personal')}</SectionHeading>
+        <fieldset aria-labelledby="onboarding-personal" className="space-y-5 rounded-4xl bg-card p-5 shadow-card lg:p-7">
+          <h2 id="onboarding-personal" className="text-[22px] leading-8 font-extrabold text-foreground">{t('onboarding.section.personal')}</h2>
 
           {/* University ID - only shown at all for QU sign-ups (derived from their
               @qu.edu.sa email), locked since it's auto-filled. Google sign-ups never
@@ -242,21 +254,9 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
               name="uni_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel dir={isRTL ? 'rtl' : 'ltr'}>{t('onboarding.uniId.label')}</FormLabel>
+                  <FormLabel dir={isRTL ? 'rtl' : 'ltr'} className="text-[15px] leading-6 font-bold text-foreground">{t('onboarding.uniId.label')}</FormLabel>
                   <FormControl>
-                    <div className="relative">
-                      <Input
-                        placeholder="444444444"
-                        {...field}
-                        disabled={true}
-                        className="bg-muted/60 cursor-not-allowed text-muted-foreground border-dashed opacity-70"
-                        dir="ltr"
-                      />
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs text-muted-foreground bg-background px-2 py-0.5 rounded border">
-                        <Lock className="h-3 w-3" />
-                        {t('onboarding.uniId.autoFilled')}
-                      </div>
-                    </div>
+                    <LockedInput {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -270,7 +270,7 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
             name="fullArabicName"
             render={({ field }) => (
               <FormItem>
-                <FormLabel dir={isRTL ? 'rtl' : 'ltr'}>{t('onboarding.fullName.label')}<RequiredMark /></FormLabel>
+                <FormLabel dir={isRTL ? 'rtl' : 'ltr'} className="text-[15px] leading-6 font-bold text-foreground">{t('onboarding.fullName.label')}<RequiredMark /></FormLabel>
                 <FormControl>
                   <Input
                     placeholder={t('onboarding.fullName.placeholder')}
@@ -294,7 +294,7 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
             name="saudiPhone"
             render={({ field }) => (
               <FormItem>
-                <FormLabel dir={isRTL ? 'rtl' : 'ltr'}>{t('onboarding.phone.label')}<RequiredMark /></FormLabel>
+                <FormLabel dir={isRTL ? 'rtl' : 'ltr'} className="text-[15px] leading-6 font-bold text-foreground">{t('onboarding.phone.label')}<RequiredMark /></FormLabel>
                 <FormControl>
                   <Input
                     type="tel"
@@ -320,31 +320,17 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
             name="gender"
             render={({ field }) => (
               <FormItem className="space-y-3">
-                <FormLabel dir={isRTL ? 'rtl' : 'ltr'}>{t('onboarding.gender.label')}<RequiredMark /></FormLabel>
+                <FormLabel dir={isRTL ? 'rtl' : 'ltr'} className="text-[15px] leading-6 font-bold text-foreground">{t('onboarding.gender.label')}<RequiredMark /></FormLabel>
                 <FormControl>
                   <RadioGroup
                     dir={isRTL ? 'rtl' : 'ltr'}
                     onValueChange={field.onChange}
                     defaultValue={field.value}
-                    className="flex flex-col space-y-1"
+                    className="gap-2.5 sm:auto-cols-auto sm:grid-flow-col"
                     disabled={isSubmitting}
                   >
-                    <FormItem className="flex items-center space-x-3 space-y-0">
-                      <FormControl>
-                        <RadioGroupItem value="Male" />
-                      </FormControl>
-                      <FormLabel className="font-normal cursor-pointer" dir={isRTL ? 'rtl' : 'ltr'}>
-                        {t('onboarding.gender.male')}
-                      </FormLabel>
-                    </FormItem>
-                    <FormItem className="flex items-center space-x-3 space-y-0">
-                      <FormControl>
-                        <RadioGroupItem value="Female" />
-                      </FormControl>
-                      <FormLabel className="font-normal cursor-pointer" dir={isRTL ? 'rtl' : 'ltr'}>
-                        {t('onboarding.gender.female')}
-                      </FormLabel>
-                    </FormItem>
+                    <Choice value="Male">{t('onboarding.gender.male')}</Choice>
+                    <Choice value="Female">{t('onboarding.gender.female')}</Choice>
                   </RadioGroup>
                 </FormControl>
                 <FormMessage />
@@ -354,8 +340,8 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
         </fieldset>
 
         {/* ===== Academic status ===== */}
-        <fieldset className="space-y-5 pt-2 border-t border-border/60">
-          <SectionHeading icon={GraduationCap}>{t('onboarding.section.academic')}</SectionHeading>
+        <fieldset aria-labelledby="onboarding-academic" className="space-y-5 rounded-4xl bg-card p-5 shadow-card lg:p-7">
+          <h2 id="onboarding-academic" className="text-[22px] leading-8 font-extrabold text-foreground">{t('onboarding.section.academic')}</h2>
 
           {/* Member Status */}
           <FormField
@@ -363,39 +349,18 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
             name="memberStatus"
             render={({ field }) => (
               <FormItem className="space-y-3">
-                <FormLabel dir={isRTL ? 'rtl' : 'ltr'}>{t('onboarding.status.label')}<RequiredMark /></FormLabel>
+                <FormLabel dir={isRTL ? 'rtl' : 'ltr'} className="text-[15px] leading-6 font-bold text-foreground">{t('onboarding.status.label')}<RequiredMark /></FormLabel>
                 <FormControl>
                   <RadioGroup
                     dir={isRTL ? 'rtl' : 'ltr'}
                     onValueChange={field.onChange}
                     defaultValue={field.value}
-                    className="flex flex-col space-y-1"
+                    className="gap-2.5 sm:auto-cols-auto sm:grid-flow-col"
                     disabled={isSubmitting}
                   >
-                    <FormItem className="flex items-center space-x-3 space-y-0">
-                      <FormControl>
-                        <RadioGroupItem value="qu_student" />
-                      </FormControl>
-                      <FormLabel className="font-normal cursor-pointer" dir={isRTL ? 'rtl' : 'ltr'}>
-                        {t('onboarding.status.quStudent')}
-                      </FormLabel>
-                    </FormItem>
-                    <FormItem className="flex items-center space-x-3 space-y-0">
-                      <FormControl>
-                        <RadioGroupItem value="graduate" />
-                      </FormControl>
-                      <FormLabel className="font-normal cursor-pointer" dir={isRTL ? 'rtl' : 'ltr'}>
-                        {t('onboarding.status.graduate')}
-                      </FormLabel>
-                    </FormItem>
-                    <FormItem className="flex items-center space-x-3 space-y-0">
-                      <FormControl>
-                        <RadioGroupItem value="high_school" />
-                      </FormControl>
-                      <FormLabel className="font-normal cursor-pointer" dir={isRTL ? 'rtl' : 'ltr'}>
-                        {t('onboarding.status.highSchool')}
-                      </FormLabel>
-                    </FormItem>
+                    <Choice value="qu_student">{t('onboarding.status.quStudent')}</Choice>
+                    <Choice value="graduate">{t('onboarding.status.graduate')}</Choice>
+                    <Choice value="high_school">{t('onboarding.status.highSchool')}</Choice>
                   </RadioGroup>
                 </FormControl>
                 <FormDescription dir={isRTL ? 'rtl' : 'ltr'}>
@@ -413,7 +378,7 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
               name="uniLevel"
               render={({ field }) => (
                 <FormItem dir={isRTL ? 'rtl' : 'ltr'}>
-                  <FormLabel>{t('onboarding.level.label')}<OptionalMark label={t('onboarding.optional')} /></FormLabel>
+                  <FormLabel className="text-[15px] leading-6 font-bold text-foreground">{t('onboarding.level.label')}<OptionalMark label={t('onboarding.optional')} /></FormLabel>
                   <FormControl>
                     <NativeSelect
                       {...field}
@@ -444,7 +409,7 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
               name="uniCollegeSelection"
               render={({ field }) => (
                 <FormItem dir={isRTL ? 'rtl' : 'ltr'}>
-                  <FormLabel>{t('onboarding.college.label')}<OptionalMark label={t('onboarding.optional')} /></FormLabel>
+                  <FormLabel className="text-[15px] leading-6 font-bold text-foreground">{t('onboarding.college.label')}<OptionalMark label={t('onboarding.optional')} /></FormLabel>
                   <FormControl>
                     <NativeSelect
                       {...field}
@@ -474,7 +439,7 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
               name="uniCollegeOther"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel dir={isRTL ? 'rtl' : 'ltr'}>{t('onboarding.collegeOther.label')}<RequiredMark /></FormLabel>
+                  <FormLabel dir={isRTL ? 'rtl' : 'ltr'} className="text-[15px] leading-6 font-bold text-foreground">{t('onboarding.collegeOther.label')}<RequiredMark /></FormLabel>
                   <FormControl>
                     <Input
                       placeholder={t('onboarding.collegeOther.placeholder')}
@@ -496,7 +461,7 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
               name="highSchoolName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel dir={isRTL ? 'rtl' : 'ltr'}>{t('onboarding.highSchool.label')}<OptionalMark label={t('onboarding.optional')} /></FormLabel>
+                  <FormLabel dir={isRTL ? 'rtl' : 'ltr'} className="text-[15px] leading-6 font-bold text-foreground">{t('onboarding.highSchool.label')}<OptionalMark label={t('onboarding.optional')} /></FormLabel>
                   <FormControl>
                     <Input
                       placeholder={t('onboarding.highSchool.placeholder')}
@@ -513,8 +478,8 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
         </fieldset>
 
         {/* ===== Contact ===== */}
-        <fieldset className="space-y-5 pt-2 border-t border-border/60">
-          <SectionHeading icon={Mail}>{t('onboarding.section.contact')}</SectionHeading>
+        <fieldset aria-labelledby="onboarding-contact" className="space-y-5 rounded-4xl bg-card p-5 shadow-card lg:p-7">
+          <h2 id="onboarding-contact" className="text-[22px] leading-8 font-extrabold text-foreground">{t('onboarding.section.contact')}</h2>
 
           {/* Personal Email - locked to the Google account email for Google sign-ups,
               otherwise an editable "not your @qu.edu.sa email" field */}
@@ -523,21 +488,10 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
             name="personalEmail"
             render={({ field }) => (
               <FormItem>
-                <FormLabel dir={isRTL ? 'rtl' : 'ltr'}>{t('onboarding.email.label')}<RequiredMark /></FormLabel>
+                <FormLabel dir={isRTL ? 'rtl' : 'ltr'} className="text-[15px] leading-6 font-bold text-foreground">{t('onboarding.email.label')}<RequiredMark /></FormLabel>
                 <FormControl>
                   {lockedPersonalEmail ? (
-                    <div className="relative">
-                      <Input
-                        {...field}
-                        disabled={true}
-                        className="bg-muted/60 cursor-not-allowed text-muted-foreground border-dashed opacity-70 pr-24"
-                        dir="ltr"
-                      />
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs text-muted-foreground bg-background px-2 py-0.5 rounded border">
-                        <Lock className="h-3 w-3" />
-                        {t('onboarding.uniId.autoFilled')}
-                      </div>
-                    </div>
+                    <LockedInput {...field} />
                   ) : (
                     <Input
                       type="email"
@@ -560,10 +514,10 @@ export function OnboardingForm({ uniId, lockedPersonalEmail, onSubmit }: Onboard
           />
         </fieldset>
 
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
+        <Button type="submit" size="lg" className="w-full sm:min-w-52 sm:w-auto sm:self-start" disabled={isSubmitting}>
           {isSubmitting ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="animate-spin" />
               {t('onboarding.submitting')}
             </>
           ) : (

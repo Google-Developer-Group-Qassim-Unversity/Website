@@ -3,20 +3,22 @@ import { withSentryConfig } from "@sentry/nextjs"
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  // Members and departments share one page now. Next keeps the rest of the query, such as `?semester=`.
+  async redirects() {
+    return [
+      { source: '/members', destination: '/leaderboard', permanent: false },
+      { source: '/departments', destination: '/leaderboard?tab=departments', permanent: false },
+    ]
+  },
   webpack(config) {
     // In Docker, /app/app/page.tsx must not resolve to /app/app/app/page.tsx.
     config.resolve.preferAbsolute = true
     return config
   },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
     formats: ['image/webp'],
     minimumCacheTTL: 2678400,
+    // Keep in sync with `OPTIMIZED_IMAGE_HOSTS` in lib/magazines.ts.
     remotePatterns: [
       {
         protocol: 'http',

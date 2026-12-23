@@ -1,34 +1,25 @@
 import Link from "next/link"
+import { Ribbon } from "@/components/ribbon"
 import { Button } from "@/components/ui/button"
-import { Home, Search } from "lucide-react"
 import { getLanguageFromCookies, getTranslation } from "@/lib/server-i18n"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 
 export default async function NotFound() {
   const lang = await getLanguageFromCookies()
   const t = (key: string) => getTranslation(lang, key)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
-      <Empty className="max-w-md mx-auto border-2">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Search />
-          </EmptyMedia>
-          <EmptyTitle>{t("notFound.pageTitle")}</EmptyTitle>
-          <EmptyDescription>
-            {t("notFound.pageDescription")}
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Link href="/">
-            <Button className="w-full">
-              <Home className="h-4 w-4 mr-2" />
-              {t("notFound.backHome")}
-            </Button>
-          </Link>
-        </EmptyContent>
-      </Empty>
+    <div className="overflow-hidden">
+      <div className="page relative isolate flex flex-col items-center pt-56 text-center lg:pt-72">
+        <Ribbon
+          box={[1700, 300]}
+          stroke={32}
+          d="M 1780 110 C 1600 60, 1420 40, 1240 110 C 1120 156, 1010 170, 930 110 C 880 72, 820 72, 760 120 C 690 176, 600 210, 500 184 C 400 156, 400 50, 484 54 C 574 60, 550 190, 420 190 C 250 190, 140 70, -80 120"
+          className="absolute top-8 left-1/2 -z-10 -ml-[300px] w-[1100px] max-w-none lg:-ml-[850px] lg:w-[1700px]"
+        />
+        <h1 className="text-[38px] leading-tight font-black text-foreground lg:text-6xl">{t("notFound.pageTitle")}</h1>
+        <p className="mt-2 max-w-[48ch] text-[17px] leading-7">{t("notFound.pageDescription")}</p>
+        <Button asChild size="lg" className="mt-6"><Link href="/">{t("notFound.backHome")}</Link></Button>
+      </div>
     </div>
   )
 }

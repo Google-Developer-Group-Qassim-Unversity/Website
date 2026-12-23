@@ -53,7 +53,7 @@ export function WalletCard({ data, qrUrl, scale = 1 }: WalletCardProps) {
     const container = containerRef.current
     if (!container) return
 
-    const updateWidth = () => setRenderWidth(container.getBoundingClientRect().width)
+    const updateWidth = () => setRenderWidth(container.offsetWidth)
     updateWidth()
 
     const observer = new ResizeObserver(updateWidth)
@@ -87,7 +87,7 @@ export function WalletCard({ data, qrUrl, scale = 1 }: WalletCardProps) {
       style={{ maxWidth: `${DISPLAY_WIDTH * scale}px`, aspectRatio: `${FIGMA_WIDTH} / ${FIGMA_HEIGHT}` }}
     >
       <div
-        className="absolute left-0 top-0 origin-top-left overflow-hidden rounded-[24px] bg-white shadow-xl"
+        className="absolute left-0 top-0 origin-top-left overflow-hidden rounded-[36px] bg-white shadow-float"
         style={{ width: FIGMA_WIDTH, height: FIGMA_HEIGHT, transform: `scale(${transformScale})` }}
       >
         <img
@@ -117,7 +117,7 @@ export function WalletCard({ data, qrUrl, scale = 1 }: WalletCardProps) {
           <div className="grid h-[174px] w-[174px] place-items-center rounded-[10px] bg-white shadow-sm">
             <canvas ref={canvasRef} className="block h-[160px] w-[160px]" />
           </div>
-          {!qrReady && <div className="absolute inset-0 grid place-items-center bg-white/80 text-xs text-slate-500">Loading…</div>}
+          {!qrReady && <div className="absolute inset-0 grid place-items-center bg-white/80 text-xs text-black/60">Loading...</div>}
         </div>
       </div>
     </div>

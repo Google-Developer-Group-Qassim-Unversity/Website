@@ -15,9 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # There is no lint job: the repo has no ESLint config yet (`next lint` asks
-  # to create one). The build is the real check, since next.config.mjs tells
-  # it to ignore type errors.
+  # There is no lint job: the repo has no ESLint config.
   check:
     runs-on: ubuntu-latest
     steps:
