@@ -52,7 +52,7 @@ export function RankRow({ item, href, tile, you, id }: { item: Ranked; href: str
       <PlaceBadge place={item.place} you={you} />
       {tile}
       <span className="min-w-0 text-base leading-[1.35] font-bold text-foreground">
-        <bdi className="line-clamp-2 align-page">{item.name}</bdi>
+        <bdi className="line-clamp-3 align-page">{item.name}</bdi>
       </span>
       {you ? <span className="shrink-0 text-sm font-bold text-blue-ink">{t("leaderboard.you")}</span> : null}
       <span className="ms-auto flex shrink-0 items-baseline gap-1.5">
@@ -82,7 +82,7 @@ export function Podium({ top, href, open, className }: { top: Ranked[]; href: (i
             <Link href={href(item)} className="group flex flex-col items-center rounded-t-3xl outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
               {index === 0 ? <Crown className="mb-1 size-8 fill-[var(--gold)] text-[var(--gold)] lg:size-9" aria-hidden="true" /> : null}
               <InitialAvatar name={item.name} seed={item.id} className={cn("mt-1.5 mb-2 outline-4 outline-offset-4", open && "ring-4 ring-background", avatar)} style={{ outlineColor: ring }} />
-              <span className="mt-2 line-clamp-2 min-h-[1.4em] text-[15px] leading-[1.4] font-bold text-foreground group-hover:underline lg:text-lg">
+              <span className="mt-2 line-clamp-3 min-h-[1.4em] text-[15px] leading-[1.4] font-bold text-foreground group-hover:underline lg:text-lg">
                 <bdi>{item.name}</bdi>
               </span>
               <span className="text-sm text-ink-2 lg:text-[15px]">

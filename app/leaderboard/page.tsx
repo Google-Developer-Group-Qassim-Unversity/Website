@@ -66,7 +66,7 @@ export default async function LeaderboardPage({ searchParams }: LeaderboardPageP
   }
 
   const tabs = (
-    <nav aria-label={t("nav.leaderboard")} className="grid h-12 shrink-0 grid-cols-2 gap-1 rounded-[18px] bg-surface-3 p-1 md:h-13">
+    <nav aria-label={t("nav.leaderboard")} className="grid h-12 shrink-0 grid-cols-2 gap-1 rounded-[18px] bg-surface-3 p-1 md:h-13 dark:bg-surface-2">
       {[
         { href: tabHref(), label: t("nav.members"), current: !isDepartments },
         { href: tabHref("departments"), label: t("nav.departments"), current: isDepartments },
@@ -79,7 +79,7 @@ export default async function LeaderboardPage({ searchParams }: LeaderboardPageP
           aria-current={current ? "page" : undefined}
           className={cn(
             "grid place-items-center rounded-[14px] px-5 text-[15px] font-bold outline-none transition-colors focus-visible:outline-2 focus-visible:outline-ring",
-            current ? "bg-card text-foreground shadow-card" : "text-ink-2 hover:text-foreground",
+            current ? "bg-card text-foreground shadow-card dark:bg-surface-3" : "text-ink-2 hover:text-foreground",
           )}
         >
           {label}
@@ -89,8 +89,8 @@ export default async function LeaderboardPage({ searchParams }: LeaderboardPageP
   )
 
   return (
-    <div className="page">
-      <div className="mx-auto max-w-[920px]">
+    <div className="overflow-x-clip">
+      <div className="page lg:max-w-[920px]">
         <PageHeader heading={t("nav.leaderboard")}>
           {semesters.length > 1 ? (
             <Suspense>
