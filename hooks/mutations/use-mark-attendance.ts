@@ -11,6 +11,7 @@ export function useMarkAttendance() {
       api.post<AttendanceResponse>(`/attendance/${eventId}?token=${encodeURIComponent(attendanceToken)}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['events'] })
+      queryClient.invalidateQueries({ queryKey: ['my-events'] })
     },
   })
 }

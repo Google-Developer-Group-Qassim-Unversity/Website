@@ -1,114 +1,111 @@
 "use client"
 
+import Link from "next/link"
 import { useSearchParams, useParams } from "next/navigation"
-import { useEffect, useState, Suspense } from "react"
+import { useEffect, useRef, useState, Suspense } from "react"
 import { useAuth } from "@clerk/nextjs"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Loader2, CheckCircle2, XCircle, AlertTriangle, Clock } from "lucide-react"
-import { AuthRequiredDialog } from "@/components/auth-required-dialog"
-import { useMarkAttendance } from "@/hooks/mutations/use-mark-attendance"
-import { ApiError } from "@/lib/api/errors"
-import { useTranslation } from 'react-i18next'
-import '@/lib/i18n-client'
+import {
+  AlertTriangle,
+  Award,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  Loader2,
+  XCircle,
+} from "lucide-react"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n-client"
 
-type AttendanceStatus = "loading" | "success" | "error" | "missing-token" | "broken-token" | "auth-required" | "idle"
+import { AttendanceFeedbackCard } from "@/components/attendance/attendance-feedback-card"
+import { AuthRequiredDialog } from "@/components/auth-required-dialog"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { useMarkAttendance } from "@/hooks/mutations/use-mark-attendance"
+import { useEvents } from "@/hooks/queries/use-events"
+import {
+  classifyAttendanceError,
+  isWellFormedToken,
+} from "@/lib/attendance-feedback"
+
+type AttendanceStatus =
+  | "loading"
+  | "success"
+  | "already-checked-in"
+  | "error"
+  | "missing-token"
+  | "broken-token"
+  | "auth-required"
+  | "idle"
 
 interface AttendanceResult {
   status: AttendanceStatus
   message: string
 }
 
-/** A JWT is three dot-separated segments. Attendance links are long enough that
- *  sharing them by hand truncates them, and a truncated token is unreadable -
- *  catch it here so the student is told the link is incomplete, rather than
- *  being shown a decoder error from the backend. */
-function isWellFormedToken(token: string): boolean {
-  const parts = token.split(".")
-  return parts.length === 3 && parts.every((part) => part.length > 0)
-}
-
-/** Backend error codes -> translation keys. The backend's `detail` is English
- *  and written for logs, so it is never rendered. */
-const ERROR_MESSAGE_KEYS: Record<string, string> = {
-  token_malformed: "attendance.brokenLink",
-  token_absent: "attendance.noToken",
-  token_expired: "attendance.expired",
-  token_not_yet_valid: "attendance.notYetValid",
-  token_event_mismatch: "attendance.wrongEvent",
-  token_bad_signature: "attendance.tokenProblem",
-  token_bad_algorithm: "attendance.tokenProblem",
-  token_missing_claim: "attendance.tokenProblem",
-  token_invalid: "attendance.tokenProblem",
-  event_not_published: "attendance.eventNotPublished",
-}
-
 function AttendanceContent() {
   const { t, i18n } = useTranslation()
-  const rtl = i18n.language === 'ar'
+  const rtl = i18n.language === "ar"
   const searchParams = useSearchParams()
   const params = useParams()
   const { isSignedIn, isLoaded } = useAuth()
   const [showAuthDialog, setShowAuthDialog] = useState(false)
-  const [hasSubmitted, setHasSubmitted] = useState(false)
+  const submittedKeyRef = useRef<string | null>(null)
 
   const token = searchParams.get("token")
   const eventId = Number(params.id)
+  const validEventId = Number.isInteger(eventId) && eventId > 0
 
   const markAttendance = useMarkAttendance()
+  const { mutate: submitAttendance } = markAttendance
+  const { data: events } = useEvents()
+  const event = validEventId ? events?.find((item) => item.id === eventId) : undefined
 
   const getResultFromMutation = (): AttendanceResult => {
+    if (!validEventId) {
+      return { status: "error", message: t("attendance.wrongEvent") }
+    }
+
     if (!token) {
-      return { status: "missing-token", message: t('attendance.noToken') }
+      return { status: "missing-token", message: t("attendance.noToken") }
     }
 
     if (!isWellFormedToken(token)) {
-      return { status: "broken-token", message: t('attendance.brokenLink') }
+      return { status: "broken-token", message: t("attendance.brokenLink") }
     }
 
     if (!isLoaded) {
-      return { status: "loading", message: t('attendance.markingAttendance') }
+      return { status: "loading", message: t("attendance.markingAttendance") }
     }
 
     if (!isSignedIn) {
-      return { status: "auth-required", message: t('attendance.pleaseSignIn') }
+      return { status: "auth-required", message: t("attendance.pleaseSignIn") }
     }
 
     if (markAttendance.isPending) {
-      return { status: "loading", message: t('attendance.markingAttendance') }
+      return { status: "loading", message: t("attendance.markingAttendance") }
     }
 
     if (markAttendance.isSuccess) {
-      return { status: "success", message: t('attendance.success') }
+      return { status: "success", message: t("attendance.success") }
     }
 
     if (markAttendance.isError) {
-      const error = markAttendance.error
-      let message = t('attendance.connectionError')
-      
-      if (error instanceof ApiError) {
-        const messageKey = error.code ? ERROR_MESSAGE_KEYS[error.code] : undefined
-        if (messageKey) {
-          message = t(messageKey)
-        } else if (error.status === 400) {
-          message = t('attendance.notEligible')
-        } else if (error.status === 404) {
-          message = t('attendance.expired')
-        } else if (error.status === 500) {
-          message = t('attendance.serverError')
-        } else {
-          message = t('attendance.connectionError')
-        }
-      } else if (error instanceof Error) {
-        message = t('attendance.connectionError')
-      }
-
-      return { status: "error", message }
+      const classified = classifyAttendanceError(markAttendance.error)
+      return { status: classified.status, message: t(classified.messageKey) }
     }
 
-    return { status: "idle", message: "" }
+    return { status: "loading", message: t("attendance.markingAttendance") }
   }
 
   useEffect(() => {
+    if (!validEventId) return
     if (!token) return
     if (!isWellFormedToken(token)) return
     if (!isLoaded) return
@@ -116,27 +113,34 @@ function AttendanceContent() {
       setShowAuthDialog(true)
       return
     }
-    if (hasSubmitted) return
 
-    setHasSubmitted(true)
-    markAttendance.mutate({ eventId, attendanceToken: token })
-  }, [token, eventId, isSignedIn, isLoaded, hasSubmitted, markAttendance.mutate])
+    const requestKey = `${eventId}:${token}`
+    if (submittedKeyRef.current === requestKey) return
+
+    submittedKeyRef.current = requestKey
+    submitAttendance({ eventId, attendanceToken: token })
+  }, [validEventId, token, eventId, isSignedIn, isLoaded, submitAttendance])
 
   const result = getResultFromMutation()
+  const canGiveFeedback =
+    validEventId &&
+    (result.status === "success" || result.status === "already-checked-in")
+  const checkInData = markAttendance.data
 
   const getIcon = () => {
     switch (result.status) {
       case "loading":
-        return <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        return <Loader2 className="size-8 animate-spin text-primary" />
       case "success":
-        return <CheckCircle2 className="h-16 w-16 text-green" />
+      case "already-checked-in":
+        return <CheckCircle2 className="size-8 text-green" />
       case "error":
-        return <XCircle className="h-16 w-16 text-red" />
+        return <XCircle className="size-8 text-red" />
       case "missing-token":
       case "broken-token":
-        return <AlertTriangle className="h-16 w-16 text-yellow-ink" />
+        return <AlertTriangle className="size-8 text-yellow-ink" />
       case "auth-required":
-        return <Clock className="h-16 w-16 text-blue" />
+        return <Clock className="size-8 text-blue" />
       default:
         return null
     }
@@ -145,17 +149,19 @@ function AttendanceContent() {
   const getTitle = () => {
     switch (result.status) {
       case "loading":
-        return t('attendance.processing')
+        return t("attendance.processing")
       case "success":
-        return t('attendance.confirmed')
+        return t("attendance.confirmed")
+      case "already-checked-in":
+        return t("attendance.alreadyCheckedInTitle")
       case "error":
-        return t('attendance.failed')
+        return t("attendance.failed")
       case "missing-token":
-        return t('attendance.invalidLink')
+        return t("attendance.invalidLink")
       case "broken-token":
-        return t('attendance.brokenLinkTitle')
+        return t("attendance.brokenLinkTitle")
       case "auth-required":
-        return t('attendance.signInRequired')
+        return t("attendance.signInRequired")
       default:
         return ""
     }
@@ -164,14 +170,15 @@ function AttendanceContent() {
   const getCardStyle = () => {
     switch (result.status) {
       case "success":
-        return "border-green/30 bg-green-soft "
+      case "already-checked-in":
+        return "border-green/30 bg-green-soft"
       case "error":
-        return "border-red/30 bg-red-soft "
+        return "border-red/30 bg-red-soft"
       case "missing-token":
       case "broken-token":
-        return "border-yellow/30 bg-yellow-soft "
+        return "border-yellow/30 bg-yellow-soft"
       case "auth-required":
-        return "border-blue/30 bg-blue-soft "
+        return "border-blue/30 bg-blue-soft"
       default:
         return ""
     }
@@ -182,24 +189,82 @@ function AttendanceContent() {
       <AuthRequiredDialog
         open={showAuthDialog}
         onOpenChange={setShowAuthDialog}
-        title={t('attendance.dialog.title')}
-        description={t('attendance.dialog.description')}
+        title={t("attendance.dialog.title")}
+        description={t("attendance.dialog.description")}
       />
-      
-      <div dir={rtl ? 'rtl' : 'ltr'} className="page py-4 lg:py-8 max-w-md">
+      <div
+        dir={rtl ? "rtl" : "ltr"}
+        className="page max-w-lg space-y-5 py-6 lg:py-10"
+      >
         <Card className={`text-center ${getCardStyle()}`}>
-          <CardHeader className="pb-2">
-            <div className="flex justify-center mb-4">
+          <CardHeader className="justify-items-center space-y-3 pb-3">
+            <div
+              className="mx-auto flex size-14 items-center justify-center rounded-full bg-card/80"
+              aria-hidden="true"
+            >
               {getIcon()}
             </div>
-            <CardTitle className="text-2xl">{getTitle()}</CardTitle>
+            <div className="space-y-1">
+              {event ? (
+                <p className="text-xs font-medium text-muted-foreground">
+                  <bdi>{event.name}</bdi>
+                </p>
+              ) : null}
+              <CardTitle className="text-2xl">{getTitle()}</CardTitle>
+            </div>
           </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground" dir="auto">
+
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               {result.message}
             </p>
+
+            {result.status === "success" && checkInData ? (
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {checkInData.total_days > 1 && checkInData.day != null ? (
+                  <Badge variant="secondary" className="gap-1.5 tabular-nums">
+                    <CalendarDays className="size-3.5" aria-hidden="true" />
+                    {t("attendance.dayProgress", {
+                      day: checkInData.day,
+                      total: checkInData.total_days,
+                    })}
+                  </Badge>
+                ) : null}
+                {checkInData.points > 0 ? (
+                  <Badge variant="secondary" className="gap-1.5 tabular-nums">
+                    <Award className="size-3.5" aria-hidden="true" />
+                    {t("attendance.pointsEarned", { points: checkInData.points })}
+                  </Badge>
+                ) : null}
+              </div>
+            ) : null}
           </CardContent>
+
+          {result.status === "auth-required" ? (
+            <CardFooter className="justify-center pt-0">
+              <Button type="button" onClick={() => setShowAuthDialog(true)}>
+                {t("attendance.signInButton")}
+              </Button>
+            </CardFooter>
+          ) : canGiveFeedback || result.status === "error" ? (
+            <CardFooter className="flex flex-wrap items-center justify-center gap-2 pt-0">
+              {validEventId ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link href={`/events/${eventId}`}>
+                    {t("attendance.viewEvent")}
+                  </Link>
+                </Button>
+              ) : null}
+              {canGiveFeedback ? (
+                <Button asChild variant="ghost" size="sm">
+                  <Link href="/profile">{t("attendance.viewProfile")}</Link>
+                </Button>
+              ) : null}
+            </CardFooter>
+          ) : null}
         </Card>
+
+        {canGiveFeedback ? <AttendanceFeedbackCard eventId={eventId} /> : null}
       </div>
     </>
   )
@@ -207,16 +272,16 @@ function AttendanceContent() {
 
 function SuspenseFallback() {
   return (
-    <div className="page py-4 lg:py-8 max-w-md">
+    <div className="page max-w-lg py-6 lg:py-10">
       <Card className="text-center">
-        <CardHeader className="pb-2">
-          <div className="flex justify-center mb-4">
-            <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        <CardHeader className="justify-items-center space-y-3 pb-3">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-muted">
+            <Loader2 className="size-8 animate-spin text-primary" />
           </div>
           <CardTitle className="text-2xl">Processing...</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground">Marking attendance...</p>
+          <p className="text-sm text-muted-foreground">Marking attendance...</p>
         </CardContent>
       </Card>
     </div>
