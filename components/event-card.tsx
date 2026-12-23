@@ -42,11 +42,11 @@ export function EventState({ event }: { event: EventItem }) {
   }
 }
 
-function Fact({ icon: Icon, children, oneLine }: { icon: typeof Clock; children: React.ReactNode; oneLine?: boolean }) {
+function Fact({ icon: Icon, children }: { icon: typeof Clock; children: React.ReactNode }) {
   return (
     <span className="flex min-w-0 items-start gap-1.5">
       <Icon className="mt-[.28em] size-[15px] shrink-0 text-ink-3" aria-hidden="true" />
-      <span className={cn("min-w-0", oneLine ? "truncate" : "line-clamp-2")}>{children}</span>
+      <span className="line-clamp-2 min-w-0">{children}</span>
     </span>
   )
 }
@@ -83,7 +83,7 @@ export function EventCard({ event, past = false }: { event: EventItem; past?: bo
       </h3>
       <div className="flex flex-col gap-0.5 px-1.5 text-[15px] leading-normal text-ink-2 lg:px-2">
         <Fact icon={Clock}>{time}</Fact>
-        {event.location ? <Fact icon={PlaceIcon} oneLine><bdi>{event.location}</bdi></Fact> : null}
+        {event.location ? <Fact icon={PlaceIcon}><bdi className="block truncate align-page">{event.location}</bdi></Fact> : null}
       </div>
       {past && event.status !== "cancelled" ? null : (
         <div className="mt-auto px-1.5 pt-3 lg:px-2">
