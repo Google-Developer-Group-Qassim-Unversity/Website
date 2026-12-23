@@ -39,7 +39,7 @@ export function EventsContent({
     <div className="mt-8 space-y-12">
       {/* Upcoming & Live Events Section */}
       <section className="mb-20">
-        <SectionHeader title={openEventsTitle} icon={CheckCircle2} color="green" />
+        <SectionHeader title={openEventsTitle} />
         <div className="mt-6">
           <EventsList events={upcomingAndLiveEvents} emptyMessage={emptyMessage} />
         </div>
@@ -47,7 +47,7 @@ export function EventsContent({
 
       {/* Event History Section */}
       <section>
-        <SectionHeader title={pastEventsTitle} icon={History} color="blue" />
+        <SectionHeader title={pastEventsTitle} />
         <div className="mt-6">
           <EventsList
             events={pastEvents}

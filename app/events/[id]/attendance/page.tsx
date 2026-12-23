@@ -186,7 +186,7 @@ function AttendanceContent() {
         description={t('attendance.dialog.description')}
       />
       
-      <div dir={rtl ? 'rtl' : 'ltr'} className="container mx-auto px-4 py-8 max-w-md">
+      <div dir={rtl ? 'rtl' : 'ltr'} className="page py-4 lg:py-8 max-w-md">
         <Card className={`text-center ${getCardStyle()}`}>
           <CardHeader className="pb-2">
             <div className="flex justify-center mb-4">
@@ -207,7 +207,7 @@ function AttendanceContent() {
 
 function SuspenseFallback() {
   return (
-    <div className="container mx-auto px-4 py-8 max-w-md">
+    <div className="page py-4 lg:py-8 max-w-md">
       <Card className="text-center">
         <CardHeader className="pb-2">
           <div className="flex justify-center mb-4">

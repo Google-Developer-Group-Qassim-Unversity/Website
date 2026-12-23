@@ -14,10 +14,10 @@ export default function MagazinesPage() {
   const rtl = i18n.language === 'ar'
 
   return (
-    <div className={`min-h-screen ${rtl ? 'rtl' : 'ltr'}`}>
+    <div>
       {/* Content */}
-      <div className="">
-        <div className="container mx-auto px-4 py-8">
+      <div>
+        <div className="page py-4 lg:py-8">
           {/* Header */}
           <div className="mb-12">
      

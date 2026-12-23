@@ -31,7 +31,7 @@ export function ClubStructureSummary({ lang, initialData }: ClubStructureSection
     lang === "ar" ? department.ar_name : department.name
 
   return (
-    <section className="container mx-auto px-4 py-12">
+    <section className="page py-12">
         <HomeSectionHeader
           icon={Users}
           title={t("clubStructure.title")}

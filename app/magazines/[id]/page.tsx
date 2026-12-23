@@ -46,7 +46,7 @@ export default async function MagazineReaderPage({ params }: MagazineReaderPageP
     return (
         <div className="relative flex flex-col h-screen bg-primary overflow-hidden">
             {/* Heyzine Embed */}
-            <main className="flex-1 relative bg-primary overflow-hidden">
+            <div className="flex-1 relative bg-primary overflow-hidden">
 
                 {/* Loading Indicator behind iframe */}
                 <div className="absolute inset-0 flex items-center justify-center -z-10">
@@ -64,7 +64,7 @@ export default async function MagazineReaderPage({ params }: MagazineReaderPageP
                     allow="clipboard-write"
                     loading="eager"
                 />
-            </main>
+            </div>
         </div>
     )
 }

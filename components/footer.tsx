@@ -1,348 +1,125 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
-import { useTranslation } from 'react-i18next'
-import '../lib/i18n-client'
+import { useTranslation } from "react-i18next"
+import "../lib/i18n-client"
+import { Github, Linkedin, Twitter } from "lucide-react"
+import { GdgLogo } from "@/components/gdg-logo"
 import { CLUB_EMAIL_HREF } from "@/lib/club-contact"
-import {
-  Home,
-  Users,
-  Building2,
-  BookOpen,
-  BadgeHelp,
-  Layout,
-  CalendarDays,
-  UserPlus,
-  Send,
-  MessageCircle,
-  Twitter,
-  Hash,
-  Music2,
-  Mail,
-  Globe,
-  Instagram,
-  Linkedin,
-  Github,
-  MessageSquare,
-} from "lucide-react"
 
-const navItems = [
-  { href: "/", labelKey: "nav.home", icon: Home },
-  { href: "/members", labelKey: "nav.members", icon: Users },
-  { href: "/departments", labelKey: "nav.departments", icon: Building2 },
-  { href: "/events", labelKey: "nav.events", icon: CalendarDays },
-  { href: "/magazines", labelKey: "nav.magazines", icon: BookOpen },
-  { href: "/club-structure", labelKey: "nav.structure", icon: Layout },
-  { href: "/how", labelKey: "nav.howItWorks", icon: BadgeHelp },
-]
-
-const socialLinks = [
+const columns = [
   {
-    href: "https://forms.gle/yFwt3DZKpgzuUiQE7",
-    labelKey: "footer.social.joinUs",
-    icon: UserPlus,
+    titleKey: "footer.site.title",
+    links: [
+      { href: "/events", labelKey: "nav.events" },
+      { href: "/members", labelKey: "nav.members" },
+      { href: "/departments", labelKey: "nav.departments" },
+      { href: "/magazines", labelKey: "nav.magazines" },
+      { href: "/club-structure", labelKey: "nav.structure" },
+      { href: "/how", labelKey: "nav.howItWorks" },
+    ],
   },
   {
-    href: "https://www.instagram.com/gdg_qu",
-    labelKey: "footer.social.instagram",
-    icon: Instagram,
+    titleKey: "footer.follow.title",
+    links: [
+      { href: "https://x.com/gdg_qu?s=20", labelKey: "footer.social.twitter" },
+      { href: "https://x.com/hashtag/GDG_QU?src=hashtag_click", labelKey: "footer.social.hashtag" },
+      { href: "https://www.instagram.com/gdg_qu", labelKey: "footer.social.instagram" },
+      { href: "https://www.tiktok.com/@gdg.qu", labelKey: "footer.social.tiktok" },
+      { href: "https://t.me/+2UZ1nUuGh29iYjM0", labelKey: "footer.social.telegram" },
+      { href: "https://discord.com/invite/FqX2uWJX", labelKey: "footer.social.discord" },
+      { href: "https://gdg.community.dev/gdg-on-campus-qassim-university-al-mulida-saudi-arabia/", labelKey: "footer.social.gdgSite" },
+    ],
   },
   {
-    href: "https://www.tiktok.com/@gdg.qu",
-    labelKey: "footer.social.tiktok",
-    icon: Music2,
-  },
-  {
-    href: "https://x.com/gdg_qu?s=20",
-    labelKey: "footer.social.twitter",
-    icon: Twitter,
-  },
-  {
-    href: "https://x.com/hashtag/GDG_QU?src=hashtag_click",
-    labelKey: "footer.social.hashtag",
-    icon: Hash,
-  },
-  {
-    href: "https://t.me/+2UZ1nUuGh29iYjM0",
-    labelKey: "footer.social.telegram",
-    icon: Send,
-  },
-  {
-    href: "https://discord.com/invite/FqX2uWJX",
-    labelKey: "footer.social.discord",
-    icon: MessageCircle,
-  },
-  {
-    href: CLUB_EMAIL_HREF,
-    labelKey: "footer.social.email",
-    icon: Mail,
-  },
-  {
-    href: "https://forms.gle/awLLhKQn4mpxWyGN9",
-    labelKey: "feedback.card.title",
-    icon: MessageSquare,
-  },
-  {
-    href: "https://gdg.community.dev/gdg-on-campus-qassim-university-al-mulida-saudi-arabia/",
-    labelKey: "footer.social.gdgSite",
-    icon: Globe,
+    titleKey: "footer.help.title",
+    links: [
+      { href: "https://forms.gle/yFwt3DZKpgzuUiQE7", labelKey: "footer.social.joinUs" },
+      { href: CLUB_EMAIL_HREF, labelKey: "footer.social.email" },
+      { href: "https://forms.gle/awLLhKQn4mpxWyGN9", labelKey: "feedback.card.title" },
+      { href: "/support", labelKey: "footer.support" },
+      { href: "/privacy", labelKey: "footer.privacy" },
+      { href: "/terms", labelKey: "footer.terms" },
+    ],
   },
 ]
 
 const developers = [
   {
     name: "Albrrak773",
-    twitter: "https://x.com/albrrak773",
-    twitterHandle: "@albrrak773",
-    linkedin: null,
-    github: "https://github.com/albrrak773",
+    links: [
+      { label: "X", icon: Twitter, href: "https://x.com/albrrak773" },
+      { label: "GitHub", icon: Github, href: "https://github.com/albrrak773" },
+    ],
   },
   {
     name: "Ibrahim Alsukaiti",
-    twitter: "https://x.com/ibrr__q",
-    twitterHandle: "@ibrr__q",
-    linkedin: "https://www.linkedin.com/in/ibrahim-alsukaiti-a055a92a5?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app",
-    github: "https://github.com/ENG-Sukaiti",
+    links: [
+      { label: "X", icon: Twitter, href: "https://x.com/ibrr__q" },
+      { label: "LinkedIn", icon: Linkedin, href: "https://www.linkedin.com/in/ibrahim-alsukaiti-a055a92a5?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" },
+      { label: "GitHub", icon: Github, href: "https://github.com/ENG-Sukaiti" },
+    ],
   },
   {
     name: "Ali Alsabir",
-    twitter: "https://x.com/sbr_xi",
-    twitterHandle: "@sbr_xi",
-    linkedin: "https://www.linkedin.com/in/ali-s-424630221/",
-    github: "https://github.com/Ctrl-X1",
+    links: [
+      { label: "X", icon: Twitter, href: "https://x.com/sbr_xi" },
+      { label: "LinkedIn", icon: Linkedin, href: "https://www.linkedin.com/in/ali-s-424630221/" },
+      { label: "GitHub", icon: Github, href: "https://github.com/Ctrl-X1" },
+    ],
   },
 ]
+
+const LINK_CLASS = "inline-flex min-h-9 items-center text-[15px] text-ink-2 transition-colors hover:text-blue"
 
 export function Footer() {
   const { t } = useTranslation()
 
   return (
-    <footer className="w-full border-t bg-muted/30 mt-16">
-      <div className="container mx-auto px-6 py-8 md:py-12">
-        {/* Mobile Layout */}
-        <div className="md:hidden space-y-8">
-          {/* Logo and Description */}
-          <div className="text-center space-y-3">
-            <Link href="/" className="inline-flex items-center gap-2 hover:opacity-80 transition-opacity">
-              <Image src="/gdg.png" alt="GDG Logo" width={32} height={32} className="rounded" unoptimized />
-              <span className="font-bold text-lg">GDG Qassim</span>
-            </Link>
-            <p className="text-sm text-muted-foreground leading-relaxed max-w-sm mx-auto">
-              {t('footer.about.description')}
-            </p>
+    <footer className="mt-16 border-t border-line pt-10 pb-8 lg:mt-26">
+      <div className="page">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:gap-8">
+          <div className="max-lg:col-span-2">
+            <GdgLogo height={32} />
+            <p className="mt-3 max-w-[40ch] text-[15px] leading-7 text-ink-2">{t("footer.about.description")}</p>
           </div>
-
-          {/* Developers Section */}
-          <div className="space-y-4">
-            <div className="text-center">
-              <h3 className="font-bold text-base mb-1">{t('footer.developers.title')}</h3>
-              <p className="text-xs text-muted-foreground">
-                {t('footer.developers.builtWith')}
-              </p>
+          {columns.map(({ titleKey, links }) => (
+            <div key={titleKey}>
+              <h2 className="mb-2 text-[15px] font-bold text-foreground">{t(titleKey)}</h2>
+              <ul>
+                {links.map(({ href, labelKey }) => (
+                  <li key={href}>
+                    {href.startsWith("/") ? (
+                      <Link href={href} className={LINK_CLASS}>{t(labelKey)}</Link>
+                    ) : (
+                      <a href={href} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>{t(labelKey)}</a>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="space-y-3 max-w-md mx-auto">
-              {developers.map((dev) => (
-                <div key={dev.name} className="flex items-center justify-between px-4 py-3 rounded-xl bg-muted/50">
-                  <span className="text-sm font-medium">{dev.name}</span>
-                  <div className="flex items-center gap-2">
-                    {dev.twitter && (
-                      <a
-                        href={dev.twitter}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center w-8 h-8 rounded-full bg-background/80 text-muted-foreground hover:text-foreground hover:bg-background transition-all"
-                        title={`Twitter: ${dev.twitterHandle}`}
-                      >
-                        <Twitter className="h-4 w-4" />
-                      </a>
-                    )}
-                    {dev.linkedin && (
-                      <a
-                        href={dev.linkedin}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center w-8 h-8 rounded-full bg-background/80 text-muted-foreground hover:text-foreground hover:bg-background transition-all"
-                        title="LinkedIn"
-                      >
-                        <Linkedin className="h-4 w-4" />
-                      </a>
-                    )}
-                    {dev.github && (
-                      <a
-                        href={dev.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center w-8 h-8 rounded-full bg-background/80 text-muted-foreground hover:text-foreground hover:bg-background transition-all"
-                        title="GitHub"
-                      >
-                        <Github className="h-4 w-4" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Connect With Us */}
-          <div className="space-y-4">
-            <h3 className="font-bold text-base text-center">{t('footer.connect.title')}</h3>
-            <div className="space-y-3 max-w-md mx-auto">
-              {socialLinks.map((link) => (
+          ))}
+        </div>
+        <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-5 text-sm text-ink-3">
+          <span>{t("footer.developers.builtWith")}</span>
+          {developers.map(({ name, links }) => (
+            <span key={name} className="flex items-center">
+              <bdi className="me-1 font-bold text-ink-2">{name}</bdi>
+              {links.map(({ label, icon: Icon, href }) => (
                 <a
-                  key={link.href}
-                  href={link.href}
+                  key={href}
+                  href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-all active:scale-95 min-h-[48px] w-full"
-                  title={t(link.labelKey)}
+                  aria-label={`${name}, ${label}`}
+                  className="grid size-9 place-items-center rounded-full transition-colors hover:bg-surface-2 hover:text-foreground"
                 >
-                  <link.icon className="h-5 w-5 shrink-0" />
-                  <span className="text-sm font-medium leading-tight">{t(link.labelKey)}</span>
+                  <Icon className="size-4" />
                 </a>
               ))}
-            </div>
-          </div>
-
-          {/* Quick Links */}
-          <div className="space-y-4">
-            <h3 className="font-bold text-base text-center">{t('footer.quickLinks.title')}</h3>
-            <div className="space-y-2 max-w-md mx-auto">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-all w-full"
-                >
-                  <item.icon className="h-5 w-5 shrink-0" />
-                  <span className="text-sm font-medium">{t(item.labelKey)}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Desktop: Original 4-column grid layout */}
-        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-          {/* About Column */}
-          <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity w-fit">
-              <Image src="/gdg.png" alt="GDG Logo" width={32} height={32} className="rounded" unoptimized />
-              <span className="font-bold text-lg">GDG Qassim</span>
-            </Link>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              {t('footer.about.description')}
-            </p>
-          </div>
-
-          {/* Developers Column */}
-          <div className="space-y-4">
-            <h3 className="font-bold text-base">{t('footer.developers.title')}</h3>
-            <p className="text-sm text-muted-foreground">
-              {t('footer.developers.builtWith')}
-            </p>
-            <ul className="space-y-3">
-              {developers.map((dev) => (
-                <li key={dev.name} className="text-sm">
-                  <div className="text-foreground font-medium mb-1">{dev.name}</div>
-                  <div className="flex items-center gap-3">
-                    {dev.twitter && (
-                      <a
-                        href={dev.twitter}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
-                        title={`Twitter: ${dev.twitterHandle}`}
-                      >
-                        <Twitter className="h-3.5 w-3.5" />
-                      </a>
-                    )}
-                    {dev.linkedin && (
-                      <a
-                        href={dev.linkedin}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
-                        title="LinkedIn"
-                      >
-                        <Linkedin className="h-3.5 w-3.5" />
-                      </a>
-                    )}
-                    {dev.github && (
-                      <a
-                        href={dev.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
-                        title="GitHub"
-                      >
-                        <Github className="h-3.5 w-3.5" />
-                      </a>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Connect With Us Column */}
-          <div className="space-y-4">
-            <h3 className="font-bold text-base">{t('footer.connect.title')}</h3>
-            <ul className="space-y-2">
-              {socialLinks.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2 w-fit"
-                  >
-                    <link.icon className="h-3.5 w-3.5" />
-                    <span>{t(link.labelKey)}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Quick Links Column */}
-          <div className="space-y-4">
-            <h3 className="font-bold text-base">{t('footer.quickLinks.title')}</h3>
-            <ul className="space-y-2">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2 w-fit"
-                  >
-                    <item.icon className="h-3.5 w-3.5" />
-                    <span>{t(item.labelKey)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Copyright */}
-        <div className="pt-8 border-t">
-          <div className="flex flex-col items-center justify-center gap-3 text-center">
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-              <Link href="/privacy" className="hover:text-foreground transition-colors">
-                {t('footer.privacy')}
-              </Link>
-              <span aria-hidden="true">·</span>
-              <Link href="/terms" className="hover:text-foreground transition-colors">
-                {t('footer.terms')}
-              </Link>
-              <span aria-hidden="true">·</span>
-              <Link href="/support" className="hover:text-foreground transition-colors">
-                {t('footer.support')}
-              </Link>
-            </div>
-            <span className="text-sm text-muted-foreground">{t('footer.copyright')}</span>
-          </div>
+            </span>
+          ))}
+          <span className="lg:ms-auto">{t("footer.copyright")}</span>
         </div>
       </div>
     </footer>

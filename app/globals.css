@@ -365,6 +365,20 @@
   }
 }
 
+/* The page's width: one column for the bar, the content and the footer. */
+@utility page {
+  width: min(1200px, 100% - 32px);
+  margin-inline: auto;
+  @media (width >= 48rem) {
+    width: min(1200px, 100% - 48px);
+  }
+}
+
+/* A page's own bottom bar takes the tab bar's place on phones. */
+body:has([data-action-bar]) [data-tab-bar] {
+  display: none;
+}
+
 /* Hide scrollbar for horizontal scroll */
 .scrollbar-hide {
   -ms-overflow-style: none;

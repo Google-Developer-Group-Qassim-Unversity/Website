@@ -24,7 +24,7 @@ export function LeaderboardSection({ lang }: { lang: Language }) {
   const administrativeDepartments = (departments?.administrative ?? []).slice(0, 3)
 
   return (
-    <section className="container mx-auto px-4 py-12">
+    <section className="page py-12">
       <HomeSectionHeader
         icon={Trophy}
         title={t('leaderboard.title')}
@@ -96,7 +96,7 @@ export function LeaderboardSection({ lang }: { lang: Language }) {
                 <div className="space-y-6">
                   {/* Practical Departments */}
                   <div className="w-full max-w-full min-w-0">
-                    <SectionHeader icon={Wrench} title={t('leaderboard.specializedDepts')} color="green" />
+                    <h3 className="mb-3 text-[15px] font-bold text-ink-2">{t('leaderboard.specializedDepts')}</h3>
                     <div className="space-y-3 w-full max-w-full">
                       {practicalDepartments.length > 0 ? (
                         practicalDepartments.map((department, index) => (
@@ -112,7 +112,7 @@ export function LeaderboardSection({ lang }: { lang: Language }) {
 
                   {/* Administrative Departments */}
                   <div className="w-full max-w-full min-w-0">
-                    <SectionHeader icon={Building2} title={t('leaderboard.administrativeDepts')} color="blue" />
+                    <h3 className="mb-3 text-[15px] font-bold text-ink-2">{t('leaderboard.administrativeDepts')}</h3>
                     <div className="space-y-3 w-full max-w-full">
                       {administrativeDepartments.length > 0 ? (
                         administrativeDepartments.map((department, index) => (

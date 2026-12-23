@@ -15,7 +15,7 @@ export function MagazinesSection() {
   const magazines = getLatestMagazines(3);
 
   return (
-    <section className="container mx-auto px-4 py-12">
+    <section className="page py-12">
       <HomeSectionHeader
         icon={BookOpen}
         title={t('magazines.section.title')}

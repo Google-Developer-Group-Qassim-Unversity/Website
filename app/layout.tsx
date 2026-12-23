@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from "next"
 import "./globals.css"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
-import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import Script from "next/script"
 import { ClientDashboardWrapper } from "@/components/client-dashboard-wrapper"
@@ -48,6 +47,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // The tab bar sits above the home indicator (env(safe-area-inset-bottom)).
+  viewportFit: "cover",
   themeColor: "#f6f8fc",
 }
 
@@ -87,18 +88,18 @@ export default async function RootLayout({
           {`window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }`}
         </Script>
       </head>
-      <body className="font-sans antialiased">
-        <ClerkProviderWrapper>
-          <SentryUserContext />
-          <QueryProvider>
-            <ClientDashboardWrapper>
-                <Navigation />
-                {children}
-                <Footer />
-                <Toaster />
-            </ClientDashboardWrapper>
-          </QueryProvider>
-        </ClerkProviderWrapper>
+      <body className="font-sans antialiased overflow-x-clip max-lg:has-data-tab-bar:pb-26">
+        <ClientDashboardWrapper lang={lang}>
+          <ClerkProviderWrapper>
+            <SentryUserContext />
+            <QueryProvider>
+              <Navigation />
+              <main className="min-h-[60vh]">{children}</main>
+              <Footer />
+              <Toaster />
+            </QueryProvider>
+          </ClerkProviderWrapper>
+        </ClientDashboardWrapper>
       </body>
     </html>
   )

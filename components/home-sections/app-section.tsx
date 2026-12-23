@@ -14,7 +14,7 @@ export async function AppSection({ lang }: { lang: Language }) {
   const downloadClass = "inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue"
 
   return (
-    <section aria-labelledby="app-promotion-title" className="container mx-auto px-4 pt-8 pb-4 sm:pt-12">
+    <section aria-labelledby="app-promotion-title" className="page pt-8 pb-4 sm:pt-12">
       <div className="rounded-2xl border border-blue/30 bg-blue-soft p-6 shadow-lg sm:p-10">
         <div className="flex flex-col items-center gap-8 md:flex-row md:gap-12">
           <div className="flex-1 space-y-5 text-center md:text-start">

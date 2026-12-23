@@ -61,7 +61,7 @@ export function StatsSection({ lang }: StatsSectionProps) {
   const eventsCount = events?.length ?? 0
 
   return (
-    <section className="container mx-auto px-4 py-8">
+    <section className="page py-4 lg:py-8">
       <div className="flex flex-row justify-center items-stretch gap-3 sm:gap-4 md:gap-6 w-full">
         <StatCard
           icon={<Users className="h-5 w-5 md:h-6 md:w-6" />}

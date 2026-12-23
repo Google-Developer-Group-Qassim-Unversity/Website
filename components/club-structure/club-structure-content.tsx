@@ -140,8 +140,8 @@ export function ClubStructureContent({
   const departmentName = (department: PublicClubDepartment) => (rtl ? department.ar_name : department.name)
 
   return (
-    <div className={`min-h-screen ${rtl ? "rtl" : "ltr"}`}>
-      <div className="container mx-auto max-w-6xl px-4 py-8">
+    <div>
+      <div className="page py-4 lg:py-8">
         <div className="mb-12 text-center">
           <div className="mb-6 flex flex-col items-center justify-center gap-4 md:flex-row">
             <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-blue">

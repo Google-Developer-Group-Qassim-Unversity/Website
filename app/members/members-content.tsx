@@ -57,25 +57,20 @@ export function MembersContent({
   return (
     <>
       {/* Header */}
-      <div className="mb-12">
-        <PageHeader
-          icon={Users}
-          iconColor="blue"
-          heading={heading}
-          subHeading={`${membersCount} ${subHeadingLabel}`}
-        />
+      <PageHeader
+        heading={heading}
+        subHeading={`${membersCount} ${subHeadingLabel}`}
+      >
         {availableSemesters.length > 1 && (
-          <div className="-mt-6 flex justify-center">
-            <Suspense>
-              <SemesterSelector
-                currentSemester={semester}
-                defaultSemester={currentSemester}
-                availableSemesters={availableSemesters}
-              />
-            </Suspense>
-          </div>
+          <Suspense>
+            <SemesterSelector
+              currentSemester={semester}
+              defaultSemester={currentSemester}
+              availableSemesters={availableSemesters}
+            />
+          </Suspense>
         )}
-      </div>
+      </PageHeader>
 
       {/* Search Component */}
       <MembersSearch

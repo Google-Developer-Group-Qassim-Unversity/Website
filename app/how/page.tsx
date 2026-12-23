@@ -47,8 +47,8 @@ export default function PointsSystemPage() {
   ];
 
   return (
-    <div dir={rtl ? 'rtl' : 'ltr'} className={`min-h-screen ${rtl ? 'rtl' : 'ltr'}`}>
-      <div className="container max-w-6xl mx-auto px-4 py-8">
+    <div dir={rtl ? 'rtl' : 'ltr'}>
+      <div className="page py-4 lg:py-8">
         {/* Header */}
         <div className="text-center mb-8 sm:mb-12">
           <div className="flex items-center justify-center flex-col md:flex-row gap-3 sm:gap-4 mb-4 sm:mb-6">
