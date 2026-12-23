@@ -412,7 +412,7 @@
   display: none;
 }
 
-/* The magazine reader (lib/flipbook.ts). `data-mirrored` is a right-to-left book. */
+/* The magazine reader (lib/flipbook.ts). Everything in the book is placed from the top of its spine. */
 .flipbook {
   overflow: hidden;
   touch-action: none;
@@ -421,36 +421,61 @@
   cursor: grab;
 }
 
+.flipbook[data-corner] {
+  cursor: pointer;
+}
+
 .flipbook:active {
   cursor: grabbing;
 }
 
-.flipbook-zoom,
-.flipbook-shift {
+.flipbook-zoom {
+  position: relative;
   width: 100%;
   height: 100%;
-  display: grid;
-  place-items: center;
 }
 
 .flipbook-zoom[data-smooth] {
   transition: transform 220ms ease-out;
 }
 
-.flipbook-shift {
-  transition: transform 500ms cubic-bezier(0.3, 0, 0.2, 1);
-  /* Always left to right: which side a page falls on is set by the mirroring below. */
-  direction: ltr;
+.flipbook-book {
+  position: absolute;
+  left: 50%;
+  top: 50%;
 }
 
-.flipbook[data-mirrored] .stf__parent,
-.flipbook[data-mirrored] .flipbook-page > img {
-  transform: scaleX(-1);
+.flipbook-page,
+.flipbook-shade {
+  position: absolute;
+  top: 0;
+  width: var(--page-width);
+  height: var(--page-height);
+}
+
+.flipbook-shade {
+  pointer-events: none;
 }
 
 .flipbook-page {
-  overflow: hidden;
   background: white;
+  box-shadow: 0 2px 18px rgb(0 0 0 / calc(0.22 * var(--shadow, 1)));
+}
+
+.flipbook-page[data-side="left"] {
+  left: calc(-1 * var(--page-width));
+}
+
+.flipbook-page[data-side="right"] {
+  left: 0;
+}
+
+.flipbook-page[data-facing][data-side="left"] {
+  clip-path: inset(-3rem 0 -3rem -3rem);
+}
+
+.flipbook-page[data-facing][data-side="right"] {
+  clip-path: inset(-3rem -3rem -3rem 0);
 }
 
 .flipbook-page > img {
@@ -461,7 +486,7 @@
   background: center / contain no-repeat;
 }
 
-/* The page curves into the fold. */
+/* The page curves into the spine. */
 .flipbook-page::after {
   content: "";
   position: absolute;
@@ -470,19 +495,18 @@
   pointer-events: none;
 }
 
-.flipbook-page.--left::after {
+.flipbook-page[data-side="left"]::after {
   right: 0;
-  background: linear-gradient(to left, rgb(0 0 0 / 0.12), transparent);
+  background: linear-gradient(to left, rgb(0 0 0 / 0.16), transparent);
 }
 
-.flipbook-page.--right::after {
+.flipbook-page[data-side="right"]::after {
   left: 0;
-  background: linear-gradient(to right, rgb(0 0 0 / 0.12), transparent);
+  background: linear-gradient(to right, rgb(0 0 0 / 0.16), transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flipbook-zoom[data-smooth],
-  .flipbook-shift {
+  .flipbook-zoom[data-smooth] {
     transition: none;
   }
 }

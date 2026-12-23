@@ -57,6 +57,10 @@ export default async function MagazineReaderPage({ params }: MagazineReaderPageP
     notFound()
   }
 
+  if (magazine.book) {
+    return <MagazineFlipbook title={magazine.title} book={magazine.book} downloadUrl={magazine.downloadUrl} />
+  }
+
   const lang = await getLanguageFromCookies()
   const t = (key: string) => getTranslation(lang, key)
 
@@ -87,24 +91,20 @@ export default async function MagazineReaderPage({ params }: MagazineReaderPageP
         ) : null}
       </header>
 
-      {magazine.book ? (
-        <MagazineFlipbook title={magazine.title} book={magazine.book} />
-      ) : (
-        <div className="relative isolate min-h-0 flex-1 overflow-hidden rounded-3xl bg-surface-2 shadow-card">
-          <div className="absolute inset-0 -z-10 flex flex-col items-center justify-center gap-3">
-            <Loader2 className="size-7 animate-spin text-ink-3" />
-            <p>{t("magazines.reader.loading")}</p>
-          </div>
-          <iframe
-            src={magazine.pdfUrl}
-            className="size-full border-none"
-            title={magazine.title}
-            allowFullScreen
-            allow="clipboard-write"
-            loading="eager"
-          />
+      <div className="relative isolate min-h-0 flex-1 overflow-hidden rounded-3xl bg-surface-2 shadow-card">
+        <div className="absolute inset-0 -z-10 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="size-7 animate-spin text-ink-3" />
+          <p>{t("magazines.reader.loading")}</p>
         </div>
-      )}
+        <iframe
+          src={magazine.pdfUrl}
+          className="size-full border-none"
+          title={magazine.title}
+          allowFullScreen
+          allow="clipboard-write"
+          loading="eager"
+        />
+      </div>
     </div>
   )
 }

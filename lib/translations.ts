@@ -156,6 +156,8 @@ export const resources = {
       "magazines.reader.zoomOut": "Zoom out",
       "magazines.reader.fullScreen": "Full screen",
       "magazines.reader.exitFullScreen": "Exit full screen",
+      "magazines.reader.mute": "Mute page sounds",
+      "magazines.reader.unmute": "Turn on page sounds",
 
       // Magazines Section (Home)
 
@@ -862,6 +864,8 @@ export const resources = {
       "magazines.reader.zoomOut": "تصغير",
       "magazines.reader.fullScreen": "ملء الشاشة",
       "magazines.reader.exitFullScreen": "الخروج من ملء الشاشة",
+      "magazines.reader.mute": "كتم صوت الصفحات",
+      "magazines.reader.unmute": "تشغيل صوت الصفحات",
 
       // Magazines Section (Home)
 
