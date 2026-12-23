@@ -33,7 +33,7 @@ function Tile({ icon: Icon, tone }: { icon: LucideIcon; tone: keyof typeof TONE 
 
 /** Who you are here, how you are doing this semester, and the way to your card, your sign-in and out. */
 export function ProfileCard() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user } = useUser()
   const { signOut } = useClerk()
   const openAccount = useAccountPanel()
@@ -56,7 +56,7 @@ export function ProfileCard() {
     { icon: Trophy, tone: "blue", value: ranked && (you?.place ?? "-"), label: t("profile.rank"), href: "/leaderboard#you" },
     { icon: CalendarCheck, tone: "green", value: events?.attended.length, label: t("profile.eventsCount"), href: "#events" },
   ] as const
-  const row = "flex min-h-18 w-full items-center gap-3.5 px-4 text-start outline-none transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+  const row = "flex min-h-18 w-full items-center gap-3.5 px-4 py-3 text-start outline-none transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 
   return (
     <div className="flex flex-col gap-3">
@@ -74,11 +74,7 @@ export function ProfileCard() {
           <h1 className="mt-1 text-[28px] leading-[1.4] font-black text-balance wrap-break-word text-foreground">
             <bdi>{name}</bdi>
           </h1>
-          {study.length > 0 ? (
-            <p className="flex flex-wrap justify-center gap-x-3">
-              {study.map((part) => <bdi key={part}>{part}</bdi>)}
-            </p>
-          ) : null}
+          {study.length > 0 ? <p>{study.join(i18n.language === "ar" ? "، " : ", ")}</p> : null}
         </div>
       </section>
 

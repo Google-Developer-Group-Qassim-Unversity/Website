@@ -101,7 +101,7 @@ export function CertificateDownloadButton({ eventId }: { eventId: number }) {
             <ChevronDown />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="flex w-64 flex-col gap-4 rounded-3xl p-4" align="end">
+        <PopoverContent className="flex w-64 flex-col gap-4 rounded-3xl p-4" align="end" collisionPadding={16}>
           {choices.map((choice) => (
             <div key={choice.id} className="flex flex-col gap-2">
               <Label htmlFor={`${choice.id}-${eventId}`}>{choice.label}</Label>

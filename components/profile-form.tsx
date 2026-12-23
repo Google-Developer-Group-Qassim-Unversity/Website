@@ -358,9 +358,9 @@ function Field({ id, label, note, hint, error, className, children }: { id: stri
   const line = error ?? hint
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-2 block text-[15px] leading-6 font-bold text-foreground">
-        {label}
-        {note ? <span className="ms-2 text-sm font-medium text-ink-2">{note}</span> : null}
+      <label htmlFor={id} className="mb-2 flex flex-wrap items-baseline gap-x-2 text-[15px] leading-6 font-bold text-foreground">
+        <span>{label}</span>
+        {note ? <span className="text-sm font-medium text-ink-2">{note}</span> : null}
       </label>
       {children.type === Input ? React.cloneElement(children, { id, 'aria-invalid': !!error, 'aria-describedby': line ? `${id}-line` : undefined }) : children}
       {line ? <p id={`${id}-line`} className={error ? 'mt-1.5 text-sm text-red-ink' : 'mt-1.5 text-sm'}>{line}</p> : null}
