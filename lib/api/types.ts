@@ -186,11 +186,11 @@ export type ApiSemestersResponse = Omit<Schema<'Semesters_model'>, 'current_seme
 
 // ===== Attendance Types =====
 
-export interface AttendanceResponse {
-  success: boolean
-  status: number
-  message?: string
-}
+export type AttendanceResponse = Schema<'CheckInResponse'>
+
+export type AttendanceFeedback = Schema<'AttendanceFeedbackResponse'>
+
+export type SubmitAttendanceFeedbackPayload = Schema<'SubmitAttendanceFeedbackRequest'>
 
 // ===== Current Member Types =====
 

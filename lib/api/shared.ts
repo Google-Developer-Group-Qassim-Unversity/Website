@@ -108,6 +108,28 @@ export const api = {
     return handleResponse<T>(response, path)
   },
 
+  async put<T>(path: string, body: unknown, options?: RequestOptions): Promise<T> {
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json',
+    }
+
+    if (options?.token) {
+      headers['Authorization'] = `Bearer ${options.token}`
+    }
+
+    const response = await fetch(`${getApiBaseUrl()}${path}`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify(body),
+      next: { revalidate: 0 },
+    }).catch((error) => {
+      console.error(`[Network Error] PUT ${path}:`, error)
+      throw new NetworkError()
+    })
+
+    return handleResponse<T>(response, path)
+  },
+
   async patch<T>(path: string, body: unknown, options?: RequestOptions): Promise<T> {
     const headers: HeadersInit = {
       'Content-Type': 'application/json',

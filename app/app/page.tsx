@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
+import { Download } from "lucide-react"
 import QRCode from "qrcode"
-import { Smartphone } from "lucide-react"
-import { LegalPage } from "@/components/legal-page"
+import { Button } from "@/components/ui/button"
+import { RibbonBand } from "@/components/ribbon"
 import { APP_STORE_URL, GOOGLE_PLAY_URL, STORE_URL, storeForUserAgent } from "@/lib/app-stores"
 import { config } from "@/lib/config"
 import { getLanguageFromCookies, getTranslation } from "@/lib/server-i18n"
@@ -29,36 +30,30 @@ export default async function AppPage() {
   if (store) redirect(STORE_URL[store])
 
   const lang = await getLanguageFromCookies()
-  const qr = await QRCode.toString(`${config.thisAppUrl}/app`, { type: "svg", margin: 1 })
+  const t = (key: string) => getTranslation(lang, key)
+  const qr = await QRCode.toString(`${config.thisAppUrl}/app`, { type: "svg", margin: 0 })
 
   return (
-    <LegalPage lang={lang} icon={Smartphone} title={getTranslation(lang, "app.title")}>
-      <p>{getTranslation(lang, "app.lead")}</p>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <StoreLink href={APP_STORE_URL} label={getTranslation(lang, "app.appStore")} />
-        <StoreLink href={GOOGLE_PLAY_URL} label={getTranslation(lang, "app.googlePlay")} />
-      </div>
-      <div className="flex items-center gap-4 rounded-xl border border-line bg-surface-2 p-4">
-        <img
-          src={`data:image/svg+xml;utf8,${encodeURIComponent(qr)}`}
-          alt={getTranslation(lang, "app.qrAlt")}
-          width={112}
-          height={112}
-          className="shrink-0 rounded-lg bg-card"
-        />
-        <p className="text-sm text-ink-2">{getTranslation(lang, "app.scan")}</p>
-      </div>
-    </LegalPage>
-  )
-}
-
-function StoreLink({ href, label }: { href: string; label: string }) {
-  return (
-    <a
-      href={href}
-      className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/85 transition-colors"
-    >
-      {label}
-    </a>
+    <div className="page pt-2 lg:pt-10">
+      <section className="mx-auto max-w-[960px] overflow-hidden rounded-4xl bg-[var(--feature)]">
+        <RibbonBand />
+        <div className="dark contents text-ink-2">
+          <div className="flex flex-wrap items-center gap-x-14 gap-y-8 px-6 pt-4 pb-8 lg:flex-nowrap lg:px-14 lg:pb-14">
+            <div className="min-w-0 flex-1 basis-72">
+              <h1 className="text-[38px] leading-tight font-black text-balance text-foreground lg:text-[56px]">{t("app.title")}</h1>
+              <p className="mt-3 mb-7 max-w-[40ch] text-lg leading-8">{t("app.lead")}</p>
+              <div className="flex flex-wrap gap-2.5">
+                <Button asChild size="lg"><a href={APP_STORE_URL}><Download />App Store</a></Button>
+                <Button asChild size="lg" variant="secondary" className="bg-surface-3 hover:bg-surface-3/80"><a href={GOOGLE_PLAY_URL}><Download />Google Play</a></Button>
+              </div>
+            </div>
+            <div className="w-56 max-md:hidden">
+              <img src={`data:image/svg+xml;utf8,${encodeURIComponent(qr)}`} alt={t("app.qrAlt")} width={224} height={224} className="rounded-[28px] bg-white p-5" />
+              <p className="mt-3.5 text-center">{t("app.scan")}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   )
 }

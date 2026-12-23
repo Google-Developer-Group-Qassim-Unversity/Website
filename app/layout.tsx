@@ -5,6 +5,7 @@ import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { Toaster } from "@/components/ui/sonner"
 import Script from "next/script"
+import { ThemeProvider } from "@/components/theme-provider"
 import { ClientDashboardWrapper } from "@/components/client-dashboard-wrapper"
 import { ClerkProviderWrapper } from "@/components/clerk-provider-wrapper"
 import { QueryProvider } from "@/components/providers/query-provider"
@@ -49,7 +50,10 @@ export const viewport: Viewport = {
   initialScale: 1,
   // The tab bar sits above the home indicator (env(safe-area-inset-bottom)).
   viewportFit: "cover",
-  themeColor: "#f6f8fc",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f8fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1014" },
+  ],
 }
 
 export default async function RootLayout({
@@ -89,17 +93,19 @@ export default async function RootLayout({
         </Script>
       </head>
       <body className="font-sans antialiased overflow-x-clip max-lg:has-data-tab-bar:pb-26">
-        <ClientDashboardWrapper lang={lang}>
-          <ClerkProviderWrapper>
-            <SentryUserContext />
-            <QueryProvider>
-              <Navigation />
-              <main className="min-h-[60vh]">{children}</main>
-              <Footer />
-              <Toaster />
-            </QueryProvider>
-          </ClerkProviderWrapper>
-        </ClientDashboardWrapper>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <ClientDashboardWrapper lang={lang}>
+            <ClerkProviderWrapper>
+              <SentryUserContext />
+              <QueryProvider>
+                <Navigation />
+                <main className="min-h-[60vh]">{children}</main>
+                <Footer />
+                <Toaster />
+              </QueryProvider>
+            </ClerkProviderWrapper>
+          </ClientDashboardWrapper>
+        </ThemeProvider>
       </body>
     </html>
   )

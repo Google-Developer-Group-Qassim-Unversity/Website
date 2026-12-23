@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react"
 import { useAuth } from "@clerk/nextjs"
 import { toast } from "sonner"
-import { Check, Loader2, Settings2 } from "lucide-react"
+import { Check, Loader2 } from "lucide-react"
 import { WALLET_THEMES, WalletCardData } from "@/lib/wallet-themes"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -77,36 +78,33 @@ export function WalletCustomizeSheet({ isOpen, onClose, data, onSaved }: WalletC
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="bottom"
-        className="rounded-t-3xl max-w-lg mx-auto"
+        className="mx-auto max-w-lg gap-5 rounded-t-4xl border-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
         dir="rtl"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <SheetHeader className="text-right">
-          <SheetTitle className="flex items-center gap-2 text-base">
-            <Settings2 className="w-4 h-4 text-primary" />
-            <span>تخصيص البطاقة</span>
-          </SheetTitle>
+          <SheetTitle className="text-xl font-extrabold">تخصيص البطاقة</SheetTitle>
           <SheetDescription>غيّر الاسم الظاهر على بطاقتك ولونها متى ما تبي</SheetDescription>
         </SheetHeader>
 
         <div className="px-4 space-y-5">
           <div className="space-y-1.5">
-            <Label htmlFor="card-name" className="text-xs font-bold">الاسم على البطاقة</Label>
+            <Label htmlFor="card-name" className="text-[15px] font-bold">الاسم على البطاقة</Label>
             <Input
               id="card-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="اكتب اسمك كما تبيه يظهر"
+              placeholder="اكتب اسمك زي ما تبيه يظهر"
               dir="auto"
-              className="h-11 rounded-xl"
+              
             />
-            <p className="text-[11px] text-muted-foreground">
-              هذا الاسم خاص بالبطاقة. يمكنك تغيير اسمك العام من إعدادات الملف الشخصي.
+            <p className="text-sm leading-6">
+              هذا الاسم للبطاقة بس. تقدر تغير اسمك العام من ملفك الشخصي.
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs font-bold">لون البطاقة</Label>
+            <Label className="text-[15px] font-bold">لون البطاقة</Label>
             <div className="grid grid-cols-2 gap-2.5">
               {pickableThemes.map((theme) => {
                 const isSelected = themeId === theme.id
@@ -115,19 +113,16 @@ export function WalletCustomizeSheet({ isOpen, onClose, data, onSaved }: WalletC
                     key={theme.id}
                     type="button"
                     onClick={() => setThemeId(theme.id)}
-                    className={`p-3 rounded-2xl border text-right transition-all flex items-center gap-2.5 ${
-                      isSelected
-                        ? "border-primary bg-primary/10 ring-2 ring-primary/20"
-                        : "border-border hover:bg-accent bg-card"
-                    }`}
+                    aria-pressed={isSelected}
+                    className={cn("flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl bg-card px-3 text-start ring-1 ring-line-strong ring-inset outline-none transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring", isSelected && "bg-blue-soft ring-2 ring-blue")}
                   >
                     <div
-                      className="w-6 h-6 rounded-full border shadow-xs flex items-center justify-center shrink-0"
+                      className="flex size-7 rounded-full items-center justify-center shrink-0"
                       style={{ backgroundColor: theme.swatchHex }}
                     >
                       {isSelected && <Check className="w-3 h-3 text-white stroke-[3]" />}
                     </div>
-                    <span className="text-xs font-semibold text-foreground">{theme.nameAr}</span>
+                    <span className="text-[15px] font-bold text-foreground">{theme.nameAr}</span>
                   </button>
                 )
               })}
@@ -139,7 +134,8 @@ export function WalletCustomizeSheet({ isOpen, onClose, data, onSaved }: WalletC
           <Button
             onClick={handleSave}
             disabled={isSaving || !name.trim()}
-            className="w-full h-11 rounded-xl font-bold gap-2"
+            size="lg"
+            className="w-full"
           >
             {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             <span>حفظ التغييرات</span>

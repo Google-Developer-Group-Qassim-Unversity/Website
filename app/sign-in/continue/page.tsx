@@ -8,7 +8,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { AuthCard } from '@/components/auth-card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { getValidatedRedirectParam, withRedirectParam } from '@/lib/redirect-config'
@@ -60,28 +60,20 @@ function ContinueContent() {
   }
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-surface-2 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>{t('auth.entry.newAccountTitle')}</CardTitle>
-          <CardDescription>{t('auth.entry.missingFieldsDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
-          {signUp.status === 'missing_requirements' ? (
-            <form onSubmit={complete} className="space-y-4">
-              {signUp.missingFields.includes('first_name') && <div className="space-y-2"><Label htmlFor="firstName">{t('auth.entry.firstName')}</Label><Input id="firstName" value={firstName} onChange={event => setFirstName(event.target.value)} required /></div>}
-              {signUp.missingFields.includes('last_name') && <div className="space-y-2"><Label htmlFor="lastName">{t('auth.entry.lastName')}</Label><Input id="lastName" value={lastName} onChange={event => setLastName(event.target.value)} required /></div>}
-              {signUp.missingFields.includes('username') && <div className="space-y-2"><Label htmlFor="username">{t('auth.entry.username')}</Label><Input id="username" value={username} onChange={event => setUsername(event.target.value)} required /></div>}
-              {signUp.missingFields.includes('legal_accepted') && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={legalAccepted} onChange={event => setLegalAccepted(event.target.checked)} required />{t('auth.entry.acceptTerms')}</label>}
-              <div id="clerk-captcha" />
-              <Button type="submit" disabled={loading} className="w-full">{t('auth.entry.continue')}</Button>
-            </form>
-          ) : (
-            <Link href={withRedirectParam('/sign-in', redirectParam)} className="text-primary underline">{t('auth.entry.startOver')}</Link>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+    <AuthCard title={t('auth.entry.newAccountTitle')} description={t('auth.entry.missingFieldsDescription')}>
+      {error && <p role="alert" className="mb-4 rounded-2xl bg-red-soft px-4 py-3 text-red-ink">{error}</p>}
+      {signUp.status === 'missing_requirements' ? (
+        <form onSubmit={complete} className="space-y-4">
+          {signUp.missingFields.includes('first_name') && <div className="space-y-2"><Label htmlFor="firstName">{t('auth.entry.firstName')}</Label><Input id="firstName" value={firstName} onChange={event => setFirstName(event.target.value)} required /></div>}
+          {signUp.missingFields.includes('last_name') && <div className="space-y-2"><Label htmlFor="lastName">{t('auth.entry.lastName')}</Label><Input id="lastName" value={lastName} onChange={event => setLastName(event.target.value)} required /></div>}
+          {signUp.missingFields.includes('username') && <div className="space-y-2"><Label htmlFor="username">{t('auth.entry.username')}</Label><Input id="username" value={username} onChange={event => setUsername(event.target.value)} required /></div>}
+          {signUp.missingFields.includes('legal_accepted') && <label className="flex items-center gap-2 text-[15px]"><input type="checkbox" className="size-5 accent-blue" checked={legalAccepted} onChange={event => setLegalAccepted(event.target.checked)} required />{t('auth.entry.acceptTerms')}</label>}
+          <div id="clerk-captcha" />
+          <Button type="submit" size="lg" disabled={loading} className="w-full">{t('auth.entry.continue')}</Button>
+        </form>
+      ) : (
+        <Link href={withRedirectParam('/sign-in', redirectParam)} className="font-bold text-blue underline underline-offset-4">{t('auth.entry.startOver')}</Link>
+      )}
+    </AuthCard>
   )
 }

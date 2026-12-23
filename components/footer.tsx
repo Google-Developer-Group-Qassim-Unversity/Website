@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useTranslation } from "react-i18next"
 import "../lib/i18n-client"
 import { Github, Linkedin, Twitter } from "lucide-react"
+import { ThemeSwitch } from "@/components/theme-switch"
 import { GdgLogo } from "@/components/gdg-logo"
 import { CLUB_EMAIL_HREF } from "@/lib/club-contact"
 
@@ -12,8 +13,7 @@ const columns = [
     titleKey: "footer.site.title",
     links: [
       { href: "/events", labelKey: "nav.events" },
-      { href: "/members", labelKey: "nav.members" },
-      { href: "/departments", labelKey: "nav.departments" },
+      { href: "/leaderboard", labelKey: "nav.leaderboard" },
       { href: "/magazines", labelKey: "nav.magazines" },
       { href: "/club-structure", labelKey: "nav.structure" },
       { href: "/how", labelKey: "nav.howItWorks" },
@@ -82,6 +82,7 @@ export function Footer() {
           <div className="max-lg:col-span-2">
             <GdgLogo height={32} />
             <p className="mt-3 max-w-[40ch] text-[15px] leading-7 text-ink-2">{t("footer.about.description")}</p>
+            <div className="mt-6"><ThemeSwitch /></div>
           </div>
           {/* Phones: two columns, and the last list runs across both so no half is left empty. */}
           {columns.map(({ titleKey, links }) => (

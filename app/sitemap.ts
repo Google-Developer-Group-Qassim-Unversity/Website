@@ -8,8 +8,8 @@ const baseUrl = config.thisAppUrl
 const staticRoutes: MetadataRoute.Sitemap = [
   { url: `${baseUrl}/`, changeFrequency: "daily", priority: 1 },
   { url: `${baseUrl}/events`, changeFrequency: "daily", priority: 0.9 },
-  { url: `${baseUrl}/members`, changeFrequency: "daily", priority: 0.8 },
-  { url: `${baseUrl}/departments`, changeFrequency: "daily", priority: 0.8 },
+  { url: `${baseUrl}/leaderboard`, changeFrequency: "daily", priority: 0.8 },
+  { url: `${baseUrl}/leaderboard?tab=departments`, changeFrequency: "daily", priority: 0.8 },
   { url: `${baseUrl}/magazines`, changeFrequency: "weekly", priority: 0.7 },
   { url: `${baseUrl}/club-structure`, changeFrequency: "monthly", priority: 0.5 },
   { url: `${baseUrl}/how`, changeFrequency: "monthly", priority: 0.5 },

@@ -43,7 +43,7 @@ export function EventState({ event }: { event: EventItem }) {
   }
 }
 
-function Fact({ icon: Icon, children }: { icon: typeof Clock; children: React.ReactNode }) {
+export function Fact({ icon: Icon, children }: { icon: typeof Clock; children: React.ReactNode }) {
   return (
     <span className="flex min-w-0 items-start gap-1.5">
       <Icon className="mt-[.28em] size-[15px] shrink-0 text-ink-3" aria-hidden="true" />
@@ -52,7 +52,7 @@ function Fact({ icon: Icon, children }: { icon: typeof Clock; children: React.Re
   )
 }
 
-function useEventFacts(event: EventItem) {
+export function useEventFacts(event: EventItem) {
   const { i18n } = useTranslation()
   const lang = i18n.language as Language
   return {
@@ -67,11 +67,11 @@ function useEventFacts(event: EventItem) {
  * A name or place, cut after some lines. It lines up with the page even when it is in the
  * other language; its "..." then hangs just outside the line, which is what the side room is for.
  */
-function Cut({ children, className }: { children: string; className: string }) {
+export function Cut({ children, className }: { children: string; className: string }) {
   return <bdi className={cn("-mx-3 align-page px-3 wrap-break-word", className)}>{children}</bdi>
 }
 
-const cardLink = "outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
+export const cardLink = "outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
 
 /** An event in a grid or a row: its poster, then the day, name, time and place. */
 export function EventCard({ event, past = false }: { event: EventItem; past?: boolean }) {

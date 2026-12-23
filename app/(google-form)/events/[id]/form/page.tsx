@@ -54,8 +54,6 @@ function GoogleFormContent() {
   }
   const arabicGender = gender ? genderMap[gender] || "" : ""
 
-  console.log(`User Data for Form Prefill: ${userName}, ${userEmail}, ${uniId}`)
-  
   const url = new URL(formUrl)
   if (uniId) url.searchParams.append(`entry.${UNI_ID_ENTRY_ID}`, uniId)
   if (userName) url.searchParams.append(`entry.${NAME_ENTRY_ID}`, userName)

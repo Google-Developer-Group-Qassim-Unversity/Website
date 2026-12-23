@@ -3,7 +3,9 @@
 import * as React from 'react'
 import { useAuth } from '@clerk/nextjs'
 import { toast } from 'sonner'
-import { Download, ChevronDown, Loader2 } from 'lucide-react'
+import { Award, ChevronDown, Download, Loader2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -16,20 +18,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
 import { config } from '@/lib/config'
 import { useTranslation } from 'react-i18next'
 import '@/lib/i18n-client'
-
-interface CertificateDownloadButtonProps {
-  eventId: number
-  disabled?: boolean
-}
 
 async function downloadCertificate(
   token: string | null,
@@ -70,32 +61,20 @@ async function downloadCertificate(
   URL.revokeObjectURL(blobUrl)
 }
 
-export function CertificateDownloadButton({ eventId, disabled }: CertificateDownloadButtonProps) {
+/** Downloads the Arabic PDF in one tap; the arrow beside it picks another language or format. */
+export function CertificateDownloadButton({ eventId }: { eventId: number }) {
   const { getToken } = useAuth()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [isDownloading, setIsDownloading] = React.useState(false)
   const [popoverOpen, setPopoverOpen] = React.useState(false)
   const [lang, setLang] = React.useState('ar')
   const [format, setFormat] = React.useState('pdf')
 
-  const handleQuickDownload = async () => {
+  const download = async (chosenLang: string, chosenFormat: string) => {
     setIsDownloading(true)
     try {
       const token = await getToken()
-      await downloadCertificate(token, eventId, 'ar', 'pdf')
-      toast.success(t('profile.downloadSuccess'))
-    } catch {
-      toast.error(t('profile.downloadError'))
-    } finally {
-      setIsDownloading(false)
-    }
-  }
-
-  const handleCustomDownload = async () => {
-    setIsDownloading(true)
-    try {
-      const token = await getToken()
-      await downloadCertificate(token, eventId, lang, format)
+      await downloadCertificate(token, eventId, chosenLang, chosenFormat)
       toast.success(t('profile.downloadSuccess'))
       setPopoverOpen(false)
     } catch {
@@ -105,96 +84,43 @@ export function CertificateDownloadButton({ eventId, disabled }: CertificateDown
     }
   }
 
-  const isDisabled = disabled || isDownloading
+  const choices = [
+    { id: 'lang', label: t('profile.language'), value: lang, set: setLang, options: [['ar', t('profile.langArabic')], ['en', t('profile.langEnglish')]] },
+    { id: 'format', label: t('profile.format'), value: format, set: setFormat, options: [['pdf', t('profile.formatPdf')], ['png', t('profile.formatPng')]] },
+  ]
 
-  const button = (
-    <div className="inline-flex rounded-md bg-primary text-primary-foreground shadow-xs">
-      <button
-        type="button"
-        onClick={handleQuickDownload}
-        disabled={isDisabled}
-        className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-s-md hover:bg-primary/90 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-      >
-        {isDownloading ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        ) : (
-          <Download className="h-3.5 w-3.5" />
-        )}
+  return (
+    <div className="inline-flex gap-px">
+      <Button type="button" variant="tonal" disabled={isDownloading} onClick={() => void download('ar', 'pdf')} className="rounded-e-none ps-4 pe-3.5">
+        {isDownloading ? <Loader2 className="animate-spin" /> : <Award />}
         {t('profile.downloadCertificate')}
-      </button>
-      <div className="w-px bg-primary-foreground/20 self-stretch my-1.5" />
+      </Button>
       <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-        <PopoverTrigger
-          disabled={isDisabled}
-          className="inline-flex items-center justify-center px-2 h-8 rounded-e-md hover:bg-primary/90 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-        >
-          <ChevronDown className="h-3.5 w-3.5" />
+        <PopoverTrigger asChild>
+          <Button type="button" variant="tonal" disabled={isDownloading} aria-label={t('profile.customize')} className="rounded-s-none ps-2.5 pe-3.5">
+            <ChevronDown />
+          </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-52 p-3" align="end" side="bottom">
-          <div className="space-y-2.5">
-            <p className="text-xs font-medium">{t('profile.customize')}</p>
-
-            <div className="space-y-1">
-              <label className="text-[11px] text-muted-foreground">{t('profile.language')}</label>
-              <Select value={lang} onValueChange={setLang}>
-                <SelectTrigger className="w-full h-8 text-xs">
+        <PopoverContent className="flex w-64 flex-col gap-4 rounded-3xl p-4" align="end" collisionPadding={16}>
+          {choices.map((choice) => (
+            <div key={choice.id} className="flex flex-col gap-2">
+              <Label htmlFor={`${choice.id}-${eventId}`}>{choice.label}</Label>
+              <Select value={choice.value} onValueChange={choice.set} dir={i18n.dir()}>
+                <SelectTrigger id={`${choice.id}-${eventId}`} className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ar">{t('profile.langArabic')}</SelectItem>
-                  <SelectItem value="en">{t('profile.langEnglish')}</SelectItem>
+                  {choice.options.map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] text-muted-foreground">{t('profile.format')}</label>
-              <Select value={format} onValueChange={setFormat}>
-                <SelectTrigger className="w-full h-8 text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="pdf">{t('profile.formatPdf')}</SelectItem>
-                  <SelectItem value="png">{t('profile.formatPng')}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleCustomDownload}
-              disabled={isDisabled}
-              className="w-full inline-flex items-center justify-center gap-1.5 h-8 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {isDownloading ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Download className="h-3.5 w-3.5" />
-              )}
-              {t('profile.download')}
-            </button>
-          </div>
+          ))}
+          <Button type="button" disabled={isDownloading} onClick={() => void download(lang, format)}>
+            {isDownloading ? <Loader2 className="animate-spin" /> : <Download />}
+            {t('profile.download')}
+          </Button>
         </PopoverContent>
       </Popover>
     </div>
   )
-
-  if (disabled) {
-    return (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span className="inline-flex" tabIndex={0}>
-              {button}
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>
-            {t('profile.certificateDisabledTooltip')}
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    )
-  }
-
-  return button
 }

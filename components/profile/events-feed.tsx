@@ -1,93 +1,65 @@
 "use client"
 
-import { useMyEvents } from '@/hooks/queries/use-my-events'
-import { AttendedEventCard } from './attended-event-card'
-import { ParticipatedEventCard } from './participated-event-card'
-import { Skeleton } from '@/components/ui/skeleton'
-import { useTranslation } from 'react-i18next'
-import '@/lib/i18n-client'
-import { CalendarDays, Users } from 'lucide-react'
+import { CalendarCheck, CloudOff, Sparkle } from "lucide-react"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n-client"
+import { NoticeCard } from "@/components/notice-card"
+import { SectionHeader } from "@/components/section-header"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { useMyEvents } from "@/hooks/queries/use-my-events"
+import { AttendedEventCard } from "./attended-event-card"
+import { ParticipatedRow } from "./participated-event-card"
 
+/** The events you attended with their certificates, then what else you took part in. */
 export function EventsFeed() {
-  const { data, isLoading, error } = useMyEvents()
-  const { t, i18n } = useTranslation()
-  const locale = i18n.language === 'ar' ? 'ar' : 'en'
+  const { data, isError, isFetching, refetch } = useMyEvents()
+  const { t } = useTranslation()
 
-  if (error) {
+  if (isError && !data) {
     return (
-      <div className="rounded-lg border bg-destructive/5 p-6 text-center text-sm text-destructive">
-        {t('error.somethingWentWrong')}
-      </div>
+      <NoticeCard
+        icon={CloudOff}
+        title={t("home.eventsFailed")}
+        action={<Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>{t("magazines.loadError.retry")}</Button>}
+      />
     )
   }
 
-  const attended = data?.attended ?? []
+  // An older API sends no bonuses, only the events themselves.
   const bonuses = data?.bonuses ?? []
   const participated = data?.bonuses === undefined ? data?.participated ?? [] : []
-  const hasContributions = bonuses.length > 0 || participated.length > 0
 
   return (
-    <div className="space-y-8">
-      <div>
-        <div className="flex items-center gap-2 mb-4">
-          <CalendarDays className="h-5 w-5" />
-          <h3 className="font-semibold text-lg">{t('profile.attendedTitle')}</h3>
-        </div>
-
-        {isLoading ? (
-          <div className="flex gap-4 overflow-hidden">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="shrink-0 w-72 space-y-3 rounded-xl border p-4">
-                <Skeleton className="h-32 w-full rounded-md" />
-                <Skeleton className="h-5 w-3/4" />
-                <Skeleton className="h-4 w-1/2" />
-              </div>
-            ))}
+    <div className="flex flex-col gap-13 lg:gap-22">
+      <section id="events" className="scroll-mt-28">
+        <SectionHeader title={t("profile.attendedTitle")} />
+        {!data ? (
+          <div className="grid gap-3 md:grid-cols-3 lg:gap-5">
+            {[0, 1, 2].map((index) => <Skeleton key={index} className="h-40 rounded-3xl md:h-96" />)}
           </div>
-        ) : attended.length === 0 ? (
-          <div className="rounded-lg border border-dashed p-8 text-center">
-            <CalendarDays className="h-10 w-10 mx-auto text-muted-foreground/50" />
-            <p className="mt-2 text-sm text-muted-foreground">{t('profile.noAttended')}</p>
-          </div>
+        ) : data.attended.length === 0 ? (
+          <NoticeCard as="h3" icon={CalendarCheck} title={t("profile.noAttended")} />
         ) : (
-          <div className="flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory">
-            {attended.map((event) => (
-              <div key={event.id} className="snap-start shrink-0">
-                <AttendedEventCard event={event} locale={locale} />
-              </div>
-            ))}
+          <div className="grid gap-3 md:grid-cols-3 lg:gap-5">
+            {data.attended.map((event) => <AttendedEventCard key={event.id} event={event} />)}
           </div>
         )}
-      </div>
+      </section>
 
-      <div>
-        <div className="flex items-center gap-2 mb-4">
-          <Users className="h-5 w-5" />
-          <h3 className="font-semibold text-lg">{t('profile.participatedTitle')}</h3>
-        </div>
-
-        {isLoading ? (
-          <div className="space-y-2">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-full rounded-lg" />
-            ))}
-          </div>
-        ) : !hasContributions ? (
-          <div className="rounded-lg border border-dashed p-8 text-center">
-            <Users className="h-10 w-10 mx-auto text-muted-foreground/50" />
-            <p className="mt-2 text-sm text-muted-foreground">{t('profile.noParticipated')}</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-            {bonuses.map((bonus) => (
-              <ParticipatedEventCard key={bonus.bonus_id} bonus={bonus} locale={locale} />
-            ))}
-            {participated.map((event) => (
-              <ParticipatedEventCard key={event.id} event={event} locale={locale} />
-            ))}
-          </div>
-        )}
-      </div>
+      {data ? (
+        <section>
+          <SectionHeader title={t("profile.participatedTitle")} />
+          {bonuses.length + participated.length === 0 ? (
+            <NoticeCard as="h3" icon={Sparkle} title={t("profile.noParticipated")} />
+          ) : (
+            <div className="divide-y divide-line overflow-hidden rounded-4xl bg-card shadow-card">
+              {bonuses.map((bonus) => <ParticipatedRow key={bonus.bonus_id} bonus={bonus} />)}
+              {participated.map((event) => <ParticipatedRow key={event.id} event={event} />)}
+            </div>
+          )}
+        </section>
+      ) : null}
     </div>
   )
 }

@@ -25,7 +25,7 @@ export function LeaderboardSection({ lang }: { lang: Language }) {
 
   return (
     <section className="page">
-      <SectionHeader title={t("home.leaders")} link={{ href: "/members", label: t("home.ranking"), prefetch: false }} />
+      <SectionHeader title={t("home.leaders")} link={{ href: "/leaderboard", label: t("home.ranking"), prefetch: false }} />
       {ranked.length === 0 ? (
         <p className="rounded-3xl bg-card px-6 py-10 text-center shadow-card">{t("home.noPoints")}</p>
       ) : (
