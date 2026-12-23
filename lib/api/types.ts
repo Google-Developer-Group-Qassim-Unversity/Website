@@ -22,6 +22,9 @@ export type PublicClubDepartment = Schema<'PublicClubDepartmentResponse'>
 export type PublicClubSemester = Schema<'PublicClubSemesterResponse'>
 export type PublicClubStructure = Schema<'PublicClubStructureResponse'>
 
+// Magazines
+export type ApiMagazine = Schema<'MagazineResponse'>
+
 // Unified points history item (events + public bonuses)
 export type ApiPointsHistoryItem = Required<Schema<'PointsHistoryItem_model'>>
 

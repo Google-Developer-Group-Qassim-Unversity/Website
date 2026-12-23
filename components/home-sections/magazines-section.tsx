@@ -6,13 +6,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { BookOpen, MoveRight } from "lucide-react"
 import { MagazineCard } from "@/components/magazine-card"
 import { HomeSectionHeader } from "@/components/home-sections/home-section-header"
-import { getLatestMagazines } from "@/lib/magazines"
+import { useMagazines } from "@/hooks/queries/use-magazines"
+import { toMagazine } from "@/lib/magazines"
 import { useTranslation } from 'react-i18next'
 import '@/lib/i18n-client'
 
 export function MagazinesSection() {
   const { t } = useTranslation();
-  const magazines = getLatestMagazines(3);
+  const { data: apiMagazines = [] } = useMagazines();
+  const magazines = apiMagazines.slice(0, 3).map(toMagazine);
 
   return (
     <section className="container mx-auto px-4 py-12">
