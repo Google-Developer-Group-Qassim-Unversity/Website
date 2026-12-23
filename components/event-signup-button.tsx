@@ -197,10 +197,10 @@ export function EventSignupButton({
 
   const getButtonClassName = () => {
     if (statusCheckError) {
-      return "bg-yellow-soft text-yellow-ink cursor-not-allowed"
+      return "disabled:bg-yellow-soft disabled:text-yellow-ink"
     }
     if (isCompleted) {
-      return "bg-green text-primary-foreground disabled:opacity-90"
+      return "bg-green-soft text-green-ink hover:bg-green-soft disabled:bg-green-soft disabled:text-green-ink"
     }
     if (isPartial) {
       return "bg-yellow text-pill-ink hover:bg-yellow/85"
