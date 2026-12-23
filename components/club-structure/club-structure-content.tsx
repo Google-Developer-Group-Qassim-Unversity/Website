@@ -3,93 +3,95 @@
 import { Suspense, useEffect, useState } from "react"
 import Link from "next/link"
 import { useTranslation } from "react-i18next"
-import { Cog, Crown, Lightbulb, Sparkles, Users } from "lucide-react"
+import { CircleAlert } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { DepartmentIcon } from "@/components/club-structure/department-icon"
+import { DepartmentTile } from "@/components/club-structure/department-icon"
+import { InitialAvatar } from "@/components/leaderboard"
+import { NoticeCard } from "@/components/notice-card"
+import { PageHeader } from "@/components/page-header"
+import { Ribbon } from "@/components/ribbon"
+import { SectionHeader } from "@/components/section-header"
 import { SemesterSelector } from "@/components/semester-selector"
 import type { PublicClubDepartment, PublicClubStructure } from "@/lib/api/types"
-import { getPublicDepartmentColor, getPublicDepartmentIcon, isBoardDepartment } from "@/lib/club-structure"
+import { isBoardDepartment } from "@/lib/club-structure"
+import { cn } from "@/lib/utils"
 import "@/lib/i18n-client"
 
-function PeopleList({
-  people,
-  emptyText,
-  prominent = false,
-}: {
-  people: string[]
-  emptyText: string
-  prominent?: boolean
-}) {
-  if (!people.length) return <p className="py-2 text-center text-sm text-ink-3">{emptyText}</p>
-
-  return people.map((person, index) => (
-    <div key={`${person}-${index}`} className="rounded-lg border border-line bg-surface-2 px-4 py-2">
-      <p
-        className={`text-center ${prominent ? "text-lg font-bold text-foreground" : "text-sm font-medium text-ink-2"}`}
-      >
-        {person}
-      </p>
+function Lead({ name, role, seed }: { name: string; role: string; seed: number }) {
+  return (
+    <div className="min-w-0 rounded-[20px] p-3.5 text-[15px] leading-6 ring-1 ring-line ring-inset">
+      <InitialAvatar name={name} seed={seed} />
+      <b className="mt-2 block wrap-break-word text-foreground"><bdi>{name}</bdi></b>
+      {role}
     </div>
-  ))
+  )
 }
 
-function DepartmentCard({
-  department,
-  cardId,
-  highlighted,
-  title,
-  emptyText,
-  leaderLabel,
-  deputyLabel,
-  membersLabel,
-}: {
-  department: PublicClubDepartment
-  cardId: string
-  highlighted: boolean
-  title: string
-  emptyText: string
-  leaderLabel: string
-  deputyLabel: string
-  membersLabel: string
-}) {
+function DepartmentCard({ department, id, name, highlighted }: { department: PublicClubDepartment; id: string; name: string; highlighted: boolean }) {
+  const { t } = useTranslation()
   return (
-    <Card id={cardId} className="scroll-mt-20 rounded-lg border border-line bg-card shadow-sm transition-shadow hover:shadow-md">
-      <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-3 text-lg font-bold text-foreground">
-          <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${highlighted ? "animate-[scale_0.6s_ease-in-out]" : ""}`}
-            style={{ backgroundColor: getPublicDepartmentColor(department) }}
-          >
-            <DepartmentIcon icon={getPublicDepartmentIcon(department)} />
-          </div>
-          {title}
-        </CardTitle>
-        {(department.leader || department.deputy) && (
-          <div className="mt-3 space-y-2">
-            {department.leader && (
-              <div className="rounded-lg border border-line bg-surface-2 px-4 py-3">
-                <p className="text-center text-sm font-medium text-ink-2">{leaderLabel}</p>
-                <p className="mt-1 text-center text-lg font-bold text-foreground">{department.leader}</p>
-              </div>
-            )}
-            {department.deputy && (
-              <div className="rounded-lg border border-line bg-surface-2 px-4 py-3">
-                <p className="text-center text-sm font-medium text-ink-2">{deputyLabel}</p>
-                <p className="mt-1 text-center text-lg font-bold text-foreground">{department.deputy}</p>
-              </div>
-            )}
-          </div>
-        )}
-      </CardHeader>
-      <CardContent className="space-y-2 pb-6">
-        <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink-2">
-          <Users className="h-4 w-4" />
-          {membersLabel}
-        </p>
-        <PeopleList people={department.members} emptyText={emptyText} />
-      </CardContent>
-    </Card>
+    <article id={id} className={cn("scroll-mt-20 rounded-4xl bg-card p-5 shadow-card outline-3 outline-transparent transition-[outline-color] duration-500", highlighted && "outline-blue")}>
+      <h3 className="flex items-center gap-3.5 text-xl leading-7 font-extrabold text-foreground">
+        <DepartmentTile department={department} className="size-12 rounded-2xl" />
+        {name}
+      </h3>
+      {department.leader || department.deputy ? (
+        <div className="mt-4.5 grid grid-cols-2 gap-2.5">
+          {department.leader ? <Lead name={department.leader} role={t("clubStructurePage.deptLeader")} seed={department.id} /> : null}
+          {department.deputy ? <Lead name={department.deputy} role={t("clubStructurePage.deptVice")} seed={department.id + 1} /> : null}
+        </div>
+      ) : null}
+      {department.members.length ? (
+        <ul className="mt-4 flex flex-wrap gap-1.5">
+          {department.members.map((member, index) => (
+            <li key={`${member}-${index}`} className="rounded-2xl bg-surface-2 px-3 py-1 text-[15px] leading-6"><bdi>{member}</bdi></li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-4">{t("clubStructurePage.noMembers")}</p>
+      )}
+    </article>
+  )
+}
+
+function DepartmentSection({
+  id,
+  title,
+  departments,
+  idPrefix,
+  highlightedCard,
+}: {
+  id: string
+  title: string
+  departments: PublicClubDepartment[]
+  /** Links from other pages end in `#<idPrefix>-<position>`. */
+  idPrefix: string
+  highlightedCard: string | null
+}) {
+  const { t, i18n } = useTranslation()
+  return (
+    <section id={id} className="scroll-mt-20">
+      <SectionHeader title={title} />
+      {departments.length ? (
+        // Four in a row of three would leave one alone.
+        <div className={cn("grid items-start gap-3 md:grid-cols-2 lg:gap-5", departments.length % 3 !== 1 && "lg:grid-cols-3")}>
+          {departments.map((department, index) => {
+            const cardId = `${idPrefix}-${index}`
+            return (
+              <DepartmentCard
+                key={department.id}
+                department={department}
+                id={cardId}
+                name={i18n.language === "ar" ? department.ar_name : department.name}
+                highlighted={highlightedCard === cardId}
+              />
+            )
+          })}
+        </div>
+      ) : (
+        <p>{t("clubStructurePage.noDepartments")}</p>
+      )}
+    </section>
   )
 }
 
@@ -107,8 +109,7 @@ export function ClubStructureContent({
   currentSemester: number
   availableSemesters: number[]
 }) {
-  const { t, i18n } = useTranslation()
-  const rtl = i18n.language === "ar"
+  const { t } = useTranslation()
   const [highlightedCard, setHighlightedCard] = useState<string | null>(null)
 
   useEffect(() => {
@@ -120,7 +121,7 @@ export function ClubStructureContent({
       if (!element) return
       element.scrollIntoView({ behavior: "smooth", block: "center" })
       setHighlightedCard(hash)
-      highlightTimer = window.setTimeout(() => setHighlightedCard(null), 600)
+      highlightTimer = window.setTimeout(() => setHighlightedCard(null), 1600)
     }, 100)
     return () => {
       window.clearTimeout(scrollTimer)
@@ -137,177 +138,78 @@ export function ClubStructureContent({
   const administrative = data.departments.filter(
     (department) => !isBoardDepartment(department) && department.type === "administrative",
   )
-  const departmentName = (department: PublicClubDepartment) => (rtl ? department.ar_name : department.name)
 
-  return (
-    <div>
-      <div className="page py-4 lg:py-8">
-        <div className="mb-12 text-center">
-          <div className="mb-6 flex flex-col items-center justify-center gap-4 md:flex-row">
-            <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-blue">
-              <Users className="h-8 w-8 text-primary-foreground" />
-            </div>
-            <h1 className="text-3xl font-bold text-foreground md:text-4xl">{t("clubStructurePage.title")}</h1>
-          </div>
-          <p className="mx-auto max-w-2xl text-lg text-ink-2">{t("clubStructurePage.subtitle")}</p>
-          {availableSemesters.length > 1 && (
-            <div className="mt-6 flex justify-center">
-              {/* useSearchParams needs a Suspense boundary on a dynamic page. */}
-              <Suspense>
-                <SemesterSelector
-                  currentSemester={semester}
-                  defaultSemester={currentSemester}
-                  availableSemesters={availableSemesters}
-                />
-              </Suspense>
-            </div>
-          )}
-        </div>
-
-        {semester < currentSemester && (
-          <div className="mb-8 flex flex-col items-center gap-2 rounded-lg border border-yellow/30 bg-yellow-soft p-4 text-center sm:flex-row sm:justify-center">
-            <p className="text-sm font-medium text-yellow-ink">{t("clubStructurePage.pastSemester")}</p>
-            <Link href="/club-structure" className="text-sm font-semibold text-yellow-ink underline underline-offset-4">
-              {t("clubStructurePage.backToCurrent")}
-            </Link>
-          </div>
-        )}
-
-        {loadFailed && (
-          <div className="mb-8 rounded-lg border border-red/30 bg-red-soft p-5 text-center">
-            <p className="text-sm font-medium text-red-ink">{t("clubStructurePage.loadError")}</p>
-            <Button className="mt-3" variant="outline" onClick={() => window.location.reload()}>
-              {t("clubStructurePage.tryAgain")}
-            </Button>
-          </div>
-        )}
-
-        <div className="mt-12 space-y-12">
-          <div className="rounded-lg border border-line bg-card p-8">
-            <div className="mb-8 text-center">
-              <h2 className="inline-flex items-center gap-3 text-2xl font-bold text-foreground">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue">
-                  <Crown className="h-5 w-5 text-primary-foreground" />
-                </span>
-                {t("clubStructurePage.leadership")}
-              </h2>
-            </div>
-            <div className="mx-auto grid max-w-3xl grid-cols-1 gap-6 md:grid-cols-2">
-              <Card className="rounded-lg border border-line bg-card shadow-sm">
-                <CardHeader className="pb-4">
-                  <CardTitle className="flex items-center justify-center gap-3 text-lg font-bold text-foreground">
-                    <Crown className="h-5 w-5 text-blue-ink" />
-                    {t("clubStructurePage.presidents")}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 pb-6">
-                  <PeopleList
-                    people={data.presidents}
-                    emptyText={t("clubStructurePage.noAssignments")}
-                    prominent
-                  />
-                </CardContent>
-              </Card>
-              <Card className="rounded-lg border border-line bg-card shadow-sm">
-                <CardHeader className="pb-4">
-                  <CardTitle className="flex items-center justify-center gap-3 text-lg font-bold text-foreground">
-                    <span className="flex h-8 w-8 items-center justify-center">
-                      <Sparkles className="h-4 w-4 text-blue" />
-                    </span>
-                    {t("clubStructurePage.boardDirectors")}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 pb-6">
-                  <PeopleList people={boardMembers} emptyText={t("clubStructurePage.noAssignments")} prominent />
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-
-          <DepartmentSection
-            id="specialized-departments"
-            icon={<Lightbulb className="h-5 w-5 text-primary-foreground" />}
-            iconColor="bg-blue"
-            title={t("clubStructurePage.specializedDepts")}
-            description={t("clubStructurePage.specializedDesc")}
-            departments={specialized}
-            idPrefix="dept"
-            highlightedCard={highlightedCard}
-            departmentName={departmentName}
-            t={t}
-          />
-          <DepartmentSection
-            id="administrative-departments"
-            icon={<Cog className="h-5 w-5 text-primary-foreground" />}
-            iconColor="bg-green"
-            title={t("clubStructurePage.administrativeDepts")}
-            description={t("clubStructurePage.administrativeDesc")}
-            departments={administrative}
-            idPrefix="admin-dept"
-            highlightedCard={highlightedCard}
-            departmentName={departmentName}
-            t={t}
-          />
-        </div>
-      </div>
-    </div>
+  const picker = availableSemesters.length > 1 && (
+    // useSearchParams needs a Suspense boundary on a dynamic page.
+    <Suspense>
+      <SemesterSelector currentSemester={semester} defaultSemester={currentSemester} availableSemesters={availableSemesters} />
+    </Suspense>
   )
-}
 
-function DepartmentSection({
-  id,
-  icon,
-  iconColor,
-  title,
-  description,
-  departments,
-  idPrefix,
-  highlightedCard,
-  departmentName,
-  t,
-}: {
-  id: string
-  icon: React.ReactNode
-  iconColor: string
-  title: string
-  description: string
-  departments: PublicClubDepartment[]
-  idPrefix: string
-  highlightedCard: string | null
-  departmentName: (department: PublicClubDepartment) => string
-  t: (key: string) => string
-}) {
   return (
-    <div id={id} className="rounded-lg border border-line bg-card p-8">
-      <div className="mb-8 text-center">
-        <h2 className="inline-flex items-center gap-3 text-2xl font-bold text-foreground">
-          <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${iconColor}`}>{icon}</span>
-          {title}
-        </h2>
-        <p className="mt-2 text-ink-2">{description}</p>
+    <>
+      <div className="page">
+        <PageHeader heading={t("clubStructurePage.title")} subHeading={t("clubStructurePage.subtitle")}>{picker}</PageHeader>
+        {semester < currentSemester ? (
+          <p className="flex flex-wrap items-center gap-x-3 rounded-3xl bg-yellow-soft px-5 py-3 font-medium text-yellow-ink">
+            {t("clubStructurePage.pastSemester")}
+            <Link href="/club-structure" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">{t("clubStructurePage.backToCurrent")}</Link>
+          </p>
+        ) : null}
+        {loadFailed ? (
+          <NoticeCard
+            icon={CircleAlert}
+            title={t("clubStructurePage.loadError")}
+            action={<Button variant="secondary" onClick={() => window.location.reload()}>{t("clubStructurePage.tryAgain")}</Button>}
+          />
+        ) : null}
       </div>
-      {departments.length ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {departments.map((department, index) => {
-            const cardId = `${idPrefix}-${index}`
-            return (
-              <DepartmentCard
-                key={department.id}
-                department={department}
-                cardId={cardId}
-                highlighted={highlightedCard === cardId}
-                title={departmentName(department)}
-                emptyText={t("clubStructurePage.noMembers")}
-                leaderLabel={t("clubStructurePage.deptLeader")}
-                deputyLabel={t("clubStructurePage.deptVice")}
-                membersLabel={t("clubStructurePage.deptMembers")}
+
+      {loadFailed ? null : (
+        <>
+          <section className="overflow-hidden pb-6">
+            <div className="page relative isolate pt-10 text-center lg:pt-14">
+              <Ribbon
+                box={[1700, 300]}
+                stroke={32}
+                d="M 1780 110 C 1600 60, 1420 40, 1240 110 C 1120 156, 1010 170, 930 110 C 880 72, 820 72, 760 120 C 690 176, 600 210, 500 184 C 400 156, 400 50, 484 54 C 574 60, 550 190, 420 190 C 250 190, 140 70, -80 120"
+                className="absolute top-3 left-1/2 -z-10 -ml-[450px] w-[900px] max-w-none lg:-top-6 lg:-ml-[850px] lg:w-[1700px]"
               />
-            )
-          })}
-        </div>
-      ) : (
-        <p className="py-8 text-center text-sm text-ink-3">{t("clubStructurePage.noDepartments")}</p>
+              <h2 className="sr-only">{t("clubStructurePage.presidents")}</h2>
+              {data.presidents.length ? (
+                <ul className="flex flex-wrap justify-center gap-x-4.5 gap-y-8 lg:gap-x-18">
+                  {data.presidents.map((name, index) => (
+                    <li key={`${name}-${index}`} className="w-[150px] lg:w-[220px]">
+                      <InitialAvatar name={name} seed={index} className="mx-auto size-24 text-[40px] shadow-[0_0_0_8px_var(--background),0_0_0_12px_var(--gold)] lg:size-31 lg:text-[52px]" />
+                      <b className="mt-5.5 block text-lg leading-7 font-extrabold wrap-break-word text-foreground lg:text-[22px] lg:leading-8"><bdi>{name}</bdi></b>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mx-auto w-fit rounded-full bg-card px-5 py-2.5 shadow-card">{t("clubStructurePage.noAssignments")}</p>
+              )}
+              {boardMembers.length ? (
+                <>
+                  <h2 className="mt-9 text-[17px] leading-7 font-bold text-ink-2">{t("clubStructurePage.boardDirectors")}</h2>
+                  <ul className="mt-3 flex flex-wrap justify-center gap-2.5 lg:gap-3">
+                    {boardMembers.map((name, index) => (
+                      <li key={`${name}-${index}`} className="flex items-center gap-2.5 rounded-full bg-card py-1.5 ps-1.5 pe-5 text-start font-bold text-foreground shadow-card">
+                        <InitialAvatar name={name} seed={index + 2} />
+                        <bdi>{name}</bdi>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+            </div>
+          </section>
+
+          <div className="page mt-9 flex flex-col gap-13 lg:mt-16 lg:gap-22">
+            <DepartmentSection id="specialized-departments" title={t("clubStructurePage.specializedDepts")} departments={specialized} idPrefix="dept" highlightedCard={highlightedCard} />
+            <DepartmentSection id="administrative-departments" title={t("clubStructurePage.administrativeDepts")} departments={administrative} idPrefix="admin-dept" highlightedCard={highlightedCard} />
+          </div>
+        </>
       )}
-    </div>
+    </>
   )
 }
