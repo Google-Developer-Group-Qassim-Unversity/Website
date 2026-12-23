@@ -83,10 +83,11 @@ export function Footer() {
             <GdgLogo height={32} />
             <p className="mt-3 max-w-[40ch] text-[15px] leading-7 text-ink-2">{t("footer.about.description")}</p>
           </div>
+          {/* Phones: two columns, and the last list runs across both so no half is left empty. */}
           {columns.map(({ titleKey, links }) => (
-            <div key={titleKey}>
+            <div key={titleKey} className="max-lg:last:col-span-2">
               <h2 className="mb-2 text-[15px] font-bold text-foreground">{t(titleKey)}</h2>
-              <ul>
+              <ul className={titleKey === "footer.help.title" ? "max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-6" : undefined}>
                 {links.map(({ href, labelKey }) => (
                   <li key={href}>
                     {href.startsWith("/") ? (
@@ -100,26 +101,28 @@ export function Footer() {
             </div>
           ))}
         </div>
-        <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-5 text-sm text-ink-3">
-          <span>{t("footer.developers.builtWith")}</span>
+        <div className="mt-10 grid gap-x-5 gap-y-1 border-t border-line pt-5 text-sm text-ink-3 lg:flex lg:flex-wrap lg:items-center">
+          <span className="max-lg:mb-1">{t("footer.developers.builtWith")}</span>
           {developers.map(({ name, links }) => (
-            <span key={name} className="flex items-center">
+            <span key={name} className="flex items-center max-lg:justify-between">
               <bdi className="me-1 font-bold text-ink-2">{name}</bdi>
-              {links.map(({ label, icon: Icon, href }) => (
-                <a
-                  key={href}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${name}, ${label}`}
-                  className="grid size-9 place-items-center rounded-full transition-colors hover:bg-surface-2 hover:text-foreground"
-                >
-                  <Icon className="size-4" />
-                </a>
-              ))}
+              <span className="flex items-center">
+                {links.map(({ label, icon: Icon, href }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${name}, ${label}`}
+                    className="grid size-9 place-items-center rounded-full transition-colors hover:bg-surface-2 hover:text-foreground"
+                  >
+                    <Icon className="size-4" />
+                  </a>
+                ))}
+              </span>
             </span>
           ))}
-          <span className="lg:ms-auto">{t("footer.copyright")}</span>
+          <span className="max-lg:mt-4 max-lg:border-t max-lg:border-line max-lg:pt-4 lg:ms-auto">{t("footer.copyright")}</span>
         </div>
       </div>
     </footer>
