@@ -189,7 +189,7 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
                   </a>
                 </Button>
               )}
-              {showSignup && contentLinks.length > 0 && <EventContentDialog links={contentLinks} lang={lang} />}
+              {showSignup && contentLinks.length > 0 && <EventContentDialog links={contentLinks} lang={lang} variant="tonal" />}
               {/* While registration is open, a phone keeps this row in reach at the bottom of the screen. */}
               <div
                 data-action-bar={showSignup && canRegister ? "" : undefined}

@@ -62,7 +62,7 @@ export function EventPoster({ event, sizes, priority, zoom, className }: { event
     <span className={cn("relative block aspect-[4/5] shrink-0 overflow-hidden bg-surface-3", className)}>
       <Image src={event.image_url} alt="" fill sizes="64px" className="scale-[1.7] object-cover blur-2xl saturate-[1.15]" />
       {zoom ? (
-        <ImageZoom zoomMargin={20} className="absolute! inset-0 [&_[data-rmiz-content]]:absolute [&_[data-rmiz-content]]:inset-0">{picture}</ImageZoom>
+        <ImageZoom zoomMargin={20} zoomImg={{ src: event.image_url, alt: event.name }} className="absolute! inset-0 [&_[data-rmiz-content]]:absolute [&_[data-rmiz-content]]:inset-0">{picture}</ImageZoom>
       ) : picture}
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] border border-foreground/9" />
     </span>
