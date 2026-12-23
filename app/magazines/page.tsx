@@ -8,7 +8,7 @@ export default async function MagazinesPage() {
   await queryClient.prefetchQuery(magazinesQuery())
 
   return (
-    <div className="page py-4 lg:py-8">
+    <div className="page">
       <HydrationBoundary state={dehydrate(queryClient)}>
         <MagazinesContent />
       </HydrationBoundary>

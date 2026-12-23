@@ -4,9 +4,9 @@ import * as React from 'react'
 import { Suspense } from 'react'
 import { useUser, useAuth } from '@clerk/nextjs'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { AlertCircle, UserPlus } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 import { updateUserMetadata, addVerifiedPersonalEmail } from './_actions'
 import { getValidatedRedirectParam } from '@/lib/redirect-config'
 import { UserAccountCard } from '@/components/user-account-card'
@@ -186,36 +186,20 @@ function OnboardingContent() {
   }
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-muted/30 py-12 px-4 sm:px-6 lg:px-8">
-      <Card className="w-full max-w-2xl border-border/80 shadow-xs">
-        <CardHeader>
-          {/* Clerk User Button for account management */}
+    <div className="page">
+      <div className="mx-auto max-w-[720px]">
+        <PageHeader heading={t('onboarding.title')} subHeading={t('onboarding.description')} />
+        <div className="flex flex-col gap-5">
           <UserAccountCard />
-
-          <div className="flex items-center gap-3 pt-1">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <UserPlus className="w-5 h-5" />
-            </div>
-            <div>
-              <CardTitle className="text-2xl font-bold">{t('onboarding.title')}</CardTitle>
-              <CardDescription>
-                {t('onboarding.description')}
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-
-        <CardContent>
           {error && (
-            <Alert variant="destructive" className="mb-6">
-              <AlertCircle className="h-4 w-4" />
+            <Alert variant="destructive">
+              <AlertCircle />
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
-
           <OnboardingForm uniId={uniId} lockedPersonalEmail={googleEmail} onSubmit={handleSubmit} />
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       <WelcomeBackDialog
         open={showWelcomeBack}

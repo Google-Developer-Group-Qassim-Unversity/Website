@@ -2,11 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { canOptimizeCoverImage, type Magazine } from "@/lib/magazines"
-import { BookOpen, Calendar, FileText } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n-client"
 
@@ -23,80 +19,30 @@ function getArabicPagesWord(count: number): string {
 export function MagazineCard({ magazine }: MagazineCardProps) {
   const { t, i18n } = useTranslation()
   const rtl = i18n.language === "ar"
-  const readerHref = `/magazines/${magazine.slug}`
   const pagesKey = rtl ? getArabicPagesWord(magazine.pages) : "magazines.pages"
 
   return (
-    <Card className="group bg-card border border-line rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
-      {/* Magazine Cover */}
-      <div className="relative overflow-hidden">
-        <div className="relative bg-surface-2">
-          <Image
-            src={magazine.coverImage}
-            alt={`${magazine.title} cover`}
-            width={2550}
-            height={3300}
-            unoptimized={!canOptimizeCoverImage(magazine.coverImage)}
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-          />
-          {/* Overlay on hover */}
-          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-          {/* Quick Read Button */}
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            <Button
-              asChild
-              className="bg-card text-foreground hover:bg-surface-2 font-semibold px-6 cursor-pointer"
-            >
-              <Link href={readerHref}>
-                <BookOpen className="h-4 w-4 me-2" />
-                {t("magazines.readPDF")}
-              </Link>
-            </Button>
-          </div>
-        </div>
+    <article className="group relative">
+      <div className="overflow-hidden rounded-[22px] bg-surface-2 shadow-card transition-[translate,box-shadow] duration-200 group-hover:-translate-y-1 group-hover:shadow-float">
+        <Image
+          src={magazine.coverImage}
+          alt=""
+          width={2550}
+          height={3300}
+          unoptimized={!canOptimizeCoverImage(magazine.coverImage)}
+          className="aspect-[17/22] w-full object-cover"
+          sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+        />
       </div>
-
-      {/* Magazine Info */}
-      <CardHeader className="space-y-4 flex-1">
-        <div className="flex items-center justify-between gap-2">
-          <Badge variant="secondary" className="bg-surface-2 text-ink-2">
-            <FileText className="h-3 w-3 me-1" />
-            {magazine.pages} {t(pagesKey)}
-          </Badge>
-          <Badge variant="outline" className="text-xs border-line-strong">
-            <Calendar className="h-3 w-3 me-1" />
-            {magazine.publishDate}
-          </Badge>
-        </div>
-
-        <div>
-          <CardTitle className="text-lg font-semibold text-foreground line-clamp-2 mb-2">
-            <bdi>{magazine.title}</bdi>
-          </CardTitle>
-
-          {magazine.description && (
-            <CardDescription className="text-ink-2 line-clamp-3 text-sm leading-relaxed">
-              <bdi>{magazine.description}</bdi>
-            </CardDescription>
-          )}
-        </div>
-      </CardHeader>
-
-      <CardContent className="pt-0">
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className="w-full border-line-strong cursor-pointer"
-        >
-          <Link href={readerHref}>
-            <BookOpen className="h-3.5 w-3.5 me-1.5" />
-            {t("magazines.readPDF")}
-          </Link>
-        </Button>
-      </CardContent>
-    </Card>
+      <h2 className="mt-3.5 px-1 text-[17px] leading-6.5 font-extrabold text-balance text-foreground lg:text-lg">
+        <Link href={`/magazines/${magazine.slug}`} className="outline-none after:absolute after:inset-0 after:rounded-[22px] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring">
+          <bdi>{magazine.title}</bdi>
+        </Link>
+      </h2>
+      <p className="mt-0.5 px-1 text-[15px] leading-6">
+        {magazine.pages} {t(pagesKey)}
+      </p>
+      {magazine.description ? <p className="mt-1 line-clamp-2 px-1 text-[15px] leading-6"><bdi>{magazine.description}</bdi></p> : null}
+    </article>
   )
 }

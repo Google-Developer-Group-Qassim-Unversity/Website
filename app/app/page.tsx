@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import QRCode from "qrcode"
-import { Smartphone } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { LegalPage } from "@/components/legal-page"
 import { APP_STORE_URL, GOOGLE_PLAY_URL, STORE_URL, storeForUserAgent } from "@/lib/app-stores"
 import { config } from "@/lib/config"
@@ -32,33 +32,23 @@ export default async function AppPage() {
   const qr = await QRCode.toString(`${config.thisAppUrl}/app`, { type: "svg", margin: 1 })
 
   return (
-    <LegalPage lang={lang} icon={Smartphone} title={getTranslation(lang, "app.title")}>
+    <LegalPage lang={lang} title={getTranslation(lang, "app.title")}>
       <p>{getTranslation(lang, "app.lead")}</p>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <StoreLink href={APP_STORE_URL} label={getTranslation(lang, "app.appStore")} />
-        <StoreLink href={GOOGLE_PLAY_URL} label={getTranslation(lang, "app.googlePlay")} />
+      <div className="flex flex-wrap gap-2.5">
+        <Button asChild size="lg"><a href={APP_STORE_URL}>{getTranslation(lang, "app.appStore")}</a></Button>
+        <Button asChild size="lg" variant="outline"><a href={GOOGLE_PLAY_URL}>{getTranslation(lang, "app.googlePlay")}</a></Button>
       </div>
-      <div className="flex items-center gap-4 rounded-xl border border-line bg-surface-2 p-4">
+      <div className="flex flex-wrap items-center gap-5 border-t border-line pt-7">
+        {/* White in dark mode too: a camera needs dark on light. */}
         <img
           src={`data:image/svg+xml;utf8,${encodeURIComponent(qr)}`}
           alt={getTranslation(lang, "app.qrAlt")}
-          width={112}
-          height={112}
-          className="shrink-0 rounded-lg bg-card"
+          width={148}
+          height={148}
+          className="shrink-0 rounded-2xl bg-white p-1.5 ring-1 ring-line"
         />
-        <p className="text-sm text-ink-2">{getTranslation(lang, "app.scan")}</p>
+        <p className="min-w-0 flex-1 basis-52">{getTranslation(lang, "app.scan")}</p>
       </div>
     </LegalPage>
-  )
-}
-
-function StoreLink({ href, label }: { href: string; label: string }) {
-  return (
-    <a
-      href={href}
-      className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/85 transition-colors"
-    >
-      {label}
-    </a>
   )
 }

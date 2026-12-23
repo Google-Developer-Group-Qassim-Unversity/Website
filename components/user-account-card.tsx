@@ -9,29 +9,12 @@ export function UserAccountCard() {
   const { user } = useUser()
 
   return (
-    <div className="flex items-center justify-between mb-4 p-3 sm:p-4 bg-muted/50 rounded-lg border-2 border-dashed border-muted-foreground/20">
-      <div className="flex items-center gap-3">
-        <div className="relative group">
-          <UserButton
-            appearance={{
-              elements: {
-                avatarBox: "h-12 w-12 sm:h-14 sm:w-14 ring-2 ring-offset-2 ring-muted-foreground/20 hover:ring-muted-foreground/40 transition-all cursor-pointer",
-                userButtonPopoverCard: "shadow-xl"
-              }
-            }} />
-        </div>
-        <div className="flex flex-col min-w-0">
-          <span className="text-sm sm:text-base font-semibold truncate">
-            {user?.fullName || t('userCard.defaultName')}
-          </span>
-          <span className="text-xs sm:text-sm text-muted-foreground truncate">
-            {user?.primaryEmailAddress?.emailAddress}
-          </span>
-        </div>
-      </div>
-      <div className="hidden sm:block text-xs text-muted-foreground ml-2 whitespace-nowrap">
-        {t('userCard.clickToManage')}
+    <div className="flex items-center gap-4 rounded-3xl bg-card px-5 py-4 shadow-card">
+      <UserButton appearance={{ elements: { avatarBox: 'size-12 cursor-pointer' } }} />
+      <div className="min-w-0">
+        <b className="block truncate leading-6 text-foreground">{user?.fullName || t('userCard.defaultName')}</b>
+        <span className="block truncate text-start text-[15px] leading-6"><bdi dir="ltr">{user?.primaryEmailAddress?.emailAddress}</bdi></span>
       </div>
     </div>
-  );
+  )
 }
