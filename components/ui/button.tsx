@@ -20,7 +20,7 @@ const buttonVariants = cva(
         ghost:
           'text-ink-2 hover:bg-surface-2 hover:text-foreground',
         tonal: 'bg-blue-soft text-blue-ink hover:bg-blue-soft/70',
-        link: 'text-blue underline-offset-4 hover:underline',
+        link: 'text-blue underline-offset-4 hover:underline disabled:bg-transparent',
       },
       size: {
         default: 'h-11 px-5',
