@@ -6,7 +6,8 @@
 
 export type AppStore = "ios" | "android"
 
-export const APP_STORE_URL = "https://apps.apple.com/app/id6824663288"
+export const APP_STORE_ID = "6824663288"
+export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`
 export const GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=com.gdgq.app"
 
 export const STORE_URL: Readonly<Record<AppStore, string>> = {
