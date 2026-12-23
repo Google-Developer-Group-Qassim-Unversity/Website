@@ -60,6 +60,7 @@ export function AttendanceFeedbackCardView({
   const [comment, setComment] = React.useState(feedback?.comment ?? "")
   const [validationError, setValidationError] = React.useState<"rating" | "comment" | null>(null)
   const [justSaved, setJustSaved] = React.useState(false)
+  const starButtonRefs = React.useRef<Array<HTMLButtonElement | null>>([])
 
   // Keep form synced when initial saved feedback arrives from GET /feedback/me.
   React.useEffect(() => {
@@ -83,19 +84,27 @@ export function AttendanceFeedbackCardView({
     setIsEditing(false)
   }
 
+  const selectAndFocusStar = (nextValue: number) => {
+    setRating(nextValue)
+    setValidationError(null)
+    starButtonRefs.current[nextValue - 1]?.focus()
+  }
+
   const handleStarKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, value: number) => {
     const nextKey = rtl ? "ArrowLeft" : "ArrowRight"
     const prevKey = rtl ? "ArrowRight" : "ArrowLeft"
     if (e.key === nextKey || e.key === "ArrowUp") {
       e.preventDefault()
-      const next = Math.min(5, value + 1)
-      setRating(next)
-      setValidationError(null)
+      selectAndFocusStar(Math.min(5, value + 1))
     } else if (e.key === prevKey || e.key === "ArrowDown") {
       e.preventDefault()
-      const prev = Math.max(1, value - 1)
-      setRating(prev)
-      setValidationError(null)
+      selectAndFocusStar(Math.max(1, value - 1))
+    } else if (e.key === "Home") {
+      e.preventDefault()
+      selectAndFocusStar(1)
+    } else if (e.key === "End") {
+      e.preventDefault()
+      selectAndFocusStar(5)
     }
   }
 
@@ -181,6 +190,7 @@ export function AttendanceFeedbackCardView({
         </CardHeader>
         <CardContent className="space-y-3">
           <div
+            role="img"
             className="flex items-center gap-2"
             aria-label={t("attendance.feedback.ratingSummary", { rating: feedback.rating })}
           >
@@ -243,11 +253,16 @@ export function AttendanceFeedbackCardView({
               {RATINGS.map((value) => {
                 const selected = rating === value
                 const filled = value <= activeRating
+                const tabbable = rating === value || (rating == null && value === 1)
                 return (
                   <button
                     key={value}
+                    ref={(el) => {
+                      starButtonRefs.current[value - 1] = el
+                    }}
                     type="button"
                     role="radio"
+                    tabIndex={tabbable ? 0 : -1}
                     aria-checked={selected}
                     aria-label={t("attendance.feedback.starOption", {
                       count: value,
@@ -318,7 +333,7 @@ export function AttendanceFeedbackCardView({
               disabled={isSubmitting}
               placeholder={t("attendance.feedback.commentPlaceholder")}
               aria-invalid={validationError === "comment"}
-              className="flex min-h-24 w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-24 w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             />
             {validationError === "comment" ? (
               <p className="text-xs text-destructive" role="alert">
@@ -381,7 +396,7 @@ export function AttendanceFeedbackCard({ eventId }: { eventId: number }) {
     <AttendanceFeedbackCardView
       feedback={feedbackQuery.data ?? null}
       isLoading={feedbackQuery.isPending}
-      isLoadError={feedbackQuery.isError}
+      isLoadError={feedbackQuery.isLoadingError}
       onRetryLoad={() => void feedbackQuery.refetch()}
       isSubmitting={submitMutation.isPending}
       submitErrorKey={submitErrorKey}
