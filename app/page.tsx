@@ -1,7 +1,7 @@
 import { HydrationBoundary, dehydrate } from "@tanstack/react-query"
 import { AppSection, DepartmentsSection, EventsSection, HeroSection, LeaderboardSection, MagazinesSection, WalletSection } from "@/components/home-sections"
 import { isUpcomingOrLivePublicEvent } from "@/lib/event-utils"
-import { membersQuery, eventsQuery, openEventsQuery } from "@/lib/queries"
+import { membersQuery, eventsQuery, openEventsQuery, magazinesQuery } from "@/lib/queries"
 import { getQueryClient } from "@/lib/query-client"
 import { getLanguageFromCookies } from "@/lib/server-i18n"
 
@@ -15,8 +15,10 @@ export default async function Home() {
     queryClient.prefetchQuery(membersQuery()),
     queryClient.prefetchQuery(eventsQuery()),
     queryClient.prefetchQuery(openEventsQuery()),
+    queryClient.prefetchQuery(magazinesQuery()),
   ])
   const hasEvents = (queryClient.getQueryData(openEventsQuery().queryKey) ?? []).some((event) => isUpcomingOrLivePublicEvent(event))
+  const magazines = queryClient.getQueryData(magazinesQuery().queryKey) ?? []
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
@@ -28,7 +30,7 @@ export default async function Home() {
           <AppSection lang={lang} />
           <WalletSection />
         </div>
-        <MagazinesSection lang={lang} />
+        <MagazinesSection lang={lang} magazines={magazines} />
         <DepartmentsSection lang={lang} />
       </div>
     </HydrationBoundary>

@@ -23,7 +23,6 @@ export const resources = {
       "home.app.text": "Register for events, check in with a QR code and follow your points.",
       "home.magazine": "The magazine",
       "home.allIssues": "All issues",
-      "home.issueOut": "The {month} issue is out",
       "home.pages": "{n} pages",
       "home.readIssue": "Read the issue",
       "eventCard.open": "Open",
@@ -144,22 +143,18 @@ export const resources = {
       "departments.specialized": "Specialized departments",
 
       // Magazines Page
-      "magazines.backButton": "Back to Dashboard",
       "magazines.heading": "GDG Magazines",
       "magazines.noMagazines.title": "No magazines available",
       "magazines.noMagazines.desc": "Check back soon for new magazine releases featuring the latest in technology and development.",
       "magazines.pages": "pages",
       "magazines.readPDF": "Read PDF",
+      "magazines.loadError.title": "Could not load magazines",
+      "magazines.loadError.desc": "Something went wrong while fetching our magazine issues. Please try again.",
+      "magazines.loadError.retry": "Try again",
       "magazines.reader.backToMagazines": "Back to Magazines",
-      "magazines.reader.title": "Magazine Reader",
       "magazines.reader.loading": "Loading reader...",
-      "magazines.reader.notFound": "Magazine not found",
 
       // Magazines Section (Home)
-      "magazines.section.title": "Latest Magazines",
-      "magazines.section.subtitle": "Explore our latest publications and stay updated with the community",
-      "magazines.section.viewAll": "View All",
-      "magazines.section.empty": "No magazines available yet",
 
       // Club Structure Section
       "clubStructure.title": "Our Club Structure",
@@ -802,7 +797,6 @@ export const resources = {
       "home.app.text": "سجّل في الفعاليات، وسجّل حضورك برمز QR، وتابع نقاطك.",
       "home.magazine": "مجلة قوقل",
       "home.allIssues": "كل الأعداد",
-      "home.issueOut": "عدد {month} وصل",
       "home.readIssue": "اقرأ العدد",
       "eventCard.open": "التسجيل مفتوح",
       "eventCard.register": "سجّل في الفعالية",
@@ -922,7 +916,6 @@ export const resources = {
       "departments.specialized": "الأقسام التخصصية",
 
       // Magazines Page
-      "magazines.backButton": "العودة للوحة التحكم",
       "magazines.heading": "مجلات GDG",
       "magazines.noMagazines.title": "ما فيه مجلات متاحة",
       "magazines.noMagazines.desc": "ارجع بعدين لإصدارات المجلات الجديدة اللي تحتوي على آخر التقنيات والتطوير.",
@@ -930,16 +923,13 @@ export const resources = {
       "magazines.pages_two": "صفحتين",
       "magazines.pages_few": "صفحات",
       "magazines.readPDF": "اقرأ PDF",
+      "magazines.loadError.title": "ما قدرنا نحمّل المجلات",
+      "magazines.loadError.desc": "صار خطأ أثناء تحميل أعداد المجلة. جرب مرة ثانية.",
+      "magazines.loadError.retry": "حاول مرة ثانية",
       "magazines.reader.backToMagazines": "العودة للمجلات",
-      "magazines.reader.title": "قارئ المجلات",
       "magazines.reader.loading": "جاري تحميل القارئ...",
-      "magazines.reader.notFound": "المجلة غير موجودة",
 
       // Magazines Section (Home)
-      "magazines.section.title": "آخر المجلات",
-      "magazines.section.subtitle": "اطلع على آخر إصداراتنا وخلك متابع مع المجتمع",
-      "magazines.section.viewAll": "شوف كل المجلات",
-      "magazines.section.empty": "ما فيه مجلات متاحة حالياً",
 
       // Club Structure Section
       "clubStructure.title": "هيكلة المجموعة",

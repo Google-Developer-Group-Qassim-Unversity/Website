@@ -18,6 +18,7 @@ const nextConfig = {
   images: {
     formats: ['image/webp'],
     minimumCacheTTL: 2678400,
+    // Keep in sync with `OPTIMIZED_IMAGE_HOSTS` in lib/magazines.ts.
     remotePatterns: [
       {
         protocol: 'http',
