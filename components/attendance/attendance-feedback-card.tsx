@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { AlertCircle, CheckCircle2, Eye, Loader2, Pencil, Star } from "lucide-react"
+import { AlertCircle, Eye, Loader2, Pencil, Star } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n-client"
 
@@ -135,7 +135,7 @@ export function AttendanceFeedbackCardView({
         <CardContent className="space-y-4">
           <div className="flex items-center gap-2">
             {RATINGS.map((n) => (
-              <Skeleton key={n} className="size-11 rounded-lg" />
+              <Skeleton key={n} className="size-11 rounded-full" />
             ))}
           </div>
           <Skeleton className="h-24 w-full rounded-md" />
@@ -170,7 +170,6 @@ export function AttendanceFeedbackCardView({
         <CardHeader className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <CheckCircle2 className="size-5 shrink-0 text-primary" aria-hidden="true" />
               <span>
                 {justSaved
                   ? t("attendance.feedback.savedTitle")
@@ -200,8 +199,8 @@ export function AttendanceFeedbackCardView({
                   key={n}
                   className={`size-5 ${
                     n <= feedback.rating
-                      ? "fill-primary text-primary"
-                      : "text-muted-foreground/35"
+                      ? "fill-yellow text-yellow"
+                      : "text-ink-3"
                   }`}
                 />
               ))}
@@ -215,7 +214,7 @@ export function AttendanceFeedbackCardView({
           </div>
 
           {feedback.comment ? (
-            <div className="rounded-lg border border-border bg-muted/40 p-3 text-sm leading-relaxed whitespace-pre-wrap break-words">
+            <div className="rounded-2xl bg-surface-2 px-4 py-3 leading-7 text-foreground whitespace-pre-wrap break-words">
               <bdi>{feedback.comment}</bdi>
             </div>
           ) : null}
@@ -247,7 +246,7 @@ export function AttendanceFeedbackCardView({
             <div
               role="radiogroup"
               aria-labelledby="attendance-rating-label"
-              className="flex flex-wrap items-center gap-2"
+              className="-ms-1.5 flex items-center"
               onMouseLeave={() => setHoveredRating(null)}
             >
               {RATINGS.map((value) => {
@@ -275,17 +274,13 @@ export function AttendanceFeedbackCardView({
                     }}
                     onMouseEnter={() => setHoveredRating(value)}
                     onKeyDown={(e) => handleStarKeyDown(e, value)}
-                    className={`flex size-11 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${
-                      selected
-                        ? "border-primary bg-primary/10"
-                        : "border-input bg-background hover:bg-accent"
-                    }`}
+                    className="flex size-12 items-center justify-center rounded-full transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
                   >
                     <Star
-                      className={`size-5 transition-colors ${
+                      className={`size-8 transition-colors ${
                         filled
-                          ? "fill-primary text-primary"
-                          : "text-muted-foreground/45"
+                          ? "fill-yellow text-yellow"
+                          : "text-ink-3"
                       }`}
                     />
                   </button>
@@ -333,7 +328,7 @@ export function AttendanceFeedbackCardView({
               disabled={isSubmitting}
               placeholder={t("attendance.feedback.commentPlaceholder")}
               aria-invalid={validationError === "comment"}
-              className="flex min-h-24 w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-24 w-full resize-y rounded-lg border border-input bg-card px-4 py-3 text-base md:text-[15px] ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             />
             {validationError === "comment" ? (
               <p className="text-xs text-destructive" role="alert">
@@ -342,7 +337,7 @@ export function AttendanceFeedbackCardView({
             ) : null}
           </div>
 
-          <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
+          <div className="flex items-start gap-2 text-sm text-ink-2">
             <Eye className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>{t("attendance.feedback.visibilityNotice")}</span>
           </div>

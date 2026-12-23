@@ -2,31 +2,26 @@
 
 import Link from "next/link"
 import { useSearchParams, useParams } from "next/navigation"
-import { useEffect, useRef, useState, Suspense } from "react"
+import { useEffect, useRef, useState, Suspense, type ReactNode } from "react"
 import { useAuth } from "@clerk/nextjs"
 import {
   AlertTriangle,
   Award,
   CalendarDays,
   CheckCircle2,
-  Clock,
   Loader2,
+  LogIn,
   XCircle,
+  type LucideIcon,
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n-client"
 
 import { AttendanceFeedbackCard } from "@/components/attendance/attendance-feedback-card"
 import { AuthRequiredDialog } from "@/components/auth-required-dialog"
+import { RibbonBand } from "@/components/ribbon"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { useMarkAttendance } from "@/hooks/mutations/use-mark-attendance"
 import { useEvents } from "@/hooks/queries/use-events"
 import {
@@ -42,7 +37,6 @@ type AttendanceStatus =
   | "missing-token"
   | "broken-token"
   | "auth-required"
-  | "idle"
 
 interface AttendanceResult {
   status: AttendanceStatus
@@ -93,7 +87,7 @@ function AttendanceContent() {
     }
 
     if (markAttendance.isSuccess) {
-      return { status: "success", message: t("attendance.success") }
+      return { status: "success", message: "" }
     }
 
     if (markAttendance.isError) {
@@ -127,25 +121,6 @@ function AttendanceContent() {
     (result.status === "success" || result.status === "already-checked-in")
   const checkInData = markAttendance.data
 
-  const getIcon = () => {
-    switch (result.status) {
-      case "loading":
-        return <Loader2 className="size-8 animate-spin text-primary" />
-      case "success":
-      case "already-checked-in":
-        return <CheckCircle2 className="size-8 text-green" />
-      case "error":
-        return <XCircle className="size-8 text-red" />
-      case "missing-token":
-      case "broken-token":
-        return <AlertTriangle className="size-8 text-yellow-ink" />
-      case "auth-required":
-        return <Clock className="size-8 text-blue" />
-      default:
-        return null
-    }
-  }
-
   const getTitle = () => {
     switch (result.status) {
       case "loading":
@@ -162,25 +137,6 @@ function AttendanceContent() {
         return t("attendance.brokenLinkTitle")
       case "auth-required":
         return t("attendance.signInRequired")
-      default:
-        return ""
-    }
-  }
-
-  const getCardStyle = () => {
-    switch (result.status) {
-      case "success":
-      case "already-checked-in":
-        return "border-green/30 bg-green-soft"
-      case "error":
-        return "border-red/30 bg-red-soft"
-      case "missing-token":
-      case "broken-token":
-        return "border-yellow/30 bg-yellow-soft"
-      case "auth-required":
-        return "border-blue/30 bg-blue-soft"
-      default:
-        return ""
     }
   }
 
@@ -192,77 +148,50 @@ function AttendanceContent() {
         title={t("attendance.dialog.title")}
         description={t("attendance.dialog.description")}
       />
-      <div
-        dir={rtl ? "rtl" : "ltr"}
-        className="page max-w-lg space-y-5 py-6 lg:py-10"
-      >
-        <Card className={`text-center ${getCardStyle()}`}>
-          <CardHeader className="justify-items-center space-y-3 pb-3">
-            <div
-              className="mx-auto flex size-14 items-center justify-center rounded-full bg-card/80"
-              aria-hidden="true"
-            >
-              {getIcon()}
-            </div>
-            <div className="space-y-1">
-              {event ? (
-                <p className="text-xs font-medium text-muted-foreground">
-                  <bdi>{event.name}</bdi>
-                </p>
+      <div dir={rtl ? "rtl" : "ltr"} className="page max-w-lg space-y-5 pt-2 pb-6 lg:py-10">
+        <StatusCard
+          status={result.status}
+          eventName={event?.name}
+          title={getTitle()}
+          message={result.message}
+        >
+          {result.status === "success" && checkInData ? (
+            <div className="mt-3 flex flex-wrap gap-2 empty:hidden">
+              {checkInData.points > 0 ? (
+                <Badge variant="yellow" className="tabular-nums">
+                  <Award aria-hidden="true" />
+                  {t("attendance.pointsEarned", { points: checkInData.points })}
+                </Badge>
               ) : null}
-              <CardTitle className="text-2xl">{getTitle()}</CardTitle>
+              {checkInData.total_days > 1 && checkInData.day != null ? (
+                <Badge variant="secondary" className="tabular-nums">
+                  <CalendarDays aria-hidden="true" />
+                  {t("attendance.dayProgress", {
+                    day: checkInData.day,
+                    total: checkInData.total_days,
+                  })}
+                </Badge>
+              ) : null}
             </div>
-          </CardHeader>
-
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              {result.message}
-            </p>
-
-            {result.status === "success" && checkInData ? (
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                {checkInData.total_days > 1 && checkInData.day != null ? (
-                  <Badge variant="secondary" className="gap-1.5 tabular-nums">
-                    <CalendarDays className="size-3.5" aria-hidden="true" />
-                    {t("attendance.dayProgress", {
-                      day: checkInData.day,
-                      total: checkInData.total_days,
-                    })}
-                  </Badge>
-                ) : null}
-                {checkInData.points > 0 ? (
-                  <Badge variant="secondary" className="gap-1.5 tabular-nums">
-                    <Award className="size-3.5" aria-hidden="true" />
-                    {t("attendance.pointsEarned", { points: checkInData.points })}
-                  </Badge>
-                ) : null}
-              </div>
-            ) : null}
-          </CardContent>
+          ) : null}
 
           {result.status === "auth-required" ? (
-            <CardFooter className="justify-center pt-0">
-              <Button type="button" onClick={() => setShowAuthDialog(true)}>
-                {t("attendance.signInButton")}
+            <Button type="button" className="mt-6" onClick={() => setShowAuthDialog(true)}>
+              {t("attendance.signInButton")}
+            </Button>
+          ) : result.status !== "loading" && validEventId ? (
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Button asChild variant="secondary">
+                <Link href={`/events/${eventId}`}>{t("attendance.viewEvent")}</Link>
               </Button>
-            </CardFooter>
-          ) : canGiveFeedback || result.status === "error" ? (
-            <CardFooter className="flex flex-wrap items-center justify-center gap-2 pt-0">
-              {validEventId ? (
-                <Button asChild variant="outline" size="sm">
-                  <Link href={`/events/${eventId}`}>
-                    {t("attendance.viewEvent")}
-                  </Link>
-                </Button>
-              ) : null}
               {canGiveFeedback ? (
-                <Button asChild variant="ghost" size="sm">
+                <Button asChild variant="ghost">
                   <Link href="/profile">{t("attendance.viewProfile")}</Link>
                 </Button>
               ) : null}
-            </CardFooter>
+            </div>
           ) : null}
-        </Card>
+        </StatusCard>
 
         {canGiveFeedback ? <AttendanceFeedbackCard eventId={eventId} /> : null}
       </div>
@@ -270,20 +199,62 @@ function AttendanceContent() {
   )
 }
 
-function SuspenseFallback() {
+const STATUS_LOOK: Record<AttendanceStatus, { icon: LucideIcon; tile: string }> = {
+  loading: { icon: Loader2, tile: "bg-surface-2 text-ink-2 [&>svg]:animate-spin" },
+  success: { icon: CheckCircle2, tile: "bg-green-soft text-green-ink" },
+  "already-checked-in": { icon: CheckCircle2, tile: "bg-green-soft text-green-ink" },
+  error: { icon: XCircle, tile: "bg-red-soft text-red-ink" },
+  "missing-token": { icon: AlertTriangle, tile: "bg-yellow-soft text-yellow-ink" },
+  "broken-token": { icon: AlertTriangle, tile: "bg-yellow-soft text-yellow-ink" },
+  "auth-required": { icon: LogIn, tile: "bg-blue-soft text-blue-ink" },
+}
+
+/** What happened to this check-in. The ribbon is only for a check-in that worked. */
+function StatusCard({
+  status,
+  eventName,
+  title,
+  message,
+  children,
+}: {
+  status: AttendanceStatus
+  eventName?: string
+  title: string
+  message?: string
+  children?: ReactNode
+}) {
+  const { icon: Icon, tile } = STATUS_LOOK[status]
   return (
-    <div className="page max-w-lg py-6 lg:py-10">
-      <Card className="text-center">
-        <CardHeader className="justify-items-center space-y-3 pb-3">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-muted">
-            <Loader2 className="size-8 animate-spin text-primary" />
-          </div>
-          <CardTitle className="text-2xl">Processing...</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">Marking attendance...</p>
-        </CardContent>
-      </Card>
+    <div className="overflow-hidden rounded-4xl bg-card shadow-card">
+      {status === "success" ? <RibbonBand /> : null}
+      <div className={`px-5 pb-7 sm:px-8 sm:pb-8 ${status === "success" ? "pt-3" : "pt-6 sm:pt-8"}`}>
+        <span className={`grid size-14 place-items-center rounded-[20px] ${tile}`}>
+          <Icon className="size-6.5" aria-hidden="true" />
+        </span>
+        <div role="status">
+          <h1 className="mt-4 text-[28px] leading-tight font-black text-balance text-foreground">{title}</h1>
+          {eventName ? (
+            <p className="mt-1.5 font-bold text-ink-2">
+              <bdi>{eventName}</bdi>
+            </p>
+          ) : null}
+          {message ? <p className="mt-1.5 leading-7">{message}</p> : null}
+        </div>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function SuspenseFallback() {
+  const { t } = useTranslation()
+  return (
+    <div className="page max-w-lg pt-2 pb-6 lg:py-10">
+      <StatusCard
+        status="loading"
+        title={t("attendance.processing")}
+        message={t("attendance.markingAttendance")}
+      />
     </div>
   )
 }

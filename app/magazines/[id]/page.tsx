@@ -72,7 +72,7 @@ export default async function MagazineReaderPage({ params }: MagazineReaderPageP
           <bdi>{magazine.title}</bdi>
         </h1>
         {magazine.downloadUrl ? (
-          <Button asChild variant="secondary" size="sm" className="shrink-0">
+          <Button asChild variant="outline" size="sm" className="shrink-0">
             <a
               href={magazine.downloadUrl}
               target="_blank"
