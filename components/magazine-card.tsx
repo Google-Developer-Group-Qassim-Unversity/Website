@@ -1,42 +1,33 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { formatMagazineDate, openMagazinePDF, type Magazine } from "@/lib/magazines"
-import { BookOpen, Calendar, FileText, ExternalLink } from "lucide-react"
-import { useTranslation } from 'react-i18next'
-import '@/lib/i18n-client'
-
-import { useRouter } from "next/navigation"
+import { canOptimizeCoverImage, type Magazine } from "@/lib/magazines"
+import { BookOpen, Calendar, Download, FileText } from "lucide-react"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n-client"
 
 interface MagazineCardProps {
   magazine: Magazine
 }
 
 function getArabicPagesWord(count: number): string {
-  if (count === 0 || count === 1 || count >10) return 'magazines.pages'
-  if (count === 2) return 'magazines.pages_two'
-  return 'magazines.pages_few'
+  if (count === 0 || count === 1 || count > 10) return "magazines.pages"
+  if (count === 2) return "magazines.pages_two"
+  return "magazines.pages_few"
 }
 
 export function MagazineCard({ magazine }: MagazineCardProps) {
-  const router = useRouter()
   const { t, i18n } = useTranslation()
-  const rtl = i18n.language === 'ar'
-
-  const handleReadPDF = () => {
-    router.push(`/magazines/${magazine.id}`)
-  }
-
-  const pagesKey = rtl ? getArabicPagesWord(magazine.pages) : 'magazines.pages'
-
+  const rtl = i18n.language === "ar"
+  const readerHref = `/magazines/${magazine.slug}`
+  const pagesKey = rtl ? getArabicPagesWord(magazine.pages) : "magazines.pages"
 
   return (
-    <Card
-      className="group bg-white border border-slate-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col"
-    >
+    <Card className="group bg-white border border-slate-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
       {/* Magazine Cover */}
       <div className="relative overflow-hidden">
         <div className="relative bg-slate-100">
@@ -45,6 +36,7 @@ export function MagazineCard({ magazine }: MagazineCardProps) {
             alt={`${magazine.title} cover`}
             width={2550}
             height={3300}
+            unoptimized={!canOptimizeCoverImage(magazine.coverImage)}
             className="object-cover transition-transform duration-300 group-hover:scale-105"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
           />
@@ -54,11 +46,13 @@ export function MagazineCard({ magazine }: MagazineCardProps) {
           {/* Quick Read Button */}
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
             <Button
+              asChild
               className="bg-white text-slate-900 hover:bg-slate-100 font-semibold px-6 cursor-pointer"
-              onClick={handleReadPDF}
             >
-              <BookOpen className={`h-4 w-4 ${rtl ? 'ml-2' : 'mr-2'}`} />
-              {t('magazines.readPDF')}
+              <Link href={readerHref}>
+                <BookOpen className="h-4 w-4 me-2" />
+                {t("magazines.readPDF")}
+              </Link>
             </Button>
           </div>
         </div>
@@ -66,40 +60,59 @@ export function MagazineCard({ magazine }: MagazineCardProps) {
 
       {/* Magazine Info */}
       <CardHeader className="space-y-4 flex-1">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <Badge variant="secondary" className="bg-slate-100 text-slate-700">
-            <FileText className={`h-3 w-3 ${rtl ? 'ml-1' : 'mr-1'}`} />
+            <FileText className="h-3 w-3 me-1" />
             {magazine.pages} {t(pagesKey)}
           </Badge>
           <Badge variant="outline" className="text-xs border-slate-300">
-            <Calendar className={`h-3 w-3 ${rtl ? 'ml-1' : 'mr-1'}`} />
+            <Calendar className="h-3 w-3 me-1" />
             {magazine.publishDate}
           </Badge>
         </div>
 
         <div>
           <CardTitle className="text-lg font-semibold text-slate-900 line-clamp-2 mb-2">
-            {magazine.title}
+            <bdi>{magazine.title}</bdi>
           </CardTitle>
 
           {magazine.description && (
             <CardDescription className="text-slate-600 line-clamp-3 text-sm leading-relaxed">
-              {magazine.description}
+              <bdi>{magazine.description}</bdi>
             </CardDescription>
           )}
         </div>
       </CardHeader>
 
-      <CardContent className="pt-0 space-y-3">
-        <div className="flex justify-center">
+      <CardContent className="pt-0 space-y-2">
+        <div className="flex items-center gap-2">
           <Button
+            asChild
             variant="outline"
             size="sm"
-            className="w-full border-slate-300 cursor-pointer"
-            onClick={handleReadPDF}
+            className="flex-1 border-slate-300 cursor-pointer"
           >
-            <ExternalLink className={`h-3 w-3 ${rtl ? 'ml-1' : 'mr-1'}`} />
-            {t('magazines.readPDF')}
+            <Link href={readerHref}>
+              <BookOpen className="h-3.5 w-3.5 me-1.5" />
+              {t("magazines.readPDF")}
+            </Link>
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="border-slate-300 cursor-pointer"
+          >
+            <a
+              href={magazine.pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+              aria-label={`${t("magazines.download")} ${magazine.title}`}
+            >
+              <Download className="h-3.5 w-3.5 me-1.5" />
+              {t("magazines.download")}
+            </a>
           </Button>
         </div>
       </CardContent>
