@@ -20,13 +20,13 @@ const getPodiumStyles = (rank: number, type: "member" | "department") => {
   if (type === "department") {
     if (rank === 1) {
       return {
-        container: "bg-amber-50 border border-amber-200 hover:border-amber-300",
-        badge: "bg-amber-500 text-white border-0",
+        container: "bg-yellow-soft border border-yellow/30 hover:border-yellow/30",
+        badge: "bg-yellow text-pill-ink border-0",
       }
     }
     return {
-      container: "bg-white border border-slate-200 hover:border-slate-300",
-      badge: "bg-slate-400 text-white border-0",
+      container: "bg-card border border-line hover:border-line-strong",
+      badge: "bg-[var(--silver)] text-pill-ink border-0",
     }
   }
 
@@ -34,23 +34,23 @@ const getPodiumStyles = (rank: number, type: "member" | "department") => {
   switch (rank) {
     case 1:
       return {
-        container: "bg-amber-50 border border-amber-200 hover:border-amber-300",
-        badge: "bg-amber-500 text-white border-0",
+        container: "bg-yellow-soft border border-yellow/30 hover:border-yellow/30",
+        badge: "bg-yellow text-pill-ink border-0",
       }
     case 2:
       return {
-        container: "bg-slate-50 border border-slate-200 hover:border-slate-300",
-        badge: "bg-slate-500 text-white border-0",
+        container: "bg-surface-2 border border-line hover:border-line-strong",
+        badge: "bg-[var(--silver)] text-pill-ink border-0",
       }
     case 3:
       return {
-        container: "bg-orange-50 border border-orange-200 hover:border-orange-300",
-        badge: "bg-orange-500 text-white border-0",
+        container: "bg-surface-2 border border-line hover:border-line-strong",
+        badge: "bg-[var(--bronze)] text-pill-ink border-0",
       }
     default:
       return {
-        container: "bg-white border border-slate-200 hover:border-slate-300",
-        badge: "bg-slate-300 text-slate-700 border-0",
+        container: "bg-card border border-line hover:border-line-strong",
+        badge: "bg-surface-3 text-ink-2 border-0",
       }
   }
 }
@@ -73,16 +73,16 @@ export function LeaderboardCard({ id, name, rank, points, type, semester }: Lead
         >
           {rank}
         </Badge>
-        <p className="font-semibold text-base sm:text-lg text-slate-800 truncate group-hover:text-blue-600 transition-colors">
+        <p className="font-semibold text-base sm:text-lg text-foreground truncate group-hover:text-blue-ink transition-colors">
           {name}
         </p>
       </div>
       <div className="flex items-center gap-3 sm:gap-4 shrink-0">
         <div className="text-right">
-          <p className="font-bold text-base sm:text-lg leading-tight group-hover:text-blue-600 transition-colors">
+          <p className="font-bold text-base sm:text-lg leading-tight group-hover:text-blue-ink transition-colors">
             {points}
           </p>
-          <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5">{t('leaderboard.points')}</p>
+          <p className="text-[10px] sm:text-xs text-ink-3 mt-0.5">{t('leaderboard.points')}</p>
         </div>
       </div>
     </Link>

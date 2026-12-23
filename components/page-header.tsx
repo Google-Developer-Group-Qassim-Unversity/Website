@@ -1,57 +1,12 @@
-import Image from "next/image"
-import { LucideIcon } from "lucide-react"
-
-interface PageHeaderProps {
-  icon?: string | LucideIcon
-  iconColor?: string
-  heading: string
-  subHeading: string
-}
-
-const colorMap = {
-  blue: "bg-blue-500",
-  green: "bg-green-500",
-  white: "bg-white border",
-}
-
-export function PageHeader({ icon, iconColor = "blue", heading, subHeading }: PageHeaderProps) {
-  const gradientClasses = colorMap[iconColor as keyof typeof colorMap] || colorMap.blue
-  
-  // Determine icon type upfront
-  let iconElement;
-  if (typeof icon === "string") {
-    // It's an image path
-    iconElement = (
-      <Image
-        src={icon}
-        alt="Logo"
-        width={16}
-        height={16}
-        className="w-full h-full object-contain"
-        unoptimized
-      />
-    );
-  } else if (icon) {
-    // It's a Lucide icon component
-    const IconComponent = icon;
-    iconElement = <IconComponent className="h-8 w-8 text-white" />;
-  }
-
+/** The top of a page: its name in the biggest type on it, a line under it, and what acts on the whole page. */
+export function PageHeader({ heading, subHeading, children }: { heading: React.ReactNode; subHeading?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className="text-center mb-12">
-      <div className="flex items-center justify-center flex-col md:flex-row gap-4 mb-6">
-        <div className="relative">
-          <div className={`w-16 h-16 bg-gradient-to-br ${gradientClasses} rounded-lg flex items-center justify-center`}>
-            {iconElement}
-          </div>
-        </div>
-        <h1 className="text-3xl md:text-4xl font-bold text-slate-900 leading-tight">
-          {heading}
-        </h1>
+    <header className="flex flex-wrap items-end gap-x-5 gap-y-4 pt-2 pb-5 lg:pt-11 lg:pb-7">
+      <div className="min-w-0 flex-1 basis-72">
+        <h1 className="text-[38px] leading-tight font-black text-balance text-foreground ltr:tracking-tight lg:text-[clamp(38px,5vw,64px)]">{heading}</h1>
+        {subHeading ? <p className="mt-1 max-w-[62ch] text-[17px] leading-7 text-ink-2">{subHeading}</p> : null}
       </div>
-      <p className="text-base md:text-lg text-slate-600 max-w-3xl mx-auto">
-        {subHeading}
-      </p>
-    </div>
+      {children}
+    </header>
   )
 }

@@ -43,25 +43,20 @@ export function DepartmentsContent({
   return (
     <>
       {/* Header */}
-      <div className="mb-8">
-        <PageHeader
-          icon={Building2}
-          iconColor="green"
-          heading={heading}
-          subHeading={`${departmentsCount} ${subHeadingLabel}`}
-        />
+      <PageHeader
+        heading={heading}
+        subHeading={`${departmentsCount} ${subHeadingLabel}`}
+      >
         {availableSemesters.length > 1 && (
-          <div className="-mt-6 flex justify-center">
-            <Suspense>
-              <SemesterSelector
-                currentSemester={semester}
-                defaultSemester={currentSemester}
-                availableSemesters={availableSemesters}
-              />
-            </Suspense>
-          </div>
+          <Suspense>
+            <SemesterSelector
+              currentSemester={semester}
+              defaultSemester={currentSemester}
+              availableSemesters={availableSemesters}
+            />
+          </Suspense>
         )}
-      </div>
+      </PageHeader>
 
       {/* Department Type Leaderboards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -71,7 +66,7 @@ export function DepartmentsContent({
           description={specializedDesc}
           departments={practicalDepartments}
           icon={Wrench}
-          gradientColors={{ from: "from-green-500", to: "to-green-600" }}
+          tone="bg-green"
           semester={querySemester}
         />
         <DepartmentTypeCard
@@ -80,7 +75,7 @@ export function DepartmentsContent({
           description={administrativeDesc}
           departments={administrativeDepartments}
           icon={Settings}
-          gradientColors={{ from: "from-blue-500", to: "to-blue-600" }}
+          tone="bg-blue"
           semester={querySemester}
         />
       </div>

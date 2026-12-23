@@ -44,7 +44,7 @@ function AttendanceIndicator({ dates, locale, className }: { dates: AttendanceDa
           }
           className={`w-5 h-5 rounded-full flex items-center justify-center ${
             d.attended
-              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+              ? 'bg-green-soft text-green-ink '
               : 'bg-destructive/15 text-destructive'
           }`}
         >

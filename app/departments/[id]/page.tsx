@@ -37,8 +37,8 @@ export default async function DepartmentDetailPage({ params, searchParams }: Pag
   const { semester, querySemester } = resolveSemesterParam(sp.semester, current_semester, semesters)
 
   return (
-    <div className={`min-h-screen bg-white text-slate-800 ${rtl ? 'rtl' : 'ltr'}`}>
-      <div className="container max-w-6xl mx-auto px-4 py-8">
+    <div>
+      <div className="page py-4 lg:py-8">
         <DepartmentDetailContent
           id={id}
           lang={lang}

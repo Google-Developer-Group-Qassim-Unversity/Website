@@ -26,26 +26,26 @@ export function LegalPage({
   const BackArrow = rtl ? ArrowRight : ArrowLeft
 
   return (
-    <div dir={rtl ? "rtl" : "ltr"} lang={lang} className="min-h-screen bg-white text-slate-800">
+    <div dir={rtl ? "rtl" : "ltr"} lang={lang} className="min-h-screen">
       <div className="container max-w-3xl mx-auto px-4 py-8 sm:py-12">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800 transition-colors mb-8"
+          className="inline-flex items-center gap-2 text-sm text-ink-3 hover:text-foreground transition-colors mb-8"
         >
           <BackArrow className="h-4 w-4" />
           {getTranslation(lang, "legal.backHome")}
         </Link>
 
         <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center shrink-0">
-            <Icon className="h-5 w-5 text-white" />
+          <div className="w-10 h-10 bg-blue rounded-lg flex items-center justify-center shrink-0">
+            <Icon className="h-5 w-5 text-primary-foreground" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{title}</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{title}</h1>
         </div>
-        {subtitle ? <p className="text-sm text-slate-500 mb-8">{subtitle}</p> : <div className="mb-8" />}
+        {subtitle ? <p className="text-sm text-ink-3 mb-8">{subtitle}</p> : <div className="mb-8" />}
 
-        <Card className="border-slate-200">
-          <CardContent className="max-w-none pt-6 space-y-6 text-slate-700 leading-relaxed">{children}</CardContent>
+        <Card className="border-line">
+          <CardContent className="max-w-none pt-6 space-y-6 text-ink-2 leading-relaxed">{children}</CardContent>
         </Card>
       </div>
     </div>
@@ -56,7 +56,7 @@ export function LegalPage({
 export function LegalSection({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24">
-      <h2 className="text-lg font-semibold text-slate-900 mb-2">{title}</h2>
+      <h2 className="text-lg font-semibold text-foreground mb-2">{title}</h2>
       <div className="space-y-2">{children}</div>
     </section>
   )
@@ -69,7 +69,7 @@ export function LegalList({ children }: { children: React.ReactNode }) {
 
 /** A link inside the text: an internal page, a mailto or an outside site (opened in a new tab). */
 export function LegalLink({ href, children }: { href: string; children: React.ReactNode }) {
-  const className = "text-blue-600 hover:underline"
+  const className = "text-blue-ink hover:underline"
   if (href.startsWith("/")) {
     return (
       <Link href={href} className={className}>

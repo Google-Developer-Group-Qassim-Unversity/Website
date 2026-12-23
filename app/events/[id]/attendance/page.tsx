@@ -133,14 +133,14 @@ function AttendanceContent() {
         return <Loader2 className="size-8 animate-spin text-primary" />
       case "success":
       case "already-checked-in":
-        return <CheckCircle2 className="size-8 text-primary" />
+        return <CheckCircle2 className="size-8 text-green" />
       case "error":
-        return <XCircle className="size-8 text-destructive" />
+        return <XCircle className="size-8 text-red" />
       case "missing-token":
       case "broken-token":
-        return <AlertTriangle className="size-8 text-foreground" />
+        return <AlertTriangle className="size-8 text-yellow-ink" />
       case "auth-required":
-        return <Clock className="size-8 text-primary" />
+        return <Clock className="size-8 text-blue" />
       default:
         return null
     }
@@ -167,8 +167,22 @@ function AttendanceContent() {
     }
   }
 
-  const cardBorderClass =
-    result.status === "error" ? "border-destructive/40" : ""
+  const getCardStyle = () => {
+    switch (result.status) {
+      case "success":
+      case "already-checked-in":
+        return "border-green/30 bg-green-soft"
+      case "error":
+        return "border-red/30 bg-red-soft"
+      case "missing-token":
+      case "broken-token":
+        return "border-yellow/30 bg-yellow-soft"
+      case "auth-required":
+        return "border-blue/30 bg-blue-soft"
+      default:
+        return ""
+    }
+  }
 
   return (
     <>
@@ -178,17 +192,14 @@ function AttendanceContent() {
         title={t("attendance.dialog.title")}
         description={t("attendance.dialog.description")}
       />
-
       <div
         dir={rtl ? "rtl" : "ltr"}
-        className="container mx-auto max-w-lg space-y-5 px-4 py-8 sm:py-12"
+        className="page max-w-lg space-y-5 py-6 lg:py-10"
       >
-        <Card className={`text-center ${cardBorderClass}`}>
+        <Card className={`text-center ${getCardStyle()}`}>
           <CardHeader className="justify-items-center space-y-3 pb-3">
             <div
-              className={`mx-auto flex size-14 items-center justify-center rounded-full ${
-                result.status === "error" ? "bg-destructive/10" : "bg-muted"
-              }`}
+              className="mx-auto flex size-14 items-center justify-center rounded-full bg-card/80"
               aria-hidden="true"
             >
               {getIcon()}
@@ -261,7 +272,7 @@ function AttendanceContent() {
 
 function SuspenseFallback() {
   return (
-    <div className="container mx-auto max-w-lg px-4 py-8 sm:py-12">
+    <div className="page max-w-lg py-6 lg:py-10">
       <Card className="text-center">
         <CardHeader className="justify-items-center space-y-3 pb-3">
           <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-muted">

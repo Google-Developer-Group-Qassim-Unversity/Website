@@ -27,9 +27,12 @@ export function UserRankCard({ user, isVisible, searchTerm, semester }: UserRank
     const shouldHide = !!searchTerm || isVisible
 
     return (
+        <>
+        {/* Room under the list for the card, which floats over it. */}
+        <div className="h-24" />
         <div
             className={cn(
-                "fixed bottom-10 inset-x-0 z-[100] px-4 transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] will-change-[transform,opacity]",
+                "fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] inset-x-0 z-30 px-4 lg:bottom-10 transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] will-change-[transform,opacity]",
                 shouldHide
                     ? "opacity-0 translate-y-16 pointer-events-none"
                     : "opacity-100 translate-y-0"
@@ -42,7 +45,7 @@ export function UserRankCard({ user, isVisible, searchTerm, semester }: UserRank
                   UserRankCard = Fixed outer px-4 (16px) + Inner px-6 (24px)
                 */}
                 <div className="px-6">
-                    <div className="w-full shadow-[0_20px_50px_rgba(0,0,0,0.15)] rounded-xl overflow-hidden bg-white border border-slate-100">
+                    <div className="w-full shadow-[0_20px_50px_rgba(0,0,0,0.15)] rounded-xl overflow-hidden bg-card border border-line">
                         <LeaderboardCard
                             id={user.id}
                             name={user.name}
@@ -55,5 +58,6 @@ export function UserRankCard({ user, isVisible, searchTerm, semester }: UserRank
                 </div>
             </div>
         </div>
+        </>
     )
 }

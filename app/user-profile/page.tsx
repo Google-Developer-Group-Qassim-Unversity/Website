@@ -17,8 +17,8 @@ export default function UserProfilePage() {
 
   if (!isLoaded) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="flex min-h-[70vh] items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue"></div>
       </div>
     )
   }
@@ -39,8 +39,8 @@ export default function UserProfilePage() {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-6 space-y-6">
         <div className="text-center space-y-2">
-          <h2 className="text-2xl font-bold text-slate-900">{t('userProfile.signOutTitle')}</h2>
-          <p className="text-slate-600 max-w-md">
+          <h2 className="text-2xl font-bold text-foreground">{t('userProfile.signOutTitle')}</h2>
+          <p className="text-ink-2 max-w-md">
             {t('userProfile.signOutDescription')}
           </p>
         </div>

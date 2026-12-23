@@ -1,74 +1,43 @@
-'use client';
-
+import Image from "next/image"
 import Link from "next/link"
+import { BookOpen } from "lucide-react"
+import { SectionHeader } from "@/components/section-header"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { BookOpen, MoveRight } from "lucide-react"
-import { MagazineCard } from "@/components/magazine-card"
-import { HomeSectionHeader } from "@/components/home-sections/home-section-header"
-import { useMagazines } from "@/hooks/queries/use-magazines"
-import { toMagazine } from "@/lib/magazines"
-import { useTranslation } from 'react-i18next'
-import '@/lib/i18n-client'
+import { countAr } from "@/lib/event-dates"
+import type { ApiMagazine } from "@/lib/api/types"
+import { canOptimizeCoverImage, toMagazine } from "@/lib/magazines"
+import { getTranslation } from "@/lib/server-i18n"
+import type { Language } from "@/lib/translations"
 
-export function MagazinesSection() {
-  const { t } = useTranslation();
-  const { data: apiMagazines = [] } = useMagazines();
-  const magazines = apiMagazines.slice(0, 3).map(toMagazine);
+/** The newest issue, big, and the two before it. */
+export function MagazinesSection({ lang, magazines }: { lang: Language; magazines: ApiMagazine[] }) {
+  const t = (key: string) => getTranslation(lang, key)
+  const [latest, ...older] = magazines.slice(0, 3).map(toMagazine)
+  if (!latest) return null
 
   return (
-    <section className="container mx-auto px-4 py-12">
-      <HomeSectionHeader
-        icon={BookOpen}
-        title={t('magazines.section.title')}
-        subtitle={t('magazines.section.subtitle')}
-      />
-
-      <Card className="bg-white rounded-2xl shadow-lg border border-slate-200 hover:shadow-xl transition-shadow duration-300 overflow-hidden w-full max-w-full min-w-0">
-        <div className="p-1">
-          <CardHeader className="pb-6">
-            <div className="flex items-center justify-between gap-3 mb-2">
-              <CardTitle className="text-xl font-bold text-slate-900 flex items-center gap-3">
-                <div className="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center shadow-md shrink-0">
-                  <BookOpen className="h-4 w-4 text-white" />
-                </div>
-                <span className="wrap-break-word leading-tight">{t('magazines.section.title')}</span>
-              </CardTitle>
-              <Link href="/magazines">
-                <Button variant="outline" size="default" className="bg-white/80 hover:bg-white border-slate-300 text-slate-700 font-medium shadow-sm hover:shadow-md transition-shadow duration-200 text-xs sm:text-sm px-2 sm:px-3 shrink-0 cursor-pointer">
-                  {t('magazines.section.viewAll')}
-                  <MoveRight className="h-3 w-3 sm:h-4 sm:w-4 ms-1.5 rtl:rotate-180" />
-                </Button>
-              </Link>
-            </div>
-          </CardHeader>
-
-          <CardContent className="relative px-3 sm:px-6">
-            {/* Magazines Horizontal Scroll */}
-            {magazines.length > 0 ? (
-              <div className="w-full max-w-full min-w-0 overflow-hidden">
-                <div 
-                  className="flex gap-6 overflow-x-auto overflow-y-hidden pb-4 snap-x snap-mandatory scrollbar-hide"
-                  style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-                >
-                  {magazines.map((magazine) => (
-                    <div 
-                      key={magazine.id} 
-                      className="min-w-[280px] w-[280px] shrink-0 snap-center"
-                    >
-                      <MagazineCard magazine={magazine} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <p className="text-slate-500">{t('magazines.section.empty')}</p>
-              </div>
-            )}
-          </CardContent>
+    <section className="page">
+      <SectionHeader title={t("home.magazine")} link={{ href: "/magazines", label: t("home.allIssues") }} />
+      <div className="grid gap-5 md:grid-cols-[1.1fr_1fr] lg:grid-cols-[1.25fr_1fr]">
+        <div className="grid items-center justify-items-center gap-5 overflow-hidden rounded-4xl bg-yellow-soft px-6 py-7 text-center lg:grid-cols-[auto_minmax(0,1fr)] lg:justify-items-start lg:gap-9 lg:px-10 lg:py-9 lg:text-start dark:bg-card dark:shadow-card">
+          <Image src={latest.coverImage} unoptimized={!canOptimizeCoverImage(latest.coverImage)} alt="" width={460} height={651} sizes="230px" className="h-auto w-47.5 rounded-[14px] shadow-float ltr:-rotate-[2.5deg] rtl:rotate-[2.5deg] lg:w-57.5" />
+          <div>
+            <h3 className="text-2xl leading-[1.4] font-extrabold text-balance text-foreground lg:text-[32px] lg:leading-[1.32]"><bdi>{latest.title}</bdi></h3>
+            <p className="mt-1.5 mb-5">{lang === "ar" ? countAr(latest.pages, "صفحات", "صفحة") : t("home.pages").replace("{n}", String(latest.pages))}</p>
+            <Button asChild><Link href={`/magazines/${latest.slug}`}><BookOpen />{t("home.readIssue")}</Link></Button>
+          </div>
         </div>
-      </Card>
+        <div className="grid grid-cols-2 gap-3.5 lg:gap-5">
+          {older.map((magazine) => (
+            <Link key={magazine.id} href={`/magazines/${magazine.slug}`} className="group flex flex-col gap-3 rounded-[14px] outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+              <span className="relative aspect-[600/849] w-full overflow-hidden rounded-[14px] shadow-card md:aspect-auto md:flex-1">
+                <Image src={magazine.coverImage} unoptimized={!canOptimizeCoverImage(magazine.coverImage)} alt="" fill sizes="(max-width: 1023px) 50vw, 260px" className="object-cover" />
+              </span>
+              <b className="text-[17px] leading-6 font-bold text-foreground group-hover:underline"><bdi className="align-page line-clamp-2">{magazine.title}</bdi></b>
+            </Link>
+          ))}
+        </div>
+      </div>
     </section>
   )
 }

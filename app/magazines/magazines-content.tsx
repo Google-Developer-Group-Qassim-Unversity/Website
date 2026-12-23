@@ -19,11 +19,11 @@ export function MagazinesContent() {
         <div className="text-center">
           <div className="flex items-center justify-center flex-col md:flex-row gap-4 mb-6">
             <div className="relative">
-              <div className="w-16 h-16 bg-linear-to-br from-purple-500 to-blue-600 rounded-lg flex items-center justify-center">
-                <BookOpen className="h-8 w-8 text-white" />
+              <div className="w-16 h-16 bg-blue rounded-lg flex items-center justify-center">
+                <BookOpen className="h-8 w-8 text-primary-foreground" />
               </div>
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 leading-tight">
+            <h1 className="text-3xl md:text-4xl font-bold text-foreground leading-tight">
               {t("magazines.heading")}
             </h1>
           </div>
@@ -31,13 +31,13 @@ export function MagazinesContent() {
       </div>
 
       {isError ? (
-        <div className="bg-white rounded-lg p-12 text-center border border-slate-200 space-y-4">
+        <div className="bg-card rounded-lg p-12 text-center border border-line space-y-4">
           <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
           <div className="space-y-2">
-            <h3 className="text-xl font-semibold text-slate-900">
+            <h3 className="text-xl font-semibold text-foreground">
               {t("magazines.loadError.title")}
             </h3>
-            <p className="text-slate-600 max-w-md mx-auto">
+            <p className="text-ink-2 max-w-md mx-auto">
               {t("magazines.loadError.desc")}
             </p>
           </div>
@@ -46,12 +46,12 @@ export function MagazinesContent() {
           </Button>
         </div>
       ) : magazines.length === 0 ? (
-        <div className="bg-white rounded-lg p-12 text-center border border-slate-200">
-          <BookOpen className="h-16 w-16 text-slate-400 mx-auto mb-6" />
-          <h3 className="text-xl font-semibold text-slate-900 mb-3">
+        <div className="bg-card rounded-lg p-12 text-center border border-line">
+          <BookOpen className="h-16 w-16 text-ink-3 mx-auto mb-6" />
+          <h3 className="text-xl font-semibold text-foreground mb-3">
             {t("magazines.noMagazines.title")}
           </h3>
-          <p className="text-slate-600 max-w-md mx-auto">
+          <p className="text-ink-2 max-w-md mx-auto">
             {t("magazines.noMagazines.desc")}
           </p>
         </div>

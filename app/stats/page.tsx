@@ -14,7 +14,7 @@ export default async function StatsPage() {
   const rtl = isRTL(lang)
 
   return (
-    <div className={`min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-800 ${rtl ? 'rtl' : 'ltr'}`}>
+    <div className={`min-h-screen  text-foreground ${rtl ? 'rtl' : 'ltr'}`}>
       <StatsPageContent lang={lang} />
     </div>
   )

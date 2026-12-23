@@ -9,7 +9,7 @@ export default async function NotFound() {
   const t = (key: string) => getTranslation(lang, key)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+    <div className="flex min-h-[70vh] items-center justify-center p-4">
       <Empty className="max-w-md mx-auto border-2">
         <EmptyHeader>
           <EmptyMedia variant="icon">

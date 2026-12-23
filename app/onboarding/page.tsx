@@ -186,7 +186,7 @@ function OnboardingContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/30 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="flex min-h-[70vh] items-center justify-center bg-muted/30 py-12 px-4 sm:px-6 lg:px-8">
       <Card className="w-full max-w-2xl border-border/80 shadow-xs">
         <CardHeader>
           {/* Clerk User Button for account management */}

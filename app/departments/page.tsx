@@ -6,7 +6,6 @@ import { getSemesters } from "@/lib/semesters"
 import { resolveSemesterParam } from "@/lib/semester-param"
 import { DepartmentsContent } from "./departments-content"
 import { getLanguageFromCookies, getTranslation, isRTL } from "@/lib/server-i18n"
-import { PageBreadcrumb } from "@/components/page-breadcrumb"
 
 export const metadata: Metadata = {
   title: "Departments",
@@ -33,18 +32,10 @@ export default async function DepartmentsLeaderboard({ searchParams }: Departmen
   await queryClient.prefetchQuery(departmentsQuery(querySemester))
 
   return (
-    <div className={`min-h-screen bg-white text-slate-800 ${rtl ? 'rtl' : 'ltr'}`}>
+    <div>
       {/* Content */}
-      <div className="">
-        <div className="container max-w-6xl mx-auto px-4 py-8">
-        <PageBreadcrumb
-          className="mb-6"
-          items={[
-            { label: t('nav.home'), href: '/' },
-            { label: t('nav.departments') },
-          ]}
-        />
-
+      <div>
+        <div className="page">
         <HydrationBoundary state={dehydrate(queryClient)}>
           <DepartmentsContent
             lang={lang}
