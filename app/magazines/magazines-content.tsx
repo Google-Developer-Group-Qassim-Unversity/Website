@@ -1,7 +1,8 @@
 "use client"
 
-import { BookOpen } from "lucide-react"
+import { AlertCircle, BookOpen } from "lucide-react"
 import { MagazineCard } from "@/components/magazine-card"
+import { Button } from "@/components/ui/button"
 import { useMagazines } from "@/hooks/queries/use-magazines"
 import { toMagazine } from "@/lib/magazines"
 import { useTranslation } from "react-i18next"
@@ -9,7 +10,7 @@ import "@/lib/i18n-client"
 
 export function MagazinesContent() {
   const { t } = useTranslation()
-  const { data: apiMagazines = [] } = useMagazines()
+  const { data: apiMagazines = [], isError, isFetching, refetch } = useMagazines()
   const magazines = apiMagazines.map(toMagazine)
 
   return (
@@ -29,7 +30,22 @@ export function MagazinesContent() {
         </div>
       </div>
 
-      {magazines.length === 0 ? (
+      {isError ? (
+        <div className="bg-white rounded-lg p-12 text-center border border-slate-200 space-y-4">
+          <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
+          <div className="space-y-2">
+            <h3 className="text-xl font-semibold text-slate-900">
+              {t("magazines.loadError.title")}
+            </h3>
+            <p className="text-slate-600 max-w-md mx-auto">
+              {t("magazines.loadError.desc")}
+            </p>
+          </div>
+          <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
+            {t("magazines.loadError.retry")}
+          </Button>
+        </div>
+      ) : magazines.length === 0 ? (
         <div className="bg-white rounded-lg p-12 text-center border border-slate-200">
           <BookOpen className="h-16 w-16 text-slate-400 mx-auto mb-6" />
           <h3 className="text-xl font-semibold text-slate-900 mb-3">

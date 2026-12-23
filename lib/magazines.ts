@@ -11,6 +11,7 @@ export interface Magazine {
   pages: number
 }
 
+// Keep in sync with `images.remotePatterns` in next.config.mjs.
 const OPTIMIZED_IMAGE_HOSTS = new Set([
   "refactor.albrrak773.com",
   "pub-f5984f635d2f4f58ac4cef365a6e4ada.r2.dev",

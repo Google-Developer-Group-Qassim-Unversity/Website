@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { canOptimizeCoverImage, type Magazine } from "@/lib/magazines"
-import { BookOpen, Calendar, Download, FileText } from "lucide-react"
+import { BookOpen, Calendar, FileText } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n-client"
 
@@ -84,37 +84,18 @@ export function MagazineCard({ magazine }: MagazineCardProps) {
         </div>
       </CardHeader>
 
-      <CardContent className="pt-0 space-y-2">
-        <div className="flex items-center gap-2">
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="flex-1 border-slate-300 cursor-pointer"
-          >
-            <Link href={readerHref}>
-              <BookOpen className="h-3.5 w-3.5 me-1.5" />
-              {t("magazines.readPDF")}
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="border-slate-300 cursor-pointer"
-          >
-            <a
-              href={magazine.pdfUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              download
-              aria-label={`${t("magazines.download")} ${magazine.title}`}
-            >
-              <Download className="h-3.5 w-3.5 me-1.5" />
-              {t("magazines.download")}
-            </a>
-          </Button>
-        </div>
+      <CardContent className="pt-0">
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="w-full border-slate-300 cursor-pointer"
+        >
+          <Link href={readerHref}>
+            <BookOpen className="h-3.5 w-3.5 me-1.5" />
+            {t("magazines.readPDF")}
+          </Link>
+        </Button>
       </CardContent>
     </Card>
   )
