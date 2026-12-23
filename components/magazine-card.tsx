@@ -35,11 +35,11 @@ export function MagazineCard({ magazine }: MagazineCardProps) {
 
   return (
     <Card
-      className="group bg-white border border-slate-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col"
+      className="group bg-card border border-line rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col"
     >
       {/* Magazine Cover */}
       <div className="relative overflow-hidden">
-        <div className="relative bg-slate-100">
+        <div className="relative bg-surface-2">
           <Image
             src={magazine.coverImage}
             alt={`${magazine.title} cover`}
@@ -49,12 +49,12 @@ export function MagazineCard({ magazine }: MagazineCardProps) {
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
           />
           {/* Overlay on hover */}
-          <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="absolute inset-0 bg-primary/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
           {/* Quick Read Button */}
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
             <Button
-              className="bg-white text-slate-900 hover:bg-slate-100 font-semibold px-6 cursor-pointer"
+              className="bg-card text-foreground hover:bg-surface-2 font-semibold px-6 cursor-pointer"
               onClick={handleReadPDF}
             >
               <BookOpen className={`h-4 w-4 ${rtl ? 'ml-2' : 'mr-2'}`} />
@@ -67,23 +67,23 @@ export function MagazineCard({ magazine }: MagazineCardProps) {
       {/* Magazine Info */}
       <CardHeader className="space-y-4 flex-1">
         <div className="flex items-center justify-between">
-          <Badge variant="secondary" className="bg-slate-100 text-slate-700">
+          <Badge variant="secondary" className="bg-surface-2 text-ink-2">
             <FileText className={`h-3 w-3 ${rtl ? 'ml-1' : 'mr-1'}`} />
             {magazine.pages} {t(pagesKey)}
           </Badge>
-          <Badge variant="outline" className="text-xs border-slate-300">
+          <Badge variant="outline" className="text-xs border-line-strong">
             <Calendar className={`h-3 w-3 ${rtl ? 'ml-1' : 'mr-1'}`} />
             {magazine.publishDate}
           </Badge>
         </div>
 
         <div>
-          <CardTitle className="text-lg font-semibold text-slate-900 line-clamp-2 mb-2">
+          <CardTitle className="text-lg font-semibold text-foreground line-clamp-2 mb-2">
             {magazine.title}
           </CardTitle>
 
           {magazine.description && (
-            <CardDescription className="text-slate-600 line-clamp-3 text-sm leading-relaxed">
+            <CardDescription className="text-ink-2 line-clamp-3 text-sm leading-relaxed">
               {magazine.description}
             </CardDescription>
           )}
@@ -95,7 +95,7 @@ export function MagazineCard({ magazine }: MagazineCardProps) {
           <Button
             variant="outline"
             size="sm"
-            className="w-full border-slate-300 cursor-pointer"
+            className="w-full border-line-strong cursor-pointer"
             onClick={handleReadPDF}
           >
             <ExternalLink className={`h-3 w-3 ${rtl ? 'ml-1' : 'mr-1'}`} />

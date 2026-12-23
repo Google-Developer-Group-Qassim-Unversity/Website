@@ -138,31 +138,31 @@ export function MembersSearch({ members: topMembers, allMembers, membersCount, c
       {/* Enhanced Search */}
       <div className="max-w-xl mx-auto mb-8">
         <div className="flex items-center justify-center gap-3 mb-4">
-          <div className="p-2 bg-slate-100 rounded-lg">
-            <Search className="h-5 w-5 text-slate-700" />
+          <div className="p-2 bg-surface-2 rounded-lg">
+            <Search className="h-5 w-5 text-ink-2" />
           </div>
-          <h2 className="text-xl font-semibold text-slate-900">
+          <h2 className="text-xl font-semibold text-foreground">
             {t('members.findMembers')}
           </h2>
         </div>
 
         <div className="relative">
           <div className={`absolute inset-y-0 ${rtl ? 'right-0 pr-4' : 'left-0 pl-4'} flex items-center pointer-events-none`}>
-            <Search className="h-5 w-5 text-slate-400" />
+            <Search className="h-5 w-5 text-ink-3" />
           </div>
           <Input
             type="text"
             placeholder={t('members.searchPlaceholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className={`${rtl ? 'pr-12 pl-4' : 'pl-12 pr-4'} py-3 w-full border-slate-300 rounded-lg`}
+            className={`${rtl ? 'pr-12 pl-4' : 'pl-12 pr-4'} py-3 w-full border-line-strong rounded-lg`}
           />
           <div className="absolute inset-0 rounded-lg pointer-events-none"></div>
         </div>
         {searchTerm && (
           <button
             onClick={() => setSearchTerm("")}
-            className={`absolute ${rtl ? 'left-3' : 'right-3'} top-1/2 transform -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600 rounded-full`}
+            className={`absolute ${rtl ? 'left-3' : 'right-3'} top-1/2 transform -translate-y-1/2 p-1.5 text-ink-3 hover:text-ink-2 rounded-full`}
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -176,7 +176,7 @@ export function MembersSearch({ members: topMembers, allMembers, membersCount, c
       {/* Results count */}
       {searchTerm && (
         <div className="text-center mb-6">
-          <div className="inline-flex items-center gap-2 bg-slate-100 text-slate-700 px-4 py-2 rounded-full text-sm border border-slate-200">
+          <div className="inline-flex items-center gap-2 bg-surface-2 text-ink-2 px-4 py-2 rounded-full text-sm border border-line">
             <span>
               {filteredMembers.length} {t('members.of')} {membersCount} {t('members.found')}
             </span>
@@ -186,21 +186,21 @@ export function MembersSearch({ members: topMembers, allMembers, membersCount, c
 
 
       {/* Leaderboard */}
-      <Card className="bg-white rounded-lg border border-slate-200">
+      <Card className="bg-card rounded-lg border border-line">
         <div className="p-1">
           <CardHeader className="pb-6">
-            <CardTitle className="text-lg font-semibold text-slate-900 flex items-center gap-3">
-              <div className="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center">
-                <Trophy className="h-4 w-4 text-slate-700" />
+            <CardTitle className="text-lg font-semibold text-foreground flex items-center gap-3">
+              <div className="w-8 h-8 bg-surface-2 rounded-lg flex items-center justify-center">
+                <Trophy className="h-4 w-4 text-ink-2" />
               </div>
               {t('members.rankings')}
               {searchTerm && (
-                <span className="text-sm font-normal text-slate-500">
+                <span className="text-sm font-normal text-ink-3">
                   - "{searchTerm}"
                 </span>
               )}
             </CardTitle>
-            <CardDescription className="text-slate-600 mt-1">{t('members.performance')}</CardDescription>
+            <CardDescription className="text-ink-2 mt-1">{t('members.performance')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {filteredMembers.map((member) => (
@@ -217,8 +217,8 @@ export function MembersSearch({ members: topMembers, allMembers, membersCount, c
 
             {filteredMembers.length === 0 && searchTerm && (
               <div className="text-center py-12">
-                <Search className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-                <p className="text-slate-500 mb-2">{t('members.noResults')} "{searchTerm}"</p>
+                <Search className="h-12 w-12 text-ink-3 mx-auto mb-4" />
+                <p className="text-ink-3 mb-2">{t('members.noResults')} "{searchTerm}"</p>
                 <Button
                   variant="outline"
                   size="sm"
@@ -231,8 +231,8 @@ export function MembersSearch({ members: topMembers, allMembers, membersCount, c
 
             {filteredMembers.length === 0 && !searchTerm && (
               <div className="text-center py-12">
-                <Users className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-                <p className="text-slate-500 mb-2">{t('members.noMembers')}</p>
+                <Users className="h-12 w-12 text-ink-3 mx-auto mb-4" />
+                <p className="text-ink-3 mb-2">{t('members.noMembers')}</p>
               </div>
             )}
           </CardContent>

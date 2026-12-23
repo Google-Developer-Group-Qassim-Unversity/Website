@@ -22,12 +22,12 @@ export default async function Dashboard() {
   ])
 
   return (
-    <div className={`min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 text-slate-800 relative overflow-x-hidden ${rtl ? 'rtl' : 'ltr'}`}>
+    <div className={`min-h-screen  text-foreground relative overflow-x-hidden ${rtl ? 'rtl' : 'ltr'}`}>
             {/* Background Decoration */}
         <div className="absolute inset-0 opacity-30">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-xl animate-pulse"></div>
-        <div className="absolute top-40 right-10 w-72 h-72 bg-yellow-200 rounded-full mix-blend-multiply filter blur-xl animate-pulse delay-1000"></div>
-        <div className="absolute bottom-40 left-1/3 w-72 h-72 bg-green-200 rounded-full mix-blend-multiply filter blur-xl animate-pulse delay-2000"></div>
+        <div className="absolute top-20 left-10 w-72 h-72 bg-blue-soft rounded-full mix-blend-multiply filter blur-xl animate-pulse"></div>
+        <div className="absolute top-40 right-10 w-72 h-72 bg-yellow-soft rounded-full mix-blend-multiply filter blur-xl animate-pulse delay-1000"></div>
+        <div className="absolute bottom-40 left-1/3 w-72 h-72 bg-green-soft rounded-full mix-blend-multiply filter blur-xl animate-pulse delay-2000"></div>
       </div>
       <div className="relative max-w-7xl mx-auto">
         <HeroSection lang={lang} />

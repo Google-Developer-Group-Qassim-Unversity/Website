@@ -37,7 +37,7 @@ export default async function MemberDetailPage({ params, searchParams }: PagePro
   const { semester, querySemester } = resolveSemesterParam(sp.semester, current_semester, semesters)
 
   return (
-    <div className={`min-h-screen bg-white text-slate-800 ${rtl ? 'rtl' : 'ltr'}`}>
+    <div className={`min-h-screen ${rtl ? 'rtl' : 'ltr'}`}>
       <div className="container max-w-6xl mx-auto px-4 py-8">
         <MemberDetailContent
           id={id}

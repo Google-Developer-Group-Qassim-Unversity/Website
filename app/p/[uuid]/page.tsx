@@ -67,19 +67,19 @@ export default function PublicProfilePage() {
   const getPlatformIcon = (platform: string) => {
     switch (platform) {
       case "linkedin":
-        return <Linkedin className="w-5 h-5 text-blue-500" />
+        return <Linkedin className="w-5 h-5 text-blue" />
       case "github":
         return <Github className="w-5 h-5 text-foreground" />
       case "x":
         return <Twitter className="w-5 h-5 text-foreground" />
       case "instagram":
-        return <Instagram className="w-5 h-5 text-pink-500" />
+        return <Instagram className="w-5 h-5 text-red" />
       case "telegram":
-        return <Send className="w-5 h-5 text-sky-400" />
+        return <Send className="w-5 h-5 text-blue" />
       case "discord":
-        return <MessageSquare className="w-5 h-5 text-indigo-400" />
+        return <MessageSquare className="w-5 h-5 text-blue" />
       default:
-        return <Globe className="w-5 h-5 text-emerald-500" />
+        return <Globe className="w-5 h-5 text-green" />
     }
   }
 
@@ -114,7 +114,7 @@ export default function PublicProfilePage() {
   if (!card) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center p-4 text-center space-y-4" dir="rtl">
-        <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center text-red-500 text-2xl font-bold">
+        <div className="w-16 h-16 rounded-full bg-red-soft flex items-center justify-center text-red text-2xl font-bold">
           !
         </div>
         <h2 className="text-2xl font-black text-foreground">عذراً، الملف الشخصي غير موجود</h2>
@@ -141,20 +141,20 @@ export default function PublicProfilePage() {
     .join("")
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] py-12 px-4 sm:px-6 bg-gradient-to-b from-background via-muted/20 to-background" dir="rtl">
+    <div className="min-h-[calc(100vh-4rem)] py-12 px-4 sm:px-6 " dir="rtl">
       <div className="max-w-lg mx-auto space-y-8">
         {/* ================= CLEAN MODERN BIO / PORTFOLIO VIEW ================= */}
         <div className="space-y-6 animate-in fade-in-50 duration-200">
           {/* Profile Hero Card */}
           <div className="bg-card border border-border/80 rounded-3xl p-6 sm:p-8 shadow-xs text-center space-y-4 relative overflow-hidden">
-            <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-primary/15 via-primary/5 to-transparent pointer-events-none" />
+            <div className="absolute inset-x-0 top-0 h-24 bg-blue-soft pointer-events-none" />
 
             {/* Avatar Initials with Verified Badge */}
-            <div className="relative mx-auto w-24 h-24 rounded-full bg-gradient-to-tr from-primary to-indigo-500 p-1 shadow-lg">
+            <div className="relative mx-auto w-24 h-24 rounded-full bg-blue p-1 shadow-lg">
               <div className="w-full h-full rounded-full bg-card flex items-center justify-center text-2xl font-black text-primary">
                 {initials || "GDG"}
               </div>
-              <div className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-emerald-500 border-2 border-card flex items-center justify-center text-white text-[10px]" title="عضو موثق">
+              <div className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-green border-2 border-card flex items-center justify-center text-primary-foreground text-[10px]" title="عضو موثق">
                 ✓
               </div>
             </div>
@@ -196,7 +196,7 @@ export default function PublicProfilePage() {
                     className="p-3.5 bg-card border rounded-2xl flex items-center justify-between hover:bg-accent transition-all group shadow-xs"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-xl bg-blue-soft text-blue flex items-center justify-center shrink-0">
                         <Mail className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 text-right">
@@ -218,7 +218,7 @@ export default function PublicProfilePage() {
                     className="p-3.5 bg-card border rounded-2xl flex items-center justify-between hover:bg-accent transition-all group shadow-xs"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-xl bg-green-soft text-green flex items-center justify-center shrink-0">
                         <Phone className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 text-right">

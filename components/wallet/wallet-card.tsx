@@ -87,7 +87,7 @@ export function WalletCard({ data, qrUrl, scale = 1 }: WalletCardProps) {
       style={{ maxWidth: `${DISPLAY_WIDTH * scale}px`, aspectRatio: `${FIGMA_WIDTH} / ${FIGMA_HEIGHT}` }}
     >
       <div
-        className="absolute left-0 top-0 origin-top-left overflow-hidden rounded-[24px] bg-white shadow-xl"
+        className="absolute left-0 top-0 origin-top-left overflow-hidden rounded-[24px] bg-card shadow-xl"
         style={{ width: FIGMA_WIDTH, height: FIGMA_HEIGHT, transform: `scale(${transformScale})` }}
       >
         <img
@@ -111,13 +111,13 @@ export function WalletCard({ data, qrUrl, scale = 1 }: WalletCardProps) {
 
         <div
           className={`absolute left-[167px] top-[485px] grid h-[200px] w-[200px] place-items-center rounded-[16px] ${
-            assets.hasQrFrame ? "" : "bg-white/10 shadow-[0_10px_30px_rgba(255,255,255,0.10)]"
+            assets.hasQrFrame ? "" : "bg-card/10 shadow-[0_10px_30px_rgba(255,255,255,0.10)]"
           }`}
         >
-          <div className="grid h-[174px] w-[174px] place-items-center rounded-[10px] bg-white shadow-sm">
+          <div className="grid h-[174px] w-[174px] place-items-center rounded-[10px] bg-card shadow-sm">
             <canvas ref={canvasRef} className="block h-[160px] w-[160px]" />
           </div>
-          {!qrReady && <div className="absolute inset-0 grid place-items-center bg-white/80 text-xs text-slate-500">Loading…</div>}
+          {!qrReady && <div className="absolute inset-0 grid place-items-center bg-card/80 text-xs text-ink-3">Loading…</div>}
         </div>
       </div>
     </div>

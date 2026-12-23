@@ -40,24 +40,24 @@ export function ClubStructureSummary({ lang, initialData }: ClubStructureSection
 
 
       {/* Single card with two sections side-by-side */}
-      <Card className="bg-white rounded-2xl shadow-lg border border-slate-200 hover:shadow-xl transition-shadow duration-300 max-w-6xl mx-auto mb-8">
+      <Card className="bg-card rounded-2xl shadow-lg border border-line hover:shadow-xl transition-shadow duration-300 max-w-6xl mx-auto mb-8">
         <CardContent className="p-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* RIGHT: Departments */}
-            <div className="space-y-6 lg:border-l lg:border-slate-200 lg:pl-8">
+            <div className="space-y-6 lg:border-l lg:border-line lg:pl-8">
               {/* Header */}
-              <div className="flex items-center gap-3 pb-4 border-b border-slate-200">
-                <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center shadow-md shrink-0">
-                  <Building2 className="h-4 w-4 text-white" />
+              <div className="flex items-center gap-3 pb-4 border-b border-line">
+                <div className="w-8 h-8 bg-green rounded-lg flex items-center justify-center shadow-md shrink-0">
+                  <Building2 className="h-4 w-4 text-primary-foreground" />
                 </div>
-                <h3 className="text-2xl font-bold text-slate-900">
+                <h3 className="text-2xl font-bold text-foreground">
                   {t('clubStructure.departmentsTitle')}
                 </h3>
               </div>
 
               {/* Specialized Departments */}
               <div>
-                <p className="text-sm text-slate-600 mb-3 font-medium flex items-center gap-2">
+                <p className="text-sm text-ink-2 mb-3 font-medium flex items-center gap-2">
                   <Lightbulb className="h-4 w-4" />
                   {t('clubStructure.specialized')}
                 </p>
@@ -70,10 +70,10 @@ export function ClubStructureSummary({ lang, initialData }: ClubStructureSection
                       >
                         <DepartmentIcon
                           icon={getPublicDepartmentIcon(dept)}
-                          className="h-7 w-7 text-white md:h-6 md:w-6"
+                          className="h-7 w-7 text-primary-foreground md:h-6 md:w-6"
                         />
                       </div>
-                      <span className="text-xs text-center text-slate-700 font-medium">{departmentName(dept)}</span>
+                      <span className="text-xs text-center text-ink-2 font-medium">{departmentName(dept)}</span>
                     </Link>
                   ))}
                 </div>
@@ -81,7 +81,7 @@ export function ClubStructureSummary({ lang, initialData }: ClubStructureSection
 
               {/* Administrative Departments */}
               <div>
-                <p className="text-sm text-slate-600 mb-3 font-medium flex items-center gap-2">
+                <p className="text-sm text-ink-2 mb-3 font-medium flex items-center gap-2">
                   <Cog className="h-4 w-4" />
                   {t('clubStructure.administrative')}
                 </p>
@@ -94,10 +94,10 @@ export function ClubStructureSummary({ lang, initialData }: ClubStructureSection
                       >
                         <DepartmentIcon
                           icon={getPublicDepartmentIcon(dept)}
-                          className="h-7 w-7 text-white md:h-6 md:w-6"
+                          className="h-7 w-7 text-primary-foreground md:h-6 md:w-6"
                         />
                       </div>
-                      <span className="text-xs text-center text-slate-700 font-medium">{departmentName(dept)}</span>
+                      <span className="text-xs text-center text-ink-2 font-medium">{departmentName(dept)}</span>
                     </Link>
                   ))}
                 </div>
@@ -107,12 +107,12 @@ export function ClubStructureSummary({ lang, initialData }: ClubStructureSection
                         {/* LEFT: Leadership */}
             <div className="space-y-6">
               {/* Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+              <div className="flex items-center justify-between pb-4 border-b border-line">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center shadow-md shrink-0">
-                    <Crown className="h-4 w-4 text-white" />
+                  <div className="w-8 h-8 bg-blue rounded-lg flex items-center justify-center shadow-md shrink-0">
+                    <Crown className="h-4 w-4 text-primary-foreground" />
                   </div>
-                  <h3 className="text-2xl font-bold text-slate-900">
+                  <h3 className="text-2xl font-bold text-foreground">
                     {t('clubStructure.leadership')}
                   </h3>
                 </div>
@@ -120,7 +120,7 @@ export function ClubStructureSummary({ lang, initialData }: ClubStructureSection
                   <Button
                     size="sm"
                     variant="outline"
-                    className="bg-white/80 hover:bg-white border-slate-300 text-slate-700 font-medium shadow-sm hover:shadow-md transition-shadow duration-200 text-xs sm:text-sm px-2 sm:px-3 shrink-0 cursor-pointer"
+                    className="bg-card/80 hover:bg-card border-line-strong text-ink-2 font-medium shadow-sm hover:shadow-md transition-shadow duration-200 text-xs sm:text-sm px-2 sm:px-3 shrink-0 cursor-pointer"
                   >
                     {t("clubStructure.viewFullStructure")}
                     <MoveRight className="h-5 w-5 ms-2 rtl:rotate-180" />
@@ -131,26 +131,26 @@ export function ClubStructureSummary({ lang, initialData }: ClubStructureSection
               {/* Leadership Info */}
               <div className="space-y-4">
                 {/* Leaders - القادة */}
-                <div className="bg-slate-50 rounded-lg p-4 border border-slate-200 text-center">
-                  <p className="text-sm text-slate-600 mb-2 font-medium">
+                <div className="bg-surface-2 rounded-lg p-4 border border-line text-center">
+                  <p className="text-sm text-ink-2 mb-2 font-medium">
                     {t('clubStructure.presidents')}
                   </p>
                   <div className="space-y-1">
                     {structure.presidents.length ? structure.presidents.map((name, index) => (
-                      <p key={`${name}-${index}`} className="text-lg font-bold text-slate-950">{name}</p>
-                    )) : <p className="text-sm text-slate-500">{t("clubStructurePage.noAssignments")}</p>}
+                      <p key={`${name}-${index}`} className="text-lg font-bold text-foreground">{name}</p>
+                    )) : <p className="text-sm text-ink-3">{t("clubStructurePage.noAssignments")}</p>}
                   </div>
                 </div>
 
                 {/* Board of Directors - مجلس الإدارة */}
-                <div className="bg-slate-50 rounded-lg p-4 border border-slate-200 text-center">
-                  <p className="text-sm text-slate-600 mb-2 font-medium">
+                <div className="bg-surface-2 rounded-lg p-4 border border-line text-center">
+                  <p className="text-sm text-ink-2 mb-2 font-medium">
                     {t('clubStructurePage.boardDirectors')}
                   </p>
                   <div className="space-y-1">
                     {boardMembers.length ? boardMembers.map((name, index) => (
-                      <p key={`${name}-${index}`} className="text-lg font-bold text-slate-950">{name}</p>
-                    )) : <p className="text-sm text-slate-500">{t("clubStructurePage.noAssignments")}</p>}
+                      <p key={`${name}-${index}`} className="text-lg font-bold text-foreground">{name}</p>
+                    )) : <p className="text-sm text-ink-3">{t("clubStructurePage.noAssignments")}</p>}
                   </div>
                 </div>
               </div>

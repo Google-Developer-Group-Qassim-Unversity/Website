@@ -43,7 +43,7 @@ export default async function MembersLeaderboard({ searchParams }: MembersLeader
   const fullArabicName = user?.publicMetadata?.fullArabicName as string | undefined
 
   return (
-    <div className={`min-h-screen bg-white text-slate-800 ${rtl ? 'rtl' : 'ltr'}`}>
+    <div className={`min-h-screen ${rtl ? 'rtl' : 'ltr'}`}>
       {/* Content */}
       <div className="">
         <div className="container max-w-6xl mx-auto px-4 py-8 pb-32">

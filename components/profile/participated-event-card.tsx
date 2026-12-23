@@ -36,12 +36,12 @@ export function ParticipatedEventCard({ event, bonus, locale }: ParticipatedEven
   }
 
   const pointsColor =
-    bonus.points > 0 ? 'text-green-600' : bonus.points < 0 ? 'text-red-600' : 'text-muted-foreground'
+    bonus.points > 0 ? 'text-green-ink' : bonus.points < 0 ? 'text-red-ink' : 'text-muted-foreground'
 
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border px-4 py-3">
       <div className="flex items-center gap-2 min-w-0">
-        <Sparkle className="h-3.5 w-3.5 shrink-0 text-blue-600" />
+        <Sparkle className="h-3.5 w-3.5 shrink-0 text-blue-ink" />
         <span className="font-medium text-sm truncate">{bonus.title}</span>
       </div>
       <div className="flex items-center gap-2.5 shrink-0">

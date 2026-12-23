@@ -16,11 +16,11 @@ const SOCIAL: readonly { href: string; icon: LucideIcon; ar: string; en: string 
 
 function ContactCard({ lang, subject, lead }: { lang: "ar" | "en"; subject: string; lead: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
-      <p className="text-slate-700">{lead}</p>
+    <div className="rounded-xl border border-line bg-surface-2 p-4 space-y-3">
+      <p className="text-ink-2">{lead}</p>
       <a
         href={clubEmailHref(subject)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-blue/85 transition-colors"
       >
         <Mail className="h-4 w-4 shrink-0" />
         <span dir="ltr">{CLUB_EMAIL}</span>
@@ -32,7 +32,7 @@ function ContactCard({ lang, subject, lead }: { lang: "ar" | "en"; subject: stri
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:text-slate-900 hover:border-slate-300 transition-colors"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink-2 hover:text-foreground hover:border-line-strong transition-colors"
             >
               <Icon className="h-4 w-4 shrink-0" />
               {lang === "ar" ? ar : en}

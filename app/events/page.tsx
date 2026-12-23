@@ -37,7 +37,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
   ])
 
   return (
-    <div className={`container mx-auto px-4 py-8 max-w-7xl bg-white ${rtl ? 'rtl' : 'ltr'}`}>
+    <div className={`container mx-auto px-4 py-8 max-w-7xl bg-card ${rtl ? 'rtl' : 'ltr'}`}>
       <PageBreadcrumb
         className="mb-6"
         items={[

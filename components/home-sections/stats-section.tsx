@@ -23,7 +23,7 @@ interface StatCardPropsWithColor extends StatCardProps {
 
 function StatCard({ icon, title, value, description, iconBgColor, iconColor }: StatCardPropsWithColor) {
   return (
-    <Card className="bg-white border border-slate-200 rounded-lg flex-1 min-w-0">
+    <Card className="bg-card border border-line rounded-lg flex-1 min-w-0">
       <CardContent className="p-3 sm:p-4 md:p-6 flex flex-col items-center justify-center text-center">
         <div className="flex flex-col items-center justify-center gap-2 mb-2 md:mb-3">
           <div className={`p-2 md:p-3 ${iconBgColor} rounded-lg`}>
@@ -33,11 +33,11 @@ function StatCard({ icon, title, value, description, iconBgColor, iconColor }: S
           </div>
         </div>
         <div className="space-y-1">
-          <p className="text-xs font-medium text-slate-500 uppercase">{title}</p>
-          <p className="text-2xl md:text-3xl font-bold text-slate-900">
+          <p className="text-xs font-medium text-ink-3 uppercase">{title}</p>
+          <p className="text-2xl md:text-3xl font-bold text-foreground">
             {typeof value === 'number' ? value.toLocaleString() : value}
           </p>
-          <p className="text-xs text-slate-500 hidden sm:block">{description}</p>
+          <p className="text-xs text-ink-3 hidden sm:block">{description}</p>
         </div>
       </CardContent>
     </Card>
@@ -68,24 +68,24 @@ export function StatsSection({ lang }: StatsSectionProps) {
           title={t('stats.members.title')}
           value={membersCount}
           description={t('stats.members.description')}
-          iconBgColor="bg-blue-500"
-          iconColor="text-white"
+          iconBgColor="bg-blue"
+          iconColor="text-primary-foreground"
         />
         <StatCard
           icon={<Building2 className="h-5 w-5 md:h-6 md:w-6" />}
           title={t('stats.departments.title')}
           value={departmentsCount}
           description={t('stats.departments.description')}
-          iconBgColor="bg-green-500"
-          iconColor="text-white"
+          iconBgColor="bg-green"
+          iconColor="text-primary-foreground"
         />
         <StatCard
           icon={<CalendarDays className="h-5 w-5 md:h-6 md:w-6" />}
           title={t('stats.events.title')}
           value={eventsCount}
           description={t('stats.events.description')}
-          iconBgColor="bg-blue-500"
-          iconColor="text-white"
+          iconBgColor="bg-blue"
+          iconColor="text-primary-foreground"
         />
       </div>
     </section>

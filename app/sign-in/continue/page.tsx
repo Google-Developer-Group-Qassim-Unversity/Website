@@ -60,7 +60,7 @@ function ContinueContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-surface-2 p-4">
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>{t('auth.entry.newAccountTitle')}</CardTitle>

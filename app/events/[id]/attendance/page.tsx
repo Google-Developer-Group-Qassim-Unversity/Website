@@ -129,14 +129,14 @@ function AttendanceContent() {
       case "loading":
         return <Loader2 className="h-16 w-16 animate-spin text-primary" />
       case "success":
-        return <CheckCircle2 className="h-16 w-16 text-green-500" />
+        return <CheckCircle2 className="h-16 w-16 text-green" />
       case "error":
-        return <XCircle className="h-16 w-16 text-red-500" />
+        return <XCircle className="h-16 w-16 text-red" />
       case "missing-token":
       case "broken-token":
-        return <AlertTriangle className="h-16 w-16 text-amber-500" />
+        return <AlertTriangle className="h-16 w-16 text-yellow-ink" />
       case "auth-required":
-        return <Clock className="h-16 w-16 text-blue-500" />
+        return <Clock className="h-16 w-16 text-blue" />
       default:
         return null
     }
@@ -164,14 +164,14 @@ function AttendanceContent() {
   const getCardStyle = () => {
     switch (result.status) {
       case "success":
-        return "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950"
+        return "border-green/30 bg-green-soft "
       case "error":
-        return "border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950"
+        return "border-red/30 bg-red-soft "
       case "missing-token":
       case "broken-token":
-        return "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
+        return "border-yellow/30 bg-yellow-soft "
       case "auth-required":
-        return "border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950"
+        return "border-blue/30 bg-blue-soft "
       default:
         return ""
     }

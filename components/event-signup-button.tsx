@@ -197,13 +197,13 @@ export function EventSignupButton({
 
   const getButtonClassName = () => {
     if (statusCheckError) {
-      return "bg-orange-500 text-white cursor-not-allowed hover:bg-red-500"
+      return "bg-yellow-soft text-yellow-ink cursor-not-allowed"
     }
     if (isCompleted) {
-      return "bg-green-500 text-white hover:bg-green-500 disabled:opacity-90"
+      return "bg-green text-primary-foreground disabled:opacity-90"
     }
     if (isPartial) {
-      return "bg-amber-400 text-black hover:bg-amber-400"
+      return "bg-yellow text-pill-ink hover:bg-yellow/85"
     }
     return ""
   }
@@ -248,7 +248,7 @@ export function EventSignupButton({
             </AlertDialogDescription>
           </AlertDialogHeader>
           {signupMutation.error && (
-            <div className="text-sm text-red-500 bg-red-50 dark:bg-red-950 p-3 rounded-md">
+            <div className="text-sm text-red bg-red-soft p-3 rounded-md">
               {signupErrorMessage(signupMutation.error)}
             </div>
           )}
