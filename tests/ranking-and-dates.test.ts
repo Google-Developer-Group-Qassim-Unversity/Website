@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { countAr, eventDay, eventTime, eventWhen } from "../lib/event-dates.ts"
-import { withPlaces } from "../lib/ranking.ts"
+import { countAr, eventDay, eventTime, eventWhen } from "../lib/event-dates"
+import { withPlaces } from "../lib/ranking"
 
 test("equal points share a place and the next place is skipped", () => {
   const places = withPlaces([{ p: 5 }, { p: 9 }, { p: 5 }, { p: 1 }], (row) => row.p)
