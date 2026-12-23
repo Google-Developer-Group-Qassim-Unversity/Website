@@ -34,7 +34,7 @@ export default async function ProfilePage() {
 
   return (
     <div
-      className="container mx-auto px-4 py-8 max-w-7xl"
+      className="page py-4 lg:py-8"
       dir={rtl ? "rtl" : "ltr"}
     >
       <h1 className="lg:hidden text-2xl font-semibold text-center mb-8">

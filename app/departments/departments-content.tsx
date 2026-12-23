@@ -43,25 +43,20 @@ export function DepartmentsContent({
   return (
     <>
       {/* Header */}
-      <div className="mb-8">
-        <PageHeader
-          icon={Building2}
-          iconColor="green"
-          heading={heading}
-          subHeading={`${departmentsCount} ${subHeadingLabel}`}
-        />
+      <PageHeader
+        heading={heading}
+        subHeading={`${departmentsCount} ${subHeadingLabel}`}
+      >
         {availableSemesters.length > 1 && (
-          <div className="-mt-6 flex justify-center">
-            <Suspense>
-              <SemesterSelector
-                currentSemester={semester}
-                defaultSemester={currentSemester}
-                availableSemesters={availableSemesters}
-              />
-            </Suspense>
-          </div>
+          <Suspense>
+            <SemesterSelector
+              currentSemester={semester}
+              defaultSemester={currentSemester}
+              availableSemesters={availableSemesters}
+            />
+          </Suspense>
         )}
-      </div>
+      </PageHeader>
 
       {/* Department Type Leaderboards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

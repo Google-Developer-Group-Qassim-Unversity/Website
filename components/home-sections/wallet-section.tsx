@@ -23,7 +23,7 @@ export function WalletSection() {
   const previewCard = cardData ?? PLACEHOLDER_WALLET_CARD
 
   return (
-    <section className="container mx-auto px-4 py-12">
+    <section className="page py-12">
       <Card className="bg-blue-soft rounded-2xl shadow-lg border border-blue/30 overflow-hidden">
         <CardContent className="p-6 sm:p-10 flex flex-col md:flex-row items-center gap-8 md:gap-12">
           <div className="flex-1 space-y-5 text-center md:text-start">

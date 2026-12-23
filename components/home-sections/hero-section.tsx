@@ -11,7 +11,7 @@ export function HeroSection({ lang }: HeroSectionProps) {
 
   return (
 
-    <section className="container mx-auto px-4 pt-12 md:pt-20 pb-8 md:pb-12">
+    <section className="page pt-12 md:pt-20 pb-8 md:pb-12">
       
       <div className="text-center space-y-6 max-w-4xl mx-auto">
         {/* Logo with Version Badge */}

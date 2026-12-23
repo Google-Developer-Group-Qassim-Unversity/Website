@@ -7,7 +7,6 @@ import { getSemesters } from "@/lib/semesters"
 import { resolveSemesterParam } from "@/lib/semester-param"
 import { MembersContent } from "./members-content"
 import { getLanguageFromCookies, getTranslation, isRTL } from "@/lib/server-i18n"
-import { PageBreadcrumb } from "@/components/page-breadcrumb"
 
 export const metadata: Metadata = {
   title: "Members Leaderboard",
@@ -43,18 +42,10 @@ export default async function MembersLeaderboard({ searchParams }: MembersLeader
   const fullArabicName = user?.publicMetadata?.fullArabicName as string | undefined
 
   return (
-    <div className={`min-h-screen ${rtl ? 'rtl' : 'ltr'}`}>
+    <div>
       {/* Content */}
-      <div className="">
-        <div className="container max-w-6xl mx-auto px-4 py-8 pb-32">
-          <PageBreadcrumb
-            className="mb-6"
-            items={[
-              { label: t('nav.home'), href: '/' },
-              { label: t('nav.members') },
-            ]}
-          />
-
+      <div>
+        <div className="page">
           <HydrationBoundary state={dehydrate(queryClient)}>
             <MembersContent
               heading={t('members.heading')}

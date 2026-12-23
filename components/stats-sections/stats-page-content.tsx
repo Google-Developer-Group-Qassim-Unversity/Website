@@ -369,7 +369,7 @@ export function StatsPageContent({ lang }: StatsPageContentProps) {
       </section>
 
       {/* ===== BIG NUMBERS ===== */}
-      <section className="container mx-auto px-4 pb-12">
+      <section className="page pb-12">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 md:gap-6">
           <StatCard
             icon={CalendarDays}
@@ -399,7 +399,7 @@ export function StatsPageContent({ lang }: StatsPageContentProps) {
       </section>
 
       {/* ===== EVENTS BY ACTION TYPE ===== */}
-      <section className="container mx-auto px-4 pb-12">
+      <section className="page pb-12">
         <SectionHeader icon={BarChart3} title={t("stats.types.title")} />
 
         <Card className="bg-card border border-line rounded-2xl shadow-lg max-w-2xl mx-auto">
@@ -418,7 +418,7 @@ export function StatsPageContent({ lang }: StatsPageContentProps) {
       </section>
 
       {/* ===== SEMESTER COMPARISON ===== */}
-      <section className="container mx-auto px-4 pb-12">
+      <section className="page pb-12">
         <SectionHeader icon={TrendingUp} title={t("stats.semester.comparison")} gradient="bg-green" />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-6">
@@ -493,7 +493,7 @@ export function StatsPageContent({ lang }: StatsPageContentProps) {
       </section>
 
       {/* ===== DEPARTMENT PERFORMANCE ===== */}
-      <section className="container mx-auto px-4 pb-12">
+      <section className="page pb-12">
         <SectionHeader icon={BarChart3} title={t("stats.department.title")} gradient="bg-yellow" />
 
         <div className="flex justify-center mb-6">
@@ -568,7 +568,7 @@ export function StatsPageContent({ lang }: StatsPageContentProps) {
       </section>
 
       {/* ===== TOP MEMBERS ===== */}
-      <section className="container mx-auto px-4 pb-16">
+      <section className="page pb-16">
         <SectionHeader icon={Trophy} title={t("stats.highlights.topMembers")} gradient="bg-yellow" />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">

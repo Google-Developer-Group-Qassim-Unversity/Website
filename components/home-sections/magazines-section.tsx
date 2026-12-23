@@ -17,7 +17,7 @@ export function MagazinesSection() {
   const magazines = apiMagazines.slice(0, 3).map(toMagazine);
 
   return (
-    <section className="container mx-auto px-4 py-12">
+    <section className="page py-12">
       <HomeSectionHeader
         icon={BookOpen}
         title={t('magazines.section.title')}

@@ -61,6 +61,10 @@ export const resources = {
       "events.viewAll": "View All Events",
 
       // Navigation
+      "nav.brand": "GDG Qassim",
+      "nav.label": "Navigation",
+      "nav.more": "More",
+      "nav.switchLanguage": "العربية",
       "nav.home": "Home",
       "nav.members": "Members",
       "nav.departments": "Departments",
@@ -352,8 +356,9 @@ export const resources = {
       // Footer
       "footer.about.title": "About GDG Qassim",
       "footer.about.description": "GDG Qassim is a student-led community fostering innovation and technical skills through workshops, events, and collaborative projects.",
-      "footer.quickLinks.title": "Quick Links",
-      "footer.connect.title": "Connect With Us",
+      "footer.site.title": "Site",
+      "footer.follow.title": "Follow us",
+      "footer.help.title": "Help",
       "footer.developers.title": "Developers",
       "footer.developers.builtWith": "Built with ❤️ by",
       "footer.social.joinUs": "Join Our Community",
@@ -835,6 +840,10 @@ export const resources = {
       "events.viewAll": "شف كل الفعاليات",
 
       // Navigation
+      "nav.brand": "GDG القصيم",
+      "nav.label": "التنقل",
+      "nav.more": "المزيد",
+      "nav.switchLanguage": "English",
       "nav.home": "الرئيسية",
       "nav.members": "الأعضاء",
       "nav.departments": "الأقسام",
@@ -1132,14 +1141,15 @@ export const resources = {
       // Footer
       "footer.about.title": "عن GDG القصيم",
       "footer.about.description": "مجموعة قوقل للطلبة المطورين مجتمع طلابي يسعى لبناء مجتمع تقني مبتكر من خلال ورش العمل والفعاليات والمشاريع الجماعية.",
-      "footer.quickLinks.title": "روابط سريعة",
-      "footer.connect.title": "تواصل معنا",
+      "footer.site.title": "الموقع",
+      "footer.follow.title": "تابعنا",
+      "footer.help.title": "المساعدة",
       "footer.developers.title": "المطورين",
       "footer.developers.builtWith": "تم بناء الموقع بـ ❤️ من",
       "footer.social.joinUs": "انضم لمجتمعنا",
       "footer.social.telegram": "مجموعة التلقرام",
       "footer.social.discord": "سيرفر الديسكورد",
-      "footer.social.twitter": "تطبيق X",
+      "footer.social.twitter": "X",
       "footer.social.hashtag": "هاشتاقنا على تويتر",
       "footer.social.tiktok": "تيك توك",
       "footer.social.email": "تواصل معنا",

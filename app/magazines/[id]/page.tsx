@@ -64,7 +64,6 @@ export default async function MagazineReaderPage({ params }: MagazineReaderPageP
   return (
     <div
       className="relative flex flex-col h-screen bg-surface-2 overflow-hidden"
-      dir={rtl ? "rtl" : "ltr"}
     >
       <header className="flex items-center justify-between gap-3 border-b border-line bg-card px-4 py-2.5">
         <Button
@@ -86,7 +85,7 @@ export default async function MagazineReaderPage({ params }: MagazineReaderPageP
         <div className="w-8 sm:w-32 shrink-0" aria-hidden="true" />
       </header>
 
-      <main className="flex-1 relative bg-surface-2 overflow-hidden">
+      <div className="flex-1 relative bg-surface-2 overflow-hidden">
         <div className="absolute inset-0 flex items-center justify-center -z-10">
           <div className="flex flex-col items-center gap-3">
             <Loader2 className="h-8 w-8 text-ink-3 animate-spin" />
@@ -102,7 +101,7 @@ export default async function MagazineReaderPage({ params }: MagazineReaderPageP
           allow="clipboard-write"
           loading="eager"
         />
-      </main>
+      </div>
     </div>
   )
 }

@@ -1,35 +1,18 @@
-import { LucideIcon } from 'lucide-react'
+import Link from "next/link"
+import { ChevronRight } from "lucide-react"
 
-interface SectionHeaderProps {
-  icon: LucideIcon
-  title: string
-  color: 'blue' | 'pink' | 'green'
-}
-
-const colorClasses = {
-  blue: {
-    badge: 'bg-blue',
-  },
-  pink: {
-    badge: 'bg-red',
-  },
-  green: {
-    badge: 'bg-green',
-  }
-}
-
-export function SectionHeader({ icon: Icon, title, color }: SectionHeaderProps) {
-  const classes = colorClasses[color]
-  
+/** A section's name, and a link to all of it when the section shows a part. */
+export function SectionHeader({ title, link, children }: { title: React.ReactNode; link?: { href: string; label: string; prefetch?: false }; children?: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3 mb-4">
-      <div className={`p-1.5 ${classes.badge} rounded-lg`}>
-        <Icon className="h-4 w-4 text-primary-foreground" />
-      </div>
-      <h3 className="text-sm font-semibold text-ink-2 uppercase tracking-wider">
-        {title}
-      </h3>
-      <div className="flex-1 h-px bg-surface-3"></div>
+    <div className="mb-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 lg:mb-5.5">
+      <h2 className="me-auto text-[22px] leading-8 font-extrabold text-foreground ltr:tracking-tight lg:text-[30px] lg:leading-10">{title}</h2>
+      {children}
+      {link ? (
+        <Link href={link.href} prefetch={link.prefetch} className="inline-flex min-h-11 items-center gap-1 text-[15px] font-bold whitespace-nowrap text-blue underline-offset-4 hover:underline">
+          {link.label}
+          <ChevronRight className="size-4 rtl:-scale-x-100" strokeWidth={2.4} />
+        </Link>
+      ) : null}
     </div>
   )
 }
