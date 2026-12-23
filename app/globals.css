@@ -354,10 +354,23 @@
     text-size-adjust: 100%;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-ink-2;
+    font-weight: 500;
     font-family: var(--font-ui);
     line-height: 1.65;
     -webkit-tap-highlight-color: transparent;
+  }
+  /* Running text is the quieter ink; titles, bold words and labels stand out. */
+  h1,
+  h2,
+  h3,
+  h4,
+  strong,
+  b,
+  label,
+  input,
+  textarea {
+    @apply text-foreground;
   }
   ::selection {
     background-color: var(--yellow-soft);
