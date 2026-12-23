@@ -14,7 +14,7 @@ export function findMember<T extends { name: string; uniId?: string | null }>(ro
   const lowerName = name?.trim().toLowerCase()
   return (
     (id ? rows.find((row) => String(row.uniId ?? "").trim() === id) : undefined) ??
-    (lowerName ? rows.find((row) => row.name.toLowerCase() === lowerName) : undefined)
+    (lowerName ? rows.find((row) => row.name.trim().toLowerCase() === lowerName) : undefined)
   )
 }
 

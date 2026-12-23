@@ -35,4 +35,5 @@ test("honours a valid past semester from string or array searchParam", () => {
 test("withSemesterHref appends semester only when non-default", () => {
   assert.equal(withSemesterHref("/members/12", undefined), "/members/12")
   assert.equal(withSemesterHref("/members/12", 472), "/members/12?semester=472")
+  assert.equal(withSemesterHref("/leaderboard?tab=departments", 471), "/leaderboard?tab=departments&semester=471")
 })
