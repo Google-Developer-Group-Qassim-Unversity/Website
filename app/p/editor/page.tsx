@@ -254,7 +254,7 @@ export default function ProfileEditorPage() {
   if (!profileData) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center space-y-4" dir="rtl">
-        <div className="w-16 h-16 rounded-3xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-2xl mx-auto">
+        <div className="w-16 h-16 rounded-3xl bg-yellow-soft text-yellow-ink flex items-center justify-center text-2xl mx-auto">
           <Sparkles className="w-8 h-8" />
         </div>
         <h2 className="text-xl font-black text-foreground">لم تنشئ بطاقة عضويتك بعد</h2>
@@ -271,7 +271,7 @@ export default function ProfileEditorPage() {
   const publicUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/p/${profileData.uuid}`
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] py-10 px-4 sm:px-6 bg-gradient-to-b from-background via-muted/20 to-background" dir="rtl">
+    <div className="min-h-[calc(100vh-4rem)] py-10 px-4 sm:px-6 " dir="rtl">
       <div className="max-w-lg mx-auto space-y-6">
         {/* Top Bar Header */}
         <div className="flex items-center justify-between">
@@ -461,7 +461,7 @@ export default function ProfileEditorPage() {
                         size="icon"
                         variant="ghost"
                         onClick={() => handleRemoveSocialLink(link.id)}
-                        className="h-9 w-9 text-red-500 hover:bg-red-500/10 rounded-xl shrink-0"
+                        className="h-9 w-9 text-red hover:bg-red-soft rounded-xl shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -486,7 +486,7 @@ export default function ProfileEditorPage() {
               type="button"
               onClick={handleSave}
               disabled={isSaving || !officialName.trim() || !publicName.trim()}
-              className="w-full h-12 text-sm font-bold gap-2 rounded-xl shadow-md bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white cursor-pointer"
+              className="w-full h-12 text-sm font-bold gap-2 rounded-xl shadow-md cursor-pointer"
             >
               {isSaving ? (
                 <>

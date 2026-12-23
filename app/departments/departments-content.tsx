@@ -71,7 +71,7 @@ export function DepartmentsContent({
           description={specializedDesc}
           departments={practicalDepartments}
           icon={Wrench}
-          gradientColors={{ from: "from-green-500", to: "to-green-600" }}
+          tone="bg-green"
           semester={querySemester}
         />
         <DepartmentTypeCard
@@ -80,7 +80,7 @@ export function DepartmentsContent({
           description={administrativeDesc}
           departments={administrativeDepartments}
           icon={Settings}
-          gradientColors={{ from: "from-blue-500", to: "to-blue-600" }}
+          tone="bg-blue"
           semester={querySemester}
         />
       </div>

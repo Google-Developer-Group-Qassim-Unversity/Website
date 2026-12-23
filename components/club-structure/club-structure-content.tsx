@@ -21,12 +21,12 @@ function PeopleList({
   emptyText: string
   prominent?: boolean
 }) {
-  if (!people.length) return <p className="py-2 text-center text-sm text-slate-500">{emptyText}</p>
+  if (!people.length) return <p className="py-2 text-center text-sm text-ink-3">{emptyText}</p>
 
   return people.map((person, index) => (
-    <div key={`${person}-${index}`} className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2">
+    <div key={`${person}-${index}`} className="rounded-lg border border-line bg-surface-2 px-4 py-2">
       <p
-        className={`text-center ${prominent ? "text-lg font-bold text-slate-950" : "text-sm font-medium text-slate-700"}`}
+        className={`text-center ${prominent ? "text-lg font-bold text-foreground" : "text-sm font-medium text-ink-2"}`}
       >
         {person}
       </p>
@@ -54,9 +54,9 @@ function DepartmentCard({
   membersLabel: string
 }) {
   return (
-    <Card id={cardId} className="scroll-mt-20 rounded-lg border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+    <Card id={cardId} className="scroll-mt-20 rounded-lg border border-line bg-card shadow-sm transition-shadow hover:shadow-md">
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-3 text-lg font-bold text-slate-900">
+        <CardTitle className="flex items-center gap-3 text-lg font-bold text-foreground">
           <div
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${highlighted ? "animate-[scale_0.6s_ease-in-out]" : ""}`}
             style={{ backgroundColor: getPublicDepartmentColor(department) }}
@@ -68,22 +68,22 @@ function DepartmentCard({
         {(department.leader || department.deputy) && (
           <div className="mt-3 space-y-2">
             {department.leader && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-                <p className="text-center text-sm font-medium text-slate-600">{leaderLabel}</p>
-                <p className="mt-1 text-center text-lg font-bold text-slate-950">{department.leader}</p>
+              <div className="rounded-lg border border-line bg-surface-2 px-4 py-3">
+                <p className="text-center text-sm font-medium text-ink-2">{leaderLabel}</p>
+                <p className="mt-1 text-center text-lg font-bold text-foreground">{department.leader}</p>
               </div>
             )}
             {department.deputy && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-                <p className="text-center text-sm font-medium text-slate-600">{deputyLabel}</p>
-                <p className="mt-1 text-center text-lg font-bold text-slate-950">{department.deputy}</p>
+              <div className="rounded-lg border border-line bg-surface-2 px-4 py-3">
+                <p className="text-center text-sm font-medium text-ink-2">{deputyLabel}</p>
+                <p className="mt-1 text-center text-lg font-bold text-foreground">{department.deputy}</p>
               </div>
             )}
           </div>
         )}
       </CardHeader>
       <CardContent className="space-y-2 pb-6">
-        <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+        <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink-2">
           <Users className="h-4 w-4" />
           {membersLabel}
         </p>
@@ -140,16 +140,16 @@ export function ClubStructureContent({
   const departmentName = (department: PublicClubDepartment) => (rtl ? department.ar_name : department.name)
 
   return (
-    <div className={`min-h-screen bg-white text-slate-800 ${rtl ? "rtl" : "ltr"}`}>
+    <div className={`min-h-screen ${rtl ? "rtl" : "ltr"}`}>
       <div className="container mx-auto max-w-6xl px-4 py-8">
         <div className="mb-12 text-center">
           <div className="mb-6 flex flex-col items-center justify-center gap-4 md:flex-row">
-            <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-blue-500">
-              <Users className="h-8 w-8 text-white" />
+            <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-blue">
+              <Users className="h-8 w-8 text-primary-foreground" />
             </div>
-            <h1 className="text-3xl font-bold text-slate-900 md:text-4xl">{t("clubStructurePage.title")}</h1>
+            <h1 className="text-3xl font-bold text-foreground md:text-4xl">{t("clubStructurePage.title")}</h1>
           </div>
-          <p className="mx-auto max-w-2xl text-lg text-slate-600">{t("clubStructurePage.subtitle")}</p>
+          <p className="mx-auto max-w-2xl text-lg text-ink-2">{t("clubStructurePage.subtitle")}</p>
           {availableSemesters.length > 1 && (
             <div className="mt-6 flex justify-center">
               {/* useSearchParams needs a Suspense boundary on a dynamic page. */}
@@ -165,17 +165,17 @@ export function ClubStructureContent({
         </div>
 
         {semester < currentSemester && (
-          <div className="mb-8 flex flex-col items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-center sm:flex-row sm:justify-center">
-            <p className="text-sm font-medium text-amber-900">{t("clubStructurePage.pastSemester")}</p>
-            <Link href="/club-structure" className="text-sm font-semibold text-amber-900 underline underline-offset-4">
+          <div className="mb-8 flex flex-col items-center gap-2 rounded-lg border border-yellow/30 bg-yellow-soft p-4 text-center sm:flex-row sm:justify-center">
+            <p className="text-sm font-medium text-yellow-ink">{t("clubStructurePage.pastSemester")}</p>
+            <Link href="/club-structure" className="text-sm font-semibold text-yellow-ink underline underline-offset-4">
               {t("clubStructurePage.backToCurrent")}
             </Link>
           </div>
         )}
 
         {loadFailed && (
-          <div className="mb-8 rounded-lg border border-red-200 bg-red-50 p-5 text-center">
-            <p className="text-sm font-medium text-red-800">{t("clubStructurePage.loadError")}</p>
+          <div className="mb-8 rounded-lg border border-red/30 bg-red-soft p-5 text-center">
+            <p className="text-sm font-medium text-red-ink">{t("clubStructurePage.loadError")}</p>
             <Button className="mt-3" variant="outline" onClick={() => window.location.reload()}>
               {t("clubStructurePage.tryAgain")}
             </Button>
@@ -183,20 +183,20 @@ export function ClubStructureContent({
         )}
 
         <div className="mt-12 space-y-12">
-          <div className="rounded-lg border border-slate-200 bg-white p-8">
+          <div className="rounded-lg border border-line bg-card p-8">
             <div className="mb-8 text-center">
-              <h2 className="inline-flex items-center gap-3 text-2xl font-bold text-slate-900">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500">
-                  <Crown className="h-5 w-5 text-white" />
+              <h2 className="inline-flex items-center gap-3 text-2xl font-bold text-foreground">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue">
+                  <Crown className="h-5 w-5 text-primary-foreground" />
                 </span>
                 {t("clubStructurePage.leadership")}
               </h2>
             </div>
             <div className="mx-auto grid max-w-3xl grid-cols-1 gap-6 md:grid-cols-2">
-              <Card className="rounded-lg border border-slate-200 bg-white shadow-sm">
+              <Card className="rounded-lg border border-line bg-card shadow-sm">
                 <CardHeader className="pb-4">
-                  <CardTitle className="flex items-center justify-center gap-3 text-lg font-bold text-slate-900">
-                    <Crown className="h-5 w-5 text-blue-600" />
+                  <CardTitle className="flex items-center justify-center gap-3 text-lg font-bold text-foreground">
+                    <Crown className="h-5 w-5 text-blue-ink" />
                     {t("clubStructurePage.presidents")}
                   </CardTitle>
                 </CardHeader>
@@ -208,11 +208,11 @@ export function ClubStructureContent({
                   />
                 </CardContent>
               </Card>
-              <Card className="rounded-lg border border-slate-200 bg-white shadow-sm">
+              <Card className="rounded-lg border border-line bg-card shadow-sm">
                 <CardHeader className="pb-4">
-                  <CardTitle className="flex items-center justify-center gap-3 text-lg font-bold text-slate-900">
+                  <CardTitle className="flex items-center justify-center gap-3 text-lg font-bold text-foreground">
                     <span className="flex h-8 w-8 items-center justify-center">
-                      <Sparkles className="h-4 w-4 text-purple-500" />
+                      <Sparkles className="h-4 w-4 text-blue" />
                     </span>
                     {t("clubStructurePage.boardDirectors")}
                   </CardTitle>
@@ -226,8 +226,8 @@ export function ClubStructureContent({
 
           <DepartmentSection
             id="specialized-departments"
-            icon={<Lightbulb className="h-5 w-5 text-white" />}
-            iconColor="bg-purple-500"
+            icon={<Lightbulb className="h-5 w-5 text-primary-foreground" />}
+            iconColor="bg-blue"
             title={t("clubStructurePage.specializedDepts")}
             description={t("clubStructurePage.specializedDesc")}
             departments={specialized}
@@ -238,8 +238,8 @@ export function ClubStructureContent({
           />
           <DepartmentSection
             id="administrative-departments"
-            icon={<Cog className="h-5 w-5 text-white" />}
-            iconColor="bg-emerald-500"
+            icon={<Cog className="h-5 w-5 text-primary-foreground" />}
+            iconColor="bg-green"
             title={t("clubStructurePage.administrativeDepts")}
             description={t("clubStructurePage.administrativeDesc")}
             departments={administrative}
@@ -278,13 +278,13 @@ function DepartmentSection({
   t: (key: string) => string
 }) {
   return (
-    <div id={id} className="rounded-lg border border-slate-200 bg-white p-8">
+    <div id={id} className="rounded-lg border border-line bg-card p-8">
       <div className="mb-8 text-center">
-        <h2 className="inline-flex items-center gap-3 text-2xl font-bold text-slate-900">
+        <h2 className="inline-flex items-center gap-3 text-2xl font-bold text-foreground">
           <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${iconColor}`}>{icon}</span>
           {title}
         </h2>
-        <p className="mt-2 text-slate-600">{description}</p>
+        <p className="mt-2 text-ink-2">{description}</p>
       </div>
       {departments.length ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -306,7 +306,7 @@ function DepartmentSection({
           })}
         </div>
       ) : (
-        <p className="py-8 text-center text-sm text-slate-500">{t("clubStructurePage.noDepartments")}</p>
+        <p className="py-8 text-center text-sm text-ink-3">{t("clubStructurePage.noDepartments")}</p>
       )}
     </div>
   )

@@ -9,13 +9,13 @@ interface HomeSectionHeaderProps {
 export function HomeSectionHeader({ icon: Icon, title, subtitle }: HomeSectionHeaderProps) {
   return (
     <div className="text-center mb-8 space-y-3">
-      <div className="inline-flex items-center justify-center w-12 h-12 bg-slate-100 rounded-xl border border-slate-200">
-        <Icon className="w-6 h-6 text-slate-700" />
+      <div className="inline-flex items-center justify-center w-12 h-12 bg-surface-2 rounded-xl border border-line">
+        <Icon className="w-6 h-6 text-ink-2" />
       </div>
-      <h2 className="text-2xl md:text-4xl font-bold tracking-tight text-slate-900">
+      <h2 className="text-2xl md:text-4xl font-bold tracking-tight text-foreground">
         {title}
       </h2>
-      <p className="text-slate-600 text-sm md:text-base max-w-2xl mx-auto">
+      <p className="text-ink-2 text-sm md:text-base max-w-2xl mx-auto">
         {subtitle}
       </p>
     </div>

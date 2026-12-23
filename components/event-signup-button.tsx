@@ -203,7 +203,7 @@ export function EventSignupButton({
       return "bg-green-soft text-green-ink hover:bg-green-soft disabled:bg-green-soft disabled:text-green-ink"
     }
     if (isPartial) {
-      return "bg-amber-400 text-black hover:bg-amber-400"
+      return "bg-yellow text-pill-ink hover:bg-yellow/85"
     }
     return ""
   }
@@ -248,7 +248,7 @@ export function EventSignupButton({
             </AlertDialogDescription>
           </AlertDialogHeader>
           {signupMutation.error && (
-            <div className="text-sm text-red-500 bg-red-50 dark:bg-red-950 p-3 rounded-md">
+            <div className="text-sm text-red bg-red-soft p-3 rounded-md">
               {signupErrorMessage(signupMutation.error)}
             </div>
           )}

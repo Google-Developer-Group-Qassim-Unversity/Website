@@ -224,7 +224,7 @@ function ForgotPasswordContent() {
   // Step 1: University ID
   if (step === 'identifier') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8 relative">
+      <div className="min-h-screen flex items-center justify-center bg-surface-2 py-12 px-4 sm:px-6 lg:px-8 relative">
         <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle className="text-2xl font-bold text-center">{t('auth.forgotPassword.step1.title')}</CardTitle>
@@ -292,7 +292,7 @@ function ForgotPasswordContent() {
   // Step 2: Verification Code
   if (step === 'verification') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8 relative">
+      <div className="min-h-screen flex items-center justify-center bg-surface-2 py-12 px-4 sm:px-6 lg:px-8 relative">
         <Card className="w-full max-w-md">
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl font-bold text-center">{t('auth.forgotPassword.step2.title')}</CardTitle>
@@ -408,7 +408,7 @@ function ForgotPasswordContent() {
 
   // Step 3: New Password
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8 relative">
+    <div className="min-h-screen flex items-center justify-center bg-surface-2 py-12 px-4 sm:px-6 lg:px-8 relative">
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="text-2xl font-bold text-center">{t('auth.forgotPassword.step3.title')}</CardTitle>

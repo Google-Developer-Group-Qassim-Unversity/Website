@@ -63,15 +63,15 @@ export default async function MagazineReaderPage({ params }: MagazineReaderPageP
 
   return (
     <div
-      className="relative flex flex-col h-screen bg-slate-900 overflow-hidden"
+      className="relative flex flex-col h-screen bg-surface-2 overflow-hidden"
       dir={rtl ? "rtl" : "ltr"}
     >
-      <header className="flex items-center justify-between gap-3 border-b border-slate-800 bg-slate-950/95 px-4 py-2.5 text-slate-100">
+      <header className="flex items-center justify-between gap-3 border-b border-line bg-card px-4 py-2.5">
         <Button
           asChild
           variant="ghost"
           size="sm"
-          className="text-slate-200 hover:bg-slate-800 hover:text-white shrink-0"
+          className="shrink-0"
         >
           <Link href="/magazines">
             <BackIcon className="h-4 w-4 me-1.5" />
@@ -79,18 +79,18 @@ export default async function MagazineReaderPage({ params }: MagazineReaderPageP
           </Link>
         </Button>
 
-        <h1 className="min-w-0 flex-1 truncate text-center text-sm sm:text-base font-semibold text-white">
+        <h1 className="min-w-0 flex-1 truncate text-center text-sm sm:text-base font-semibold text-foreground">
           <bdi>{magazine.title}</bdi>
         </h1>
 
         <div className="w-8 sm:w-32 shrink-0" aria-hidden="true" />
       </header>
 
-      <main className="flex-1 relative bg-slate-900 overflow-hidden">
+      <main className="flex-1 relative bg-surface-2 overflow-hidden">
         <div className="absolute inset-0 flex items-center justify-center -z-10">
           <div className="flex flex-col items-center gap-3">
-            <Loader2 className="h-8 w-8 text-slate-400 animate-spin" />
-            <p className="text-slate-500 text-sm font-medium">{t("magazines.reader.loading")}</p>
+            <Loader2 className="h-8 w-8 text-ink-3 animate-spin" />
+            <p className="text-ink-2 text-sm font-medium">{t("magazines.reader.loading")}</p>
           </div>
         </div>
 

@@ -8,9 +8,9 @@ import "@/lib/i18n-client"
 const FILLED_BARS: Record<Level, number> = { beginner: 1, intermediate: 2, advanced: 3 }
 
 const LEVEL_COLOR: Record<Level, string> = {
-  beginner: "bg-green-500",
-  intermediate: "bg-amber-500",
-  advanced: "bg-red-500",
+  beginner: "bg-green",
+  intermediate: "bg-yellow",
+  advanced: "bg-red",
 }
 
 // Rising heights, like a signal icon: the more bars filled, the harder the event.
@@ -37,7 +37,7 @@ export function EventLevel({ level, className }: EventLevelProps) {
             className={cn(
               "w-1 rounded-sm",
               height,
-              i < FILLED_BARS[level] ? LEVEL_COLOR[level] : "bg-slate-200 dark:bg-slate-700"
+              i < FILLED_BARS[level] ? LEVEL_COLOR[level] : "bg-surface-3 "
             )}
           />
         ))}

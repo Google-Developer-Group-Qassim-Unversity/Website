@@ -50,7 +50,7 @@ export function EventsSemesterSelector({ currentSemester, availableSemesters }: 
 
   return (
     <div className={`flex items-center gap-2 ${rtl ? "mr-auto" : "ml-auto"}`}>
-      <label className="text-sm font-medium text-slate-600">
+      <label className="text-sm font-medium text-ink-2">
         {t("semester.label")}
       </label>
       <Select

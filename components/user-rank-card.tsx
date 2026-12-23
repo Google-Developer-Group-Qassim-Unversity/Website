@@ -42,7 +42,7 @@ export function UserRankCard({ user, isVisible, searchTerm, semester }: UserRank
                   UserRankCard = Fixed outer px-4 (16px) + Inner px-6 (24px)
                 */}
                 <div className="px-6">
-                    <div className="w-full shadow-[0_20px_50px_rgba(0,0,0,0.15)] rounded-xl overflow-hidden bg-white border border-slate-100">
+                    <div className="w-full shadow-[0_20px_50px_rgba(0,0,0,0.15)] rounded-xl overflow-hidden bg-card border border-line">
                         <LeaderboardCard
                             id={user.id}
                             name={user.name}

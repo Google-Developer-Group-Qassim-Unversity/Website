@@ -5,11 +5,11 @@ import type { ApiPointsEvent, ApiPointsHistoryItem } from "@/lib/api/types"
 import type { Language } from "@/lib/translations"
 
 const HISTORY_ROW_CLICKABLE =
-  "flex items-center justify-between p-4 bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-lg hover:border-slate-300 dark:hover:border-gray-600 transition-all duration-200 active:scale-[0.99] group cursor-pointer"
+  "flex items-center justify-between p-4 bg-card border border-line rounded-lg hover:border-line-strong transition-all duration-200 active:scale-[0.99] group cursor-pointer"
 const HISTORY_ROW_PLAIN =
-  "flex items-center justify-between p-4 bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-lg transition-all duration-200"
+  "flex items-center justify-between p-4 bg-card border border-line rounded-lg transition-all duration-200"
 const HISTORY_ROW_NAME =
-  "font-semibold text-slate-800 dark:text-white group-hover:text-blue-600 transition-colors"
+  "font-semibold text-foreground group-hover:text-blue-ink transition-colors"
 
 export function resolveHistoryItems(
   history: ApiPointsHistoryItem[] | undefined,
@@ -51,8 +51,8 @@ export function PointsHistoryList({
   if (items.length === 0) {
     return (
       <div className="text-center py-12">
-        <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <p className="text-gray-500">{emptyText}</p>
+        <Calendar className="h-12 w-12 text-ink-3 mx-auto mb-4" />
+        <p className="text-ink-3">{emptyText}</p>
       </div>
     )
   }
@@ -75,31 +75,31 @@ export function PointsHistoryList({
           : `${startDate.toLocaleDateString("en-US", { month: "long", day: "numeric" })} - ${effectiveEndDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`
         const pointsText = item.points > 0 ? `+${item.points}` : `${item.points}`
         const pointsColor =
-          item.points > 0 ? "text-green-600" : item.points < 0 ? "text-red-600" : "text-slate-500"
+          item.points > 0 ? "text-green-ink" : item.points < 0 ? "text-red-ink" : "text-ink-3"
 
         const inner = (
           <>
             <div className="flex items-center gap-3">
               {isBonus ? (
-                <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
-                  <Sparkle className="h-5 w-5 text-blue-600" />
+                <div className="w-10 h-10 rounded-full bg-blue-soft flex items-center justify-center shrink-0">
+                  <Sparkle className="h-5 w-5 text-blue-ink" />
                 </div>
               ) : (
-                <div className="w-10 h-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center shrink-0">
-                  <BookOpen className="h-5 w-5 text-orange-600" />
+                <div className="w-10 h-10 rounded-full bg-yellow-soft flex items-center justify-center shrink-0">
+                  <BookOpen className="h-5 w-5 text-yellow-ink" />
                 </div>
               )}
               <div>
                 <p className={HISTORY_ROW_NAME}>{item.title}</p>
-                {subtitle ? <p className="text-sm text-gray-600 dark:text-gray-400">{subtitle}</p> : null}
-                <p className="text-sm text-gray-500">{dateText}</p>
+                {subtitle ? <p className="text-sm text-ink-2 ">{subtitle}</p> : null}
+                <p className="text-sm text-ink-3">{dateText}</p>
               </div>
             </div>
             <div className="text-right shrink-0">
               <p className={`font-bold text-lg ${pointsColor}`} dir="ltr">
                 {pointsText}
               </p>
-              <p className="text-xs text-gray-500">{pointsLabel}</p>
+              <p className="text-xs text-ink-3">{pointsLabel}</p>
             </div>
           </>
         )

@@ -129,7 +129,7 @@ export function EventRegistrationMenu({ event }: EventRegistrationMenuProps) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           {cancelMutation.error && (
-            <div className="text-sm text-red-500 bg-red-50 dark:bg-red-950 p-3 rounded-md">
+            <div className="text-sm text-red bg-red-soft p-3 rounded-md">
               {cancelErrorMessage(cancelMutation.error)}
             </div>
           )}

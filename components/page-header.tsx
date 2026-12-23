@@ -9,9 +9,9 @@ interface PageHeaderProps {
 }
 
 const colorMap = {
-  blue: "bg-blue-500",
-  green: "bg-green-500",
-  white: "bg-white border",
+  blue: "bg-blue",
+  green: "bg-green",
+  white: "bg-card border",
 }
 
 export function PageHeader({ icon, iconColor = "blue", heading, subHeading }: PageHeaderProps) {
@@ -34,22 +34,22 @@ export function PageHeader({ icon, iconColor = "blue", heading, subHeading }: Pa
   } else if (icon) {
     // It's a Lucide icon component
     const IconComponent = icon;
-    iconElement = <IconComponent className="h-8 w-8 text-white" />;
+    iconElement = <IconComponent className="h-8 w-8 text-primary-foreground" />;
   }
 
   return (
     <div className="text-center mb-12">
       <div className="flex items-center justify-center flex-col md:flex-row gap-4 mb-6">
         <div className="relative">
-          <div className={`w-16 h-16 bg-gradient-to-br ${gradientClasses} rounded-lg flex items-center justify-center`}>
+          <div className={`w-16 h-16 ${gradientClasses} rounded-lg flex items-center justify-center`}>
             {iconElement}
           </div>
         </div>
-        <h1 className="text-3xl md:text-4xl font-bold text-slate-900 leading-tight">
+        <h1 className="text-3xl md:text-4xl font-bold text-foreground leading-tight">
           {heading}
         </h1>
       </div>
-      <p className="text-base md:text-lg text-slate-600 max-w-3xl mx-auto">
+      <p className="text-base md:text-lg text-ink-2 max-w-3xl mx-auto">
         {subHeading}
       </p>
     </div>

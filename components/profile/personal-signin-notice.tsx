@@ -25,8 +25,8 @@ export function PersonalSignInNotice() {
         <Icon
           className={
             isConnected
-              ? "h-5 w-5 shrink-0 mt-0.5 text-emerald-600"
-              : "h-5 w-5 shrink-0 mt-0.5 text-blue-600"
+              ? "h-5 w-5 shrink-0 mt-0.5 text-green-ink"
+              : "h-5 w-5 shrink-0 mt-0.5 text-blue-ink"
           }
           aria-hidden="true"
         />

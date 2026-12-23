@@ -287,7 +287,7 @@ function SignInContent() {
   const busy = loading || googleLoading
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-gray-50 px-4 py-10 dark:bg-gray-900 sm:px-6">
+    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-surface-2 px-4 py-10 sm:px-6">
       <Card className="w-full max-w-[440px] gap-7 overflow-hidden border-border/70 py-0 shadow-lg">
         <CardHeader className="gap-3 px-6 pt-8 text-center sm:px-8">
           <div className="mb-1 flex justify-center"><img src="/GDG.svg" alt="GDG Logo" width={76} height={76} /></div>
@@ -333,7 +333,7 @@ function SignInContent() {
                 </div>
               </div>
               <div id="clerk-captcha" />
-              <Button type="submit" className="h-11 w-full bg-blue-600 hover:bg-blue-700" disabled={busy}>
+              <Button type="submit" className="h-11 w-full" disabled={busy}>
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />}{t('auth.entry.continue')}
               </Button>
             </form>

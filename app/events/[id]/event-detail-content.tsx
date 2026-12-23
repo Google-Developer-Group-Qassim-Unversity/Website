@@ -63,7 +63,7 @@ function linkify(text: string) {
           href={href}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className="text-blue-600 dark:text-blue-400 underline underline-offset-2 hover:text-blue-800 dark:hover:text-blue-300 transition-colors"
+          className="text-blue-ink underline underline-offset-2 hover:text-blue-ink transition-colors"
         >
           {part}
         </a>
@@ -160,15 +160,15 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
       phase === "live" ? (
         <Badge
           variant="outline"
-          className="text-sm px-3 py-1 border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+          className="text-sm px-3 py-1 border-green/30 bg-green-soft text-green-ink "
         >
-          <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="size-2 rounded-full bg-green animate-pulse" />
           {t("eventDetail.status.live")}
         </Badge>
       ) : phase === "upcoming" ? (
         <Badge
           variant="outline"
-          className="text-sm px-3 py-1 border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
+          className="text-sm px-3 py-1 border-blue/30 bg-blue-soft text-blue-ink "
         >
           {t("eventDetail.status.upcoming")}
         </Badge>
@@ -187,7 +187,7 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
       regBadge = (
         <Badge
           variant="outline"
-          className="text-sm px-3 py-1 border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950/60 dark:text-green-300"
+          className="text-sm px-3 py-1 border-green/30 bg-green-soft text-green-ink "
         >
           {t("eventDetail.status.open")}
         </Badge>
@@ -196,7 +196,7 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
       regBadge = (
         <Badge
           variant="outline"
-          className="text-sm px-3 py-1 border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+          className="text-sm px-3 py-1 border-yellow/30 bg-yellow-soft text-yellow-ink "
         >
           {t("eventDetail.status.opensSoon")}
         </Badge>
@@ -211,7 +211,7 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
       regBadge = (
         <Badge
           variant="outline"
-          className="text-sm px-3 py-1 border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
+          className="text-sm px-3 py-1 border-blue/30 bg-blue-soft text-blue-ink "
         >
           {t("eventDetail.status.openToJoin")}
         </Badge>

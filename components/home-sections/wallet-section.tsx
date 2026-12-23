@@ -24,29 +24,29 @@ export function WalletSection() {
 
   return (
     <section className="container mx-auto px-4 py-12">
-      <Card className="bg-linear-to-br from-blue-50 via-white to-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden">
+      <Card className="bg-blue-soft rounded-2xl shadow-lg border border-blue/30 overflow-hidden">
         <CardContent className="p-6 sm:p-10 flex flex-col md:flex-row items-center gap-8 md:gap-12">
           <div className="flex-1 space-y-5 text-center md:text-start">
             <div className="flex items-center justify-center md:justify-start">
               <div className="relative">
-                <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center shadow-md shrink-0">
-                  <Wallet className="h-5 w-5 text-white" />
+                <div className="w-10 h-10 bg-blue rounded-lg flex items-center justify-center shadow-md shrink-0">
+                  <Wallet className="h-5 w-5 text-primary-foreground" />
                 </div>
                 <NewBadge className="absolute -top-2 -right-2 shadow-sm" />
               </div>
             </div>
 
-            <h2 className="text-2xl md:text-4xl font-bold tracking-tight text-slate-900">
+            <h2 className="text-2xl md:text-4xl font-bold tracking-tight text-foreground">
               {t('wallet.section.title')}
             </h2>
-            <p className="text-slate-600 text-sm md:text-base max-w-lg mx-auto md:mx-0">
+            <p className="text-ink-2 text-sm md:text-base max-w-lg mx-auto md:mx-0">
               {t('wallet.section.subtitle')}
             </p>
 
-            <ul className="space-y-2 text-sm text-slate-700 max-w-md mx-auto md:mx-0">
+            <ul className="space-y-2 text-sm text-ink-2 max-w-md mx-auto md:mx-0">
               {features.map(({ icon: Icon, key }) => (
                 <li key={key} className="flex items-center gap-2 justify-center md:justify-start">
-                  <Icon className="h-4 w-4 text-blue-500 shrink-0" />
+                  <Icon className="h-4 w-4 text-blue shrink-0" />
                   <span>{t(key)}</span>
                 </li>
               ))}

@@ -12,7 +12,7 @@ export default async function MagazinesPage() {
   await queryClient.prefetchQuery(magazinesQuery())
 
   return (
-    <div className={`min-h-screen bg-white text-slate-800 ${rtl ? "rtl" : "ltr"}`}>
+    <div className={`min-h-screen ${rtl ? "rtl" : "ltr"}`}>
       <div className="container mx-auto px-4 py-8">
         <HydrationBoundary state={dehydrate(queryClient)}>
           <MagazinesContent />

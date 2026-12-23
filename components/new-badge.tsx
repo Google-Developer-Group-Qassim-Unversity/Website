@@ -15,7 +15,7 @@ interface NewBadgeProps {
 export function NewBadge({ className }: NewBadgeProps) {
   const { t } = useTranslation();
   return (
-    <Badge className={cn("bg-yellow-400 text-slate-900 border-transparent px-1.5 py-0 text-[10px] leading-4 font-bold", className)}>
+    <Badge className={cn("bg-yellow text-foreground border-transparent px-1.5 py-0 text-[10px] leading-4 font-bold", className)}>
       {t('common.new')}
     </Badge>
   )

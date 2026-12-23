@@ -38,8 +38,8 @@ export function EventsList({ events, emptyMessage = "No events found", hideSignu
             {headerSlot}
           </div>
         )}
-        <div className="text-center py-12 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
-          <p className="text-slate-600 dark:text-slate-400">{emptyMessage}</p>
+        <div className="text-center py-12 bg-surface-2 rounded-lg border border-line ">
+          <p className="text-ink-2 ">{emptyMessage}</p>
         </div>
       </div>
     )
@@ -52,7 +52,7 @@ export function EventsList({ events, emptyMessage = "No events found", hideSignu
         <div className="flex items-center gap-4 flex-wrap ltr:justify-end rtl:justify-start">
           {showSearchBar && (
             <div className="relative flex-1 min-w-50 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-ink-3" />
               <Input
                 type="text"
                 placeholder={t('events.SearchEvents')}
@@ -75,8 +75,8 @@ export function EventsList({ events, emptyMessage = "No events found", hideSignu
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
-          <p className="text-slate-600 dark:text-slate-400">{t('events.noResults')}</p>
+        <div className="text-center py-12 bg-surface-2 rounded-lg border border-line ">
+          <p className="text-ink-2 ">{t('events.noResults')}</p>
         </div>
       )}
     </div>

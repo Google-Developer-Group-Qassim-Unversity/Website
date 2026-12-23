@@ -56,10 +56,10 @@ export async function DepartmentDetailContent({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div className="flex items-center gap-3">
-          <Building2 className="h-8 w-8 text-green-600" />
+          <Building2 className="h-8 w-8 text-green-ink" />
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{displayName}</h1>
-            <p className="text-gray-600 dark:text-gray-300">{t("departmentDetail.detailedLog")}</p>
+            <h1 className="text-3xl font-bold text-foreground ">{displayName}</h1>
+            <p className="text-ink-2 ">{t("departmentDetail.detailedLog")}</p>
           </div>
         </div>
         {availableSemesters.length > 1 && (
@@ -76,26 +76,26 @@ export async function DepartmentDetailContent({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Department Info */}
         <div className="lg:col-span-1">
-          <Card className="bg-white/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 shadow-xl">
+          <Card className="bg-card/90 backdrop-blur-sm border border-line shadow-xl">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Award className="h-5 w-5 text-green-600" />
+                <Award className="h-5 w-5 text-green-ink" />
                 {t("departmentDetail.departmentProfile")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-center">
-                <div className="w-20 h-20 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4">
-                  <Building2 className="h-10 w-10 text-green-600" />
+                <div className="w-20 h-20 rounded-full bg-green-soft flex items-center justify-center mx-auto mb-4">
+                  <Building2 className="h-10 w-10 text-green-ink" />
                 </div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">{displayName}</h2>
-                <p className="text-gray-500">{t("departmentDetail.department")}</p>
+                <h2 className="text-xl font-bold text-foreground ">{displayName}</h2>
+                <p className="text-ink-3">{t("departmentDetail.department")}</p>
               </div>
 
               <div className="space-y-3">
-                <div className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                  <span className="text-sm font-medium text-gray-600 dark:text-gray-300">{t("departmentDetail.totalPoints")}</span>
-                  <span className="font-bold text-green-600 text-lg">{departmentData.department.total_points}</span>
+                <div className="flex justify-between items-center p-3 bg-surface-2 rounded-lg">
+                  <span className="text-sm font-medium text-ink-2 ">{t("departmentDetail.totalPoints")}</span>
+                  <span className="font-bold text-green-ink text-lg">{departmentData.department.total_points}</span>
                 </div>
               </div>
             </CardContent>
@@ -104,10 +104,10 @@ export async function DepartmentDetailContent({
 
         {/* Points History */}
         <div className="lg:col-span-2">
-          <Card className="bg-white/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 shadow-xl">
+          <Card className="bg-card/90 backdrop-blur-sm border border-line shadow-xl">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-green-600" />
+                <TrendingUp className="h-5 w-5 text-green-ink" />
                 {t("departmentDetail.pointsHistory")}
               </CardTitle>
               <CardDescription>{t("departmentDetail.detailedLog")}</CardDescription>
