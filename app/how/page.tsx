@@ -51,8 +51,8 @@ export default async function PointsSystemPage() {
           <Ribbon
             box={[640, 240]}
             stroke={24}
-            d="M -20 200 C 90 214, 170 150, 260 150 C 380 150, 420 220, 480 170 C 536 120, 470 40, 420 80 C 376 118, 460 190, 680 60"
-            className="absolute -end-40 -top-2 -z-10 hidden h-auto w-[600px] lg:block rtl:-scale-x-100"
+            d="M 20 206 C 90 214, 170 150, 260 150 C 380 150, 420 220, 480 170 C 536 120, 470 40, 420 80 C 376 118, 460 190, 680 60"
+            className="absolute -end-40 -top-2 -z-10 hidden h-auto w-[600px] overflow-visible lg:block rtl:-scale-x-100"
           />
           <div className="lg:max-w-[640px]">
             <PageHeader heading={t("nav.howItWorks")} subHeading={t("how.intro")} />

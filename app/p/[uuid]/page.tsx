@@ -13,7 +13,7 @@ import { NoticeCard } from "@/components/notice-card"
 import { RibbonBand } from "@/components/ribbon"
 import { SectionHeader } from "@/components/section-header"
 import { Button } from "@/components/ui/button"
-import { ExternalLink, Github, Globe, Instagram, Linkedin, Loader2, Mail, MessageSquare, Phone, Send, Twitter, UserX } from "lucide-react"
+import { ExternalLink, Github, Globe, Instagram, Linkedin, Mail, MessageSquare, Phone, Send, Twitter, UserX } from "lucide-react"
 
 export default function PublicProfilePage() {
   const params = useParams()
@@ -93,9 +93,15 @@ export default function PublicProfilePage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3" dir="rtl">
-        <Loader2 className="size-7 animate-spin text-ink-3" />
-        <p>جاري تحميل الملف الشخصي...</p>
+      <div className="page" role="status" aria-label="جاري تحميل الملف الشخصي">
+        <div className="mx-auto max-w-[620px] pt-2 lg:pt-8">
+          <div className="flex flex-col items-center overflow-hidden rounded-4xl bg-card pb-8 shadow-card">
+            <RibbonBand />
+            <span className="-mt-5 size-24 animate-pulse rounded-full bg-surface-3" />
+            <span className="mt-6 h-8 w-52 animate-pulse rounded-full bg-surface-3" />
+            <span className="mt-4 h-5 w-72 max-w-[80%] animate-pulse rounded-full bg-surface-2" />
+          </div>
+        </div>
       </div>
     )
   }

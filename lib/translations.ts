@@ -326,10 +326,8 @@ export const resources = {
       // The member app's link page, gdg-q.com/app (phones are sent straight to their store)
       "app.title": "The GDG Qassim app",
       "app.description": "Get the GDG Qassim member app for iPhone or Android.",
-      "app.lead": "Register for events, check in with a QR code and follow your points, all from your phone. Get the app from your phone's store:",
-      "app.appStore": "Download on the App Store",
-      "app.googlePlay": "Get it on Google Play",
-      "app.scan": "On a computer? Scan this code with your phone's camera to open the right store.",
+      "app.lead": "Register for events, check in with a QR code and follow your points.",
+      "app.scan": "Scan it with your phone's camera and the right store opens.",
       "app.qrAlt": "QR code for gdg-q.com/app",
 
       // Feedback
@@ -358,7 +356,7 @@ export const resources = {
       "how.memberAction.6": "Participating in an external competition",
       "how.memberAction.7": "Qualifying/placing in a competition",
       "how.memberAction.8": "Winning first place externally",
-      "how.memberAction.9": "Giving a short presentation (≤ 20 min)",
+      "how.memberAction.9": "Giving a short presentation (20 minutes or less)",
       "how.memberAction.10": "Giving a full course",
       "how.memberAction.11": "Organizing/volunteering at an event",
       "how.memberAction.12": "Contributing an approved design",
@@ -982,10 +980,8 @@ export const resources = {
       // صفحة رابط تطبيق الأعضاء gdg-q.com/app (الجوال يذهب مباشرة إلى متجره)
       "app.title": "تطبيق GDG Qassim",
       "app.description": "حمّل تطبيق أعضاء GDG Qassim للآيفون أو أندرويد.",
-      "app.lead": "سجّل في الفعاليات، وسجّل حضورك برمز QR، وتابع نقاطك، كل ذلك من جوالك. حمّل التطبيق من متجر جوالك:",
-      "app.appStore": "حمّله من App Store",
-      "app.googlePlay": "احصل عليه من Google Play",
-      "app.scan": "تستخدم الكمبيوتر؟ امسح هذا الرمز بكاميرا جوالك ليفتح لك المتجر المناسب.",
+      "app.lead": "سجّل في الفعاليات، وسجّل حضورك برمز QR، وتابع نقاطك.",
+      "app.scan": "امسح الرمز بكاميرا جوالك ويفتح لك المتجر.",
       "app.qrAlt": "رمز QR لرابط gdg-q.com/app",
 
       // Feedback
@@ -1014,7 +1010,7 @@ export const resources = {
       "how.memberAction.6": "المشاركة في مسابقة خارجية",
       "how.memberAction.7": "التأهل/المراكز المتقدمة في مسابقة",
       "how.memberAction.8": "المركز الأول في مسابقة خارجية",
-      "how.memberAction.9": "تقديم جلسة قصيرة (≤ 20 دقيقة)",
+      "how.memberAction.9": "تقديم جلسة قصيرة (20 دقيقة أو أقل)",
       "how.memberAction.10": "تقديم دورة كاملة",
       "how.memberAction.11": "تنظيم أو تطوع في حدث",
       "how.memberAction.12": "المساهمة في تصميم معتمد",
@@ -1046,7 +1042,7 @@ export const resources = {
       "how.deptDesc.10": "ركن/تعريف بالنادي داخل الجامعة",
       "how.deptDesc.11": "اتفاق يدعم نشاط/جوائز/مكان",
       "how.deptDesc.12": "مقال/فيديو تحت هوية النادي",
-      "stats.sem471": "الفصل ٤٧١",
+      "stats.sem471": "فصل 471",
       "how.perDay": "لكل يوم",
       "how.perShift": "لكل شفت",
       "how.recognition": "التكريم",
@@ -1133,7 +1129,7 @@ export const resources = {
       "stats.semester.avgPerEvent": "متوسط الحضور للفعالية",
       "stats.department.title": "أداء الأقسام",
       "stats.highlights.topMembers": "الأعضاء الأكثر نشاط",
-      "stats.sem472": "الفصل ٤٧٢",
+      "stats.sem472": "فصل 472",
 
       // Common UI Elements (ported from score-leaderboard-authentication)
       "common.loading": "جاري التحميل...",

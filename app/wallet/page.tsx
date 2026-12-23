@@ -107,12 +107,12 @@ export default function WalletPage() {
 
   return (
     <div className="page" dir="rtl" lang="ar">
-      <div className="mx-auto grid max-w-[960px] items-center gap-x-16 lg:grid-cols-[1fr_380px] lg:pt-8">
+      <div className="mx-auto grid max-w-[960px] items-center gap-x-16 lg:grid-cols-[1fr_380px] lg:pt-14">
         <div className="lg:col-start-1 lg:self-end">
           <PageHeader heading="بطاقة عضويتك" subHeading="احملها في جوالك وسجّل حضورك في فعاليات النادي بمسحة وحدة." />
         </div>
 
-        <div className="mb-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0">
+        <div className="mb-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0 max-lg:mx-auto max-lg:w-full max-lg:max-w-[280px]">
           <WalletCard data={displayCard} />
         </div>
 
@@ -149,10 +149,12 @@ export default function WalletPage() {
             </svg>
             <span dir="ltr">Add to Google Wallet</span>
           </button>
-          <Button type="button" variant="ghost" size="lg" disabled={!canActivate} onClick={() => setIsCustomizeOpen(true)}>
-            <Settings2 />
-            تخصيص الاسم واللون
-          </Button>
+          {canActivate ? (
+            <Button type="button" variant="ghost" size="lg" onClick={() => setIsCustomizeOpen(true)}>
+              <Settings2 />
+              تخصيص الاسم واللون
+            </Button>
+          ) : null}
         </div>
       </div>
 

@@ -238,7 +238,7 @@ function ForgotPasswordContent() {
               control={identifierForm.control}
               name="identifier"
               render={({ field }) => (
-                <FormItem className="space-y-3">
+                <FormItem>
                   <FormLabel className="block text-[15px] leading-6 font-bold text-foreground">{t('auth.forgotPassword.step1.universityId')}</FormLabel>
                   <FormControl>
                     <UniversityIdInput placeholder={t('auth.signIn.universityIdPlaceholder')} {...field} disabled={loading} />

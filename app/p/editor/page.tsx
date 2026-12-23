@@ -344,7 +344,7 @@ export default function ProfileEditorPage() {
                       value={link.url}
                       dir="ltr"
                       onChange={(e) => handleUpdateSocialLink(link.id, "url", e.target.value)}
-                      className="col-span-full max-sm:order-2"
+                      className="col-span-full truncate max-sm:order-2"
                     />
                   </li>
                 ))}
