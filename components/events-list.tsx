@@ -1,84 +1,69 @@
 "use client"
 
 import { useState } from "react"
-import { EventCard } from "./event-card"
-import { Input } from "@/components/ui/input"
 import { Search } from "lucide-react"
-import type { ApiEventItem, ApiOpenEventItem } from "@/lib/api/types"
 import { useTranslation } from "react-i18next"
-import "../lib/i18n-client"
+import "@/lib/i18n-client"
+import { EventCard, EventWideCard } from "@/components/event-card"
+import { NoticeCard } from "@/components/notice-card"
+import { SectionHeader } from "@/components/section-header"
+import { Input } from "@/components/ui/input"
+import type { ApiEventItem, ApiOpenEventItem } from "@/lib/api/types"
+import { getEventPhase } from "@/lib/event-utils"
+
+const SEARCH_FROM = 10
 
 interface EventsListProps {
+  title: string
   events: (ApiEventItem | ApiOpenEventItem)[]
-  emptyMessage?: string
+  /** What stands here while there are none. */
+  empty: React.ReactNode
   past?: boolean
   headerSlot?: React.ReactNode
 }
 
-export function EventsList({ events, emptyMessage = "No events found", past = false, headerSlot }: EventsListProps) {
+/** A section of events. What is running now leads it, and one or two events fill the row. */
+export function EventsList({ title, events, empty, past = false, headerSlot }: EventsListProps) {
   const { t } = useTranslation()
+  const [query, setQuery] = useState("")
 
-  const [searchQuery, setSearchQuery] = useState("")
-
-
-  const filteredEvents = events.filter((event) =>
-    event.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    event.description?.toLowerCase().includes(searchQuery.toLowerCase())
-  )
-
-  const showSearchBar = events.length > 10
-  const showHeader = showSearchBar || headerSlot
-
-  if (events.length === 0) {
-    return (
-      <div className="space-y-6">
-        {/* Show headerSlot even when no events */}
-        {headerSlot && (
-          <div className="flex ltr:justify-end rtl:justify-start">
-            {headerSlot}
-          </div>
-        )}
-        <div className="text-center py-12 bg-surface-2 rounded-lg border border-line ">
-          <p className="text-ink-2 ">{emptyMessage}</p>
-        </div>
-      </div>
-    )
-  }
+  const needle = query.trim().toLowerCase()
+  const shown = needle
+    ? events.filter((event) => event.name.toLowerCase().includes(needle) || event.description?.toLowerCase().includes(needle))
+    : events
+  const isWide = (event: ApiEventItem | ApiOpenEventItem) => !past && getEventPhase(event) === "live"
+  const live = shown.filter(isWide)
+  const rest = shown.filter((event) => !isWide(event))
+  const fewLeft = !past && !needle && rest.length <= 2
 
   return (
-    <div className="space-y-6">
-      {/* Search Bar + Semester Selector */}
-      {showHeader && (
-        <div className="flex items-center gap-4 flex-wrap ltr:justify-end rtl:justify-start">
-          {showSearchBar && (
-            <div className="relative flex-1 min-w-50 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-ink-3" />
-              <Input
-                type="text"
-                placeholder={t('events.SearchEvents')}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
+    <section>
+      <SectionHeader title={title}>
+        {events.length > SEARCH_FROM ? (
+          <div className="relative w-full max-w-80 max-md:order-last max-md:max-w-none">
+            <Search className="pointer-events-none absolute start-4 top-1/2 size-[18px] -translate-y-1/2 text-ink-3" aria-hidden="true" />
+            <Input type="search" aria-label={t("events.SearchEvents")} placeholder={t("events.SearchEvents")} value={query} onChange={(e) => setQuery(e.target.value)} className="ps-11" />
+          </div>
+        ) : null}
+        {headerSlot}
+      </SectionHeader>
+
+      {shown.length === 0 ? (
+        needle ? <NoticeCard icon={Search} as="h3" title={t("events.noResults")} /> : empty
+      ) : (
+        <div className="flex flex-col gap-3 lg:gap-5">
+          {live.map((event) => <EventWideCard key={event.id} event={event} />)}
+          {fewLeft ? (
+            <div className={rest.length === 2 ? "grid gap-3 lg:grid-cols-2 lg:gap-5" : "contents"}>
+              {rest.map((event) => <EventWideCard key={event.id} event={event} half={rest.length === 2} />)}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+              {rest.map((event) => <EventCard key={event.id} event={event} past={past} />)}
             </div>
           )}
-          {headerSlot}
         </div>
       )}
-
-      {/* Events Grid */}
-      {filteredEvents.length > 0 ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredEvents.map((event) => (
-            // Event Card
-            <EventCard key={event.id} event={event} past={past} />
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-12 bg-surface-2 rounded-lg border border-line ">
-          <p className="text-ink-2 ">{t('events.noResults')}</p>
-        </div>
-      )}
-    </div>
+    </section>
   )
 }

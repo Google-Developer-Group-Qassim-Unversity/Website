@@ -396,8 +396,10 @@
 }
 
 /* A page's own bottom bar takes the tab bar's place on phones. */
-body:has([data-action-bar]) [data-tab-bar] {
-  display: none;
+@media (width < 48rem) {
+  body:has([data-action-bar]) [data-tab-bar] {
+    display: none;
+  }
 }
 
 /* Hide scrollbar for horizontal scroll */

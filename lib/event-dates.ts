@@ -21,12 +21,16 @@ const isOneEvening = ({ start_datetime, end_datetime }: EventTimes) =>
   dayOf(start_datetime) === dayOf(end_datetime) ||
   Date.parse(end_datetime) - Date.parse(start_datetime) < 24 * 3_600_000
 
-/** "27 ديسمبر", or "4 – 5 ديسمبر" over several days. */
-export function eventDay(event: EventTimes, lang: Language): string {
-  const format = new Intl.DateTimeFormat(locale(lang), { day: "numeric", month: "long" })
+/** "27 ديسمبر", or "4 – 5 ديسمبر" over several days. "long" adds the weekday, and the year when it isn't this one. */
+export function eventDay(event: EventTimes, lang: Language, style: "short" | "long" = "short"): string {
   const start = new Date(event.start_datetime)
   const end = new Date(event.end_datetime)
-  if (isOneEvening(event)) return format.format(start)
+  const year = style === "long" && event.start_datetime.slice(0, 4) !== today(Date.now()).slice(0, 4) ? "numeric" : undefined
+  const format = new Intl.DateTimeFormat(locale(lang), { day: "numeric", month: "long", year })
+  if (isOneEvening(event)) {
+    if (style === "short") return format.format(start)
+    return `${new Intl.DateTimeFormat(locale(lang), { weekday: "long" }).format(start)} ${format.format(start)}`
+  }
   if (start.getMonth() === end.getMonth()) return `${start.getDate()} – ${format.format(end)}`
   return `${format.format(start)} – ${format.format(end)}`
 }

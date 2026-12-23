@@ -81,7 +81,6 @@ export const resources = {
       "events.title": "Join Our Events",
       "events.subtitle": "Experience the excitement: Join, earn points, and lead the board!",
       "events.loading": "Loading events...",
-      "events.empty": "No events are currently available, but stay tuned — we have plenty on the way! 😉",
       "events.viewAll": "View All Events",
 
       // Navigation
@@ -156,10 +155,9 @@ export const resources = {
       // Events Page
       "events.heading": "Events",
       "events.subHeading": "Discover upcoming events, sign up for open registrations, and explore past events",
-      "events.openEvents": "Upcoming & Live Events",
-      "events.pastEvents": "Past Events",
-      "events.noOpenEvents": "There are currently no upcoming events. Check back soon!",
-      "events.noPastEvents": "Past events will appear here once they are completed.",
+      "events.openEvents": "Now and next",
+      "events.pastEvents": "Past events",
+      "events.noPastEvents": "No past events in this semester.",
       "events.SearchEvents": "Search events...",
       "events.noResults": "No events match your search.",
 
@@ -261,7 +259,7 @@ export const resources = {
       "authDialog.defaultDescription": "You need to sign in or create an account to continue.",
 
       // Event Signup
-      "eventSignup.signUp": "Sign Up",
+      "eventSignup.signUp": "Register",
       "eventSignup.signedUp": "Signed Up",
       "eventSignup.fillGoogleForm": "Fill Google Form",
       "eventSignup.somethingWentWrong": "⚠️ Something went wrong",
@@ -324,6 +322,20 @@ export const resources = {
       "attendance.dialog.description": "You need to sign in or create an account to mark your attendance.",
 
       // Event Detail Page
+      "eventDetail.date": "Date",
+      "eventDetail.time": "Time",
+      "eventDetail.place": "Place",
+      "eventDetail.attendance": "Attendance",
+      "eventDetail.inPerson": "In person",
+      "eventDetail.online": "Online",
+      "eventDetail.about": "About this event",
+      "eventDetail.steps": "How registration works",
+      "eventDetail.stepRegister": "Register",
+      "eventDetail.stepWait": "Wait for approval",
+      "eventDetail.stepScan": "Come and scan the code",
+      "eventDetail.share": "Share",
+      "eventDetail.linkCopied": "Link copied",
+      "eventDetail.more": "More events",
       "eventDetail.status.live": "Live",
       "eventDetail.status.upcoming": "Upcoming",
       "eventDetail.status.ended": "Ended",
@@ -343,7 +355,7 @@ export const resources = {
       "eventDetail.noDescription": "No description provided for this event.",
       "eventDetail.noImage": "No event image",
       "eventDetail.joinMeeting": "Join Meeting",
-      "eventDetail.meetingLink": "Meeting Link",
+      "eventDetail.meetingLink": "Meeting link",
       "eventDetail.addToCalendar": "Add to Google Calendar",
       "eventDetail.content": "Event content",
       "eventDetail.content.slides": "Slides & files",
@@ -876,7 +888,6 @@ export const resources = {
       "events.title": "شارك في فعالياتنا",
       "events.subtitle": "عيش الحماس، شارك واكسب نقاط وتصدر القائمة!",
       "events.loading": "جاري تحميل الفعاليات...",
-      "events.empty": "ما عندنا فعاليات متاحة حاليًا بس خلك قريب ترا فعالياتنا واجد 😉",
       "events.viewAll": "شف كل الفعاليات",
 
       // Navigation
@@ -955,10 +966,9 @@ export const resources = {
       // Events Page
       "events.heading": "الفعاليات",
       "events.subHeading": "اكتشف الفعاليات القادمة، سجل في الفعاليات المفتوحة، واستكشف الفعاليات السابقة",
-      "events.openEvents": "الفعاليات الحالية والقادمة",
-      "events.pastEvents": "الفعاليات السابقة",
-      "events.noOpenEvents": "ما فيه فعاليات قادمة حالياً. ارجع بعدين!",
-      "events.noPastEvents": "الفعاليات السابقة راح تظهر هنا بعد ما تنتهي.",
+      "events.openEvents": "الحالية والقادمة",
+      "events.pastEvents": "السابقة",
+      "events.noPastEvents": "ما فيه فعاليات سابقة في هذا الفصل",
       "events.SearchEvents": "ابحث عن فعالية...",
       "events.noResults": "ما لقينا الفعالية اللي تبحث عنها",
 
@@ -1125,6 +1135,20 @@ export const resources = {
       "attendance.dialog.description": "لازم تسجل دخول أو تسوي حساب عشان تسجل حضورك.",
 
       // Event Detail Page
+      "eventDetail.date": "التاريخ",
+      "eventDetail.time": "الوقت",
+      "eventDetail.place": "المكان",
+      "eventDetail.attendance": "الحضور",
+      "eventDetail.inPerson": "حضوري",
+      "eventDetail.online": "أونلاين",
+      "eventDetail.about": "عن الفعالية",
+      "eventDetail.steps": "كيف يمشي التسجيل",
+      "eventDetail.stepRegister": "سجّل",
+      "eventDetail.stepWait": "انتظر القبول",
+      "eventDetail.stepScan": "احضر وامسح الرمز",
+      "eventDetail.share": "شارك",
+      "eventDetail.linkCopied": "تم نسخ الرابط",
+      "eventDetail.more": "فعاليات ثانية",
       "eventDetail.status.live": "جاري الآن",
       "eventDetail.status.upcoming": "قادم",
       "eventDetail.status.ended": "منتهي",
@@ -1138,7 +1162,7 @@ export const resources = {
       "eventDetail.cancelledNoticeDescription": "تم إلغاء هذي الفعالية، والتسجيل والحضور غير متاحين.",
       "eventDetail.locationType.online": "فعالية أونلاين",
       "eventDetail.locationType.onsite": "فعالية حضورية",
-      "eventDetail.daily": "يومياً",
+      "eventDetail.daily": "كل يوم",
       "eventDetail.days": "أيام",
       "eventDetail.description": "الوصف",
       "eventDetail.noDescription": "ما فيه وصف لهذي الفعالية.",

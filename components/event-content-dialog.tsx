@@ -11,7 +11,6 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { getTranslation, type Language } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
 import type { ApiEventContentLink } from '@/lib/api/types'
 
 // Google's palette stays for what it means: slides carry Drive blue,
@@ -34,6 +33,8 @@ interface EventContentDialogProps {
   links: ApiEventContentLink[];
   lang: Language;
   className?: string;
+  /** Quieter when registering is the main thing to do. */
+  variant?: "default" | "tonal";
 }
 
 function Section({ title, links, lang }: { title: string; links: ApiEventContentLink[]; lang: Language }) {
@@ -81,7 +82,7 @@ function Section({ title, links, lang }: { title: string; links: ApiEventContent
   )
 }
 
-export function EventContentDialog({ links, lang, className }: EventContentDialogProps) {
+export function EventContentDialog({ links, lang, className, variant }: EventContentDialogProps) {
   if (links.length === 0) return null
 
   const t = (key: string) => getTranslation(lang, key)
@@ -92,13 +93,7 @@ export function EventContentDialog({ links, lang, className }: EventContentDialo
   return (
     <Dialog>
       <DialogTrigger asChild>
-        {/* A darker Google green than the icon palette: white label text on
-            #34A853 sits at ~3.0:1, under the 4.5:1 WCAG AA floor; #1e8e3e
-            reads 4.5:1 while still being unmistakably Google green. */}
-        <Button
-          size="lg"
-          className={cn('bg-[#1e8e3e] text-white hover:bg-[#187a33]', className)}
-        >
+        <Button size="lg" variant={variant} className={className}>
           <FolderUp className="h-5 w-5" />
           {t('eventDetail.content')}
         </Button>

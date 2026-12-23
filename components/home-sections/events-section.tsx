@@ -1,7 +1,7 @@
 "use client"
 
 import { BellRing } from "lucide-react"
-import { EventCard, EventLiveCard, EventWideCard } from "@/components/event-card"
+import { EventCard, EventLiveCard, EventRow, EventWideCard } from "@/components/event-card"
 import { NoticeCard } from "@/components/notice-card"
 import { SectionHeader } from "@/components/section-header"
 import { useEvents, useOpenEvents } from "@/hooks/queries/use-events"
@@ -9,9 +9,6 @@ import { getEventPhase, isPastPublicEvent, isUpcomingOrLivePublicEvent } from "@
 import { getTranslation } from "@/lib/i18n"
 import type { Language } from "@/lib/translations"
 import { cn } from "@/lib/utils"
-
-/** Two cards side by side on a phone would squeeze a poster, so a longer row scrolls there. */
-const row = "grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-5"
 
 /** What this shows depends on how many events are coming: none, one, or a row of them. */
 export function EventsSection({ lang }: { lang: Language }) {
@@ -31,7 +28,7 @@ export function EventsSection({ lang }: { lang: Language }) {
         {past.length > 0 ? (
           <div className="mt-11">
             <SectionHeader title={t("home.lately")} link={link} />
-            <div className={row}>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-5">
               {past.map((event) => <EventCard key={event.id} event={event} past />)}
             </div>
           </div>
@@ -61,15 +58,9 @@ export function EventsSection({ lang }: { lang: Language }) {
             {upcoming.map((event) => <EventWideCard key={event.id} event={event} half={upcoming.length === 2} />)}
           </div>
         ) : (
-          <div
-            className={cn(
-              row,
-              upcoming.length === 3 && "md:grid-cols-3",
-              "max-md:-mx-4 max-md:-mt-2 max-md:-mb-7 max-md:flex max-md:snap-x max-md:overflow-x-auto max-md:px-4 max-md:pt-2 max-md:pb-8 max-md:scrollbar-hide max-md:*:w-50 max-md:*:shrink-0 max-md:*:snap-start max-md:*:scroll-ms-4",
-            )}
-          >
+          <EventRow>
             {upcoming.map((event) => <EventCard key={event.id} event={event} />)}
-          </div>
+          </EventRow>
         )}
       </div>
     </section>
