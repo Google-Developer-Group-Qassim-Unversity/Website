@@ -21,6 +21,11 @@ export function useApi() {
       return api.post<T>(path, body, { ...options, token })
     },
 
+    async put<T>(path: string, body: unknown, options?: Omit<RequestOptions, 'token'>): Promise<T> {
+      const token = (await getToken()) ?? undefined
+      return api.put<T>(path, body, { ...options, token })
+    },
+
     async patch<T>(path: string, body: unknown, options?: Omit<RequestOptions, 'token'>): Promise<T> {
       const token = (await getToken()) ?? undefined
       return api.patch<T>(path, body, { ...options, token })
