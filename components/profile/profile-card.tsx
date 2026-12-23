@@ -44,7 +44,7 @@ export function ProfileCard() {
   const metadata = user?.publicMetadata
   const name = member?.public_name || (metadata?.fullArabicName as string | undefined) || t("userCard.defaultName")
   const ranked = members && withPlaces(members, (row) => row.total_points ?? 0).map((row) => ({ ...row, name: row.member_name, uniId: row.uni_id }))
-  const you = ranked && findMember(ranked, { uniId: (member?.uni_id ?? metadata?.uni_id) as string | undefined, name: metadata?.fullArabicName as string | undefined })
+  const you = ranked && (ranked.find((row) => row.member_id === member?.id) ?? findMember(ranked, { uniId: (member?.uni_id ?? metadata?.uni_id) as string | undefined, name: metadata?.fullArabicName as string | undefined }))
   const level = member?.uni_level
   const study = [
     member?.uni_college,
