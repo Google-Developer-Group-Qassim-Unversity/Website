@@ -3,6 +3,7 @@
 import { AlertCircle, BookOpen } from "lucide-react"
 import { MagazineCard } from "@/components/magazine-card"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useMagazines } from "@/hooks/queries/use-magazines"
 import { toMagazine } from "@/lib/magazines"
 import { useTranslation } from "react-i18next"
@@ -10,8 +11,8 @@ import "@/lib/i18n-client"
 
 export function MagazinesContent() {
   const { t } = useTranslation()
-  const { data: apiMagazines = [], isError, isFetching, refetch } = useMagazines()
-  const magazines = apiMagazines.map(toMagazine)
+  const { data: apiMagazines, isPending, isError, isFetching, refetch } = useMagazines()
+  const magazines = (apiMagazines ?? []).map(toMagazine)
 
   return (
     <>
@@ -30,7 +31,18 @@ export function MagazinesContent() {
         </div>
       </div>
 
-      {isError ? (
+      {isPending ? (
+        <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="bg-card border border-line rounded-lg overflow-hidden p-4 space-y-4">
+              <Skeleton className="aspect-[255/330] w-full rounded-md" />
+              <Skeleton className="h-5 w-3/4" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-8 w-full" />
+            </div>
+          ))}
+        </div>
+      ) : isError && !apiMagazines ? (
         <div className="bg-card rounded-lg p-12 text-center border border-line space-y-4">
           <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
           <div className="space-y-2">
