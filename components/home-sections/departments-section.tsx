@@ -22,7 +22,7 @@ export async function DepartmentsSection({ lang }: { lang: Language }) {
         {departments.map((department) => (
           <li key={department.id}>
             <Link
-              href={department.show_in_leaderboard ? `/departments/${department.id}` : "/structure"}
+              href={department.show_in_leaderboard ? `/departments/${department.id}` : "/club-structure"}
               className="flex h-full min-h-13 items-center gap-2.5 rounded-[18px] bg-card py-2 ps-2 pe-3 text-start text-[14px] leading-[1.35] font-bold text-foreground shadow-card transition-shadow hover:shadow-float md:rounded-full md:pe-4.5 md:text-[15px]"
             >
               <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--d)_14%,transparent)] text-(--d) md:rounded-full dark:bg-[color-mix(in_srgb,var(--d)_22%,transparent)]" style={{ "--d": getPublicDepartmentColor(department) } as React.CSSProperties}>
