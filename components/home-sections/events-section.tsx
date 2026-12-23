@@ -1,9 +1,10 @@
 "use client"
 
-import { BellRing } from "lucide-react"
+import { BellRing, CloudOff } from "lucide-react"
 import { EventCard, EventLiveCard, EventRow, EventWideCard } from "@/components/event-card"
 import { NoticeCard } from "@/components/notice-card"
 import { SectionHeader } from "@/components/section-header"
+import { Button } from "@/components/ui/button"
 import { useEvents, useOpenEvents } from "@/hooks/queries/use-events"
 import { getEventPhase, isPastPublicEvent, isUpcomingOrLivePublicEvent } from "@/lib/event-utils"
 import { getTranslation } from "@/lib/i18n"
@@ -13,10 +14,24 @@ import { cn } from "@/lib/utils"
 /** What this shows depends on how many events are coming: none, one, or a row of them. */
 export function EventsSection({ lang }: { lang: Language }) {
   const t = (key: string) => getTranslation(lang, key)
-  const { data: openEvents = [] } = useOpenEvents()
+  const { data: openEvents, isError, isFetching, refetch } = useOpenEvents()
   const { data: allEvents = [] } = useEvents()
 
   const byStart = (a: { start_datetime: string }, b: { start_datetime: string }) => a.start_datetime.localeCompare(b.start_datetime)
+  // A failed request is not "no events": say so, and let them try again.
+  if (!openEvents) {
+    if (!isError) return null
+    return (
+      <section className="page">
+        <NoticeCard
+          icon={CloudOff}
+          title={t("home.eventsFailed")}
+          action={<Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>{t("magazines.loadError.retry")}</Button>}
+        />
+      </section>
+    )
+  }
+
   const open = openEvents.filter((event) => isUpcomingOrLivePublicEvent(event)).sort(byStart)
   const link = { href: "/events", label: t("home.allEvents") }
 

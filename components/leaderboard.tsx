@@ -46,13 +46,13 @@ export function RankRow({ item, href, tile, you, id }: { item: Ranked; href: str
       href={href}
       className={cn(
         "flex min-h-16 items-center gap-3 px-4 py-2 transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:gap-3.5 lg:px-4.5",
-        you ? "m-2 rounded-[18px] bg-blue-soft px-2 inset-ring-[1.5px] inset-ring-blue lg:px-2.5" : "border-b border-line last:border-b-0 hover:bg-surface-2",
+        you ? "m-2 scroll-mt-40 rounded-[18px] bg-blue-soft px-2 inset-ring-[1.5px] inset-ring-blue lg:px-2.5" : "border-b border-line last:border-b-0 hover:bg-surface-2",
       )}
     >
       <PlaceBadge place={item.place} you={you} />
       {tile}
       <span className="min-w-0 text-base leading-[1.35] font-bold text-foreground">
-        <bdi className="line-clamp-2 align-page">{item.name}</bdi>
+        <bdi className="line-clamp-3 align-page">{item.name}</bdi>
       </span>
       {you ? <span className="shrink-0 text-sm font-bold text-blue-ink">{t("leaderboard.you")}</span> : null}
       <span className="ms-auto flex shrink-0 items-baseline gap-1.5">
@@ -69,8 +69,8 @@ const PODIUM = [
   { index: 2, avatar: "size-16 text-[26px] lg:size-21 lg:text-[34px]", ring: "var(--bronze)", block: "h-16.5 lg:h-24.5" },
 ] as const
 
-/** The first three, standing on their places: second, first, third, as at a ceremony. */
-export function Podium({ top, href, className }: { top: Ranked[]; href: (item: Ranked) => string; className?: string }) {
+/** The first three, standing on their places: second, first, third, as at a ceremony. `open` stands them on the page, not in a card. */
+export function Podium({ top, href, open, className }: { top: Ranked[]; href: (item: Ranked) => string; open?: boolean; className?: string }) {
   const { t } = useTranslation()
   return (
     <ol className={cn("grid grid-cols-[1fr_1.12fr_1fr] items-end gap-2 lg:gap-3.5", className)}>
@@ -81,14 +81,14 @@ export function Podium({ top, href, className }: { top: Ranked[]; href: (item: R
           <li key={index} className="relative min-w-0 text-center">
             <Link href={href(item)} className="group flex flex-col items-center rounded-t-3xl outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
               {index === 0 ? <Crown className="mb-1 size-8 fill-[var(--gold)] text-[var(--gold)] lg:size-9" aria-hidden="true" /> : null}
-              <InitialAvatar name={item.name} seed={item.id} className={cn("mt-1.5 mb-2 outline-4 outline-offset-4", avatar)} style={{ outlineColor: ring }} />
+              <InitialAvatar name={item.name} seed={item.id} className={cn("mt-1.5 mb-2 outline-4 outline-offset-4", open && "ring-4 ring-background", avatar)} style={{ outlineColor: ring }} />
               <span className="mt-2 line-clamp-2 min-h-[1.4em] text-[15px] leading-[1.4] font-bold text-foreground group-hover:underline lg:text-lg">
                 <bdi>{item.name}</bdi>
               </span>
               <span className="text-sm text-ink-2 lg:text-[15px]">
                 <span className="text-lg font-bold text-foreground tabular-nums">{item.points}</span> {t("leaderboard.points")}
               </span>
-              <span className={cn("mt-3 block w-full rounded-t-[18px] bg-surface-3 pt-4 text-4xl leading-none font-bold text-foreground tabular-nums lg:rounded-t-3xl lg:pt-5.5 lg:text-[56px]", block)}>
+              <span className={cn("mt-3 block w-full rounded-t-[18px] pt-4 text-4xl leading-none font-bold text-foreground tabular-nums lg:rounded-t-3xl lg:pt-5.5 lg:text-[56px]", open ? "bg-card shadow-card" : "bg-surface-3", block)}>
                 {item.place}
               </span>
             </Link>
