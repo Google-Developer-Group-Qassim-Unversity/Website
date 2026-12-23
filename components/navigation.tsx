@@ -63,7 +63,7 @@ export function Navigation() {
   return (
     <>
       <header className="page z-40 flex h-16 items-center gap-1.5 lg:sticky lg:top-3.5 lg:mt-3.5 lg:h-17 lg:rounded-4xl lg:bg-card lg:ps-4.5 lg:pe-3 lg:shadow-card">
-        <Link href="/" className="flex min-h-11 shrink-0 items-center xl:me-3 gap-2.5 text-lg font-extrabold whitespace-nowrap text-foreground">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 text-lg font-extrabold lg:max-xl:gap-1.5 lg:max-xl:text-base xl:me-3 whitespace-nowrap text-foreground">
           <GdgLogo priority />
           {t("nav.brand")}
         </Link>
