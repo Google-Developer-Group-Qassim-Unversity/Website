@@ -227,7 +227,7 @@ function StatusCard({
   return (
     <div className="overflow-hidden rounded-4xl bg-card shadow-card">
       {status === "success" ? <RibbonBand /> : null}
-      <div className={`px-5 pb-7 sm:px-8 sm:pb-8 ${status === "success" ? "pt-3" : "pt-6 sm:pt-8"}`}>
+      <div className={`px-6 pb-7 ${status === "success" ? "pt-3" : "pt-6"}`}>
         <span className={`grid size-14 place-items-center rounded-[20px] ${tile}`}>
           <Icon className="size-6.5" aria-hidden="true" />
         </span>

@@ -949,7 +949,7 @@ export const resources = {
       "attendance.notRegistered": "لازم تكون مسجّل في الفعالية قبل تسجيل الحضور.",
       "attendance.notAccepted": "تسجيلك في هذي الفعالية ما تم قبوله.",
       "attendance.dayProgress": "اليوم {{day}} من {{total}}",
-      "attendance.pointsEarned": "+{{points}} نقطة",
+      "attendance.pointsEarned": "\u2066+{{points}}\u2069 نقطة",
       "attendance.signInButton": "تسجيل الدخول",
       "attendance.viewEvent": "تفاصيل الفعالية",
       "attendance.viewProfile": "ملفي الشخصي",
