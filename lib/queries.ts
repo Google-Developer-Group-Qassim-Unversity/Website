@@ -21,6 +21,7 @@ import type {
   ApiEventsResponse,
   ApiOpenEventsResponse,
   ApiSemestersResponse,
+  ApiMagazine,
 } from '@/lib/api/types'
 
 function withSemester(path: string, semester?: number | null) {
@@ -87,4 +88,10 @@ export const semestersQuery = () =>
   queryOptions({
     queryKey: ['semesters'] as const,
     queryFn: () => api.get<ApiSemestersResponse>('/points/semesters', { tags: ['semesters'] }),
+  })
+
+export const magazinesQuery = () =>
+  queryOptions({
+    queryKey: ['magazines'] as const,
+    queryFn: () => api.get<ApiMagazine[]>('/magazines', { tags: ['magazines'] }),
   })
