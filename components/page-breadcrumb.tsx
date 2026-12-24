@@ -28,7 +28,7 @@ interface PageBreadcrumbProps {
 export function PageBreadcrumb({ items, className }: PageBreadcrumbProps) {
   return (
     <Breadcrumb className={cn('min-w-0', className)}>
-      <BreadcrumbList className="flex-nowrap overflow-hidden">
+      <BreadcrumbList className="flex-nowrap overflow-hidden pointer-coarse:-my-3">
         {items.map((item, index) => {
           const isLast = index === items.length - 1
           return (
@@ -36,7 +36,7 @@ export function PageBreadcrumb({ items, className }: PageBreadcrumbProps) {
               <BreadcrumbItem className={isLast ? 'min-w-0 flex-1' : 'shrink-0'}>
                 {item.href && !isLast ? (
                   <BreadcrumbLink asChild>
-                    <Link href={item.href}>{item.label}</Link>
+                    <Link href={item.href} className="pointer-coarse:py-3">{item.label}</Link>
                   </BreadcrumbLink>
                 ) : (
                   <BreadcrumbPage className="block truncate" dir="auto">

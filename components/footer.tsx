@@ -70,7 +70,7 @@ const developers = [
   },
 ]
 
-const LINK_CLASS = "inline-flex min-h-9 items-center text-[15px] text-ink-2 transition-colors hover:text-blue"
+const LINK_CLASS = "inline-flex min-h-9 pointer-coarse:min-h-11 items-center text-[15px] text-ink-2 transition-colors hover:text-blue"
 
 export function Footer() {
   const { t } = useTranslation()
@@ -115,7 +115,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${name}, ${label}`}
-                    className="grid size-9 place-items-center rounded-full transition-colors hover:bg-surface-2 hover:text-foreground"
+                    className="grid size-9 pointer-coarse:size-11 place-items-center rounded-full transition-colors hover:bg-surface-2 hover:text-foreground"
                   >
                     <Icon className="size-4" />
                   </a>

@@ -93,9 +93,10 @@ export function eventTime(event: EventTimes, lang: Language, now: number = Date.
   }
   const start = clock(day?.starts_at ?? event.start_datetime)
   const end = clock(day?.ends_at ?? event.end_datetime)
+  // A time never leaves its half of the day on the line before, so the space between them can't break.
   return start.half === end.half
-    ? `${start.time} – ${end.time} ${end.half}`
-    : `${start.time} ${start.half} – ${end.time} ${end.half}`
+    ? `${start.time} – ${end.time}\u00a0${end.half}`
+    : `${start.time}\u00a0${start.half} – ${end.time}\u00a0${end.half}`
 }
 
 /**

@@ -133,28 +133,33 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
           d="M 410 22 C 350 60, 300 4, 230 16 C 180 24, 110 4, 104 38 C 102 62, 140 62, 136 38 C 130 10, 60 18, -20 48"
           className="absolute -top-1.5 left-0 -z-10 h-auto w-full md:hidden"
         />
-        <div className="page grid grid-cols-[minmax(0,1fr)] items-start gap-5 pt-13 md:grid-cols-[320px_minmax(0,1fr)] md:gap-8 md:pt-6 lg:grid-cols-[440px_minmax(0,1fr)] lg:gap-14 lg:pt-30">
-          <EventPoster event={event} sizes="(max-width: 767px) 100vw, 440px" priority zoom className="w-full rounded-4xl shadow-card md:sticky md:top-26" />
+        <div className="page grid grid-cols-[132px_minmax(0,1fr)] items-start gap-x-4 gap-y-4.5 pt-13 md:gap-y-8 md:grid-cols-[320px_minmax(0,1fr)] md:gap-8 md:pt-6 lg:grid-cols-[440px_minmax(0,1fr)] lg:gap-14 lg:pt-30">
+          <EventPoster event={event} sizes="(max-width: 767px) 100vw, 440px" priority zoom className="w-full rounded-3xl shadow-card md:sticky md:top-26 md:rounded-4xl" />
 
-          <div className="min-w-0">
+          {/* On a phone the name stands beside the poster and the rest runs under both; a tap opens the poster whole. */}
+          <div className="min-w-0 max-md:contents">
+            <div className="min-w-0">
             <div className="flex flex-wrap gap-1.5">
               <EventState event={event} />
               {when ? <Badge variant="secondary">{when}</Badge> : null}
               {event.level ? <Badge variant="secondary"><EventLevel level={event.level} className="text-[13px] font-bold text-ink-2" /></Badge> : null}
             </div>
-            <h1 className="mt-3 text-[34px] leading-[1.25] font-black text-balance wrap-break-word text-foreground ltr:tracking-tight md:text-[clamp(34px,4.6vw,60px)]">
+            <h1 className="mt-2 text-2xl leading-[1.3] font-black md:mt-3 md:leading-[1.25] text-balance wrap-break-word text-foreground ltr:tracking-tight md:text-[clamp(34px,4.6vw,60px)]">
               <bdi>{event.name}</bdi>
             </h1>
+            </div>
+
+            <div className="min-w-0 max-md:col-span-2">
 
             {isCancelled && (
-              <Alert variant="destructive" className="mt-5">
+              <Alert variant="destructive" className="max-md:mb-4.5 md:mt-5">
                 <AlertTriangle />
                 <AlertTitle>{t("eventDetail.cancelledNoticeTitle")}</AlertTitle>
                 <AlertDescription>{t("eventDetail.cancelledNoticeDescription")}</AlertDescription>
               </Alert>
             )}
 
-            <dl className="my-4.5 grid grid-cols-2 gap-2.5 md:my-6.5 md:gap-3">
+            <dl className="mb-4.5 divide-line rounded-3xl bg-card px-4 py-1.5 shadow-card max-md:divide-y md:my-6.5 md:grid md:grid-cols-2 md:gap-3 md:bg-transparent md:p-0 md:shadow-none">
               <Fact icon={CalendarDays} tone="bg-blue-soft text-blue-ink" label={t("eventDetail.date")}>{eventDay(event, lang, "long")}</Fact>
               <Fact icon={Clock} tone="bg-yellow-soft text-yellow-ink" label={t("eventDetail.time")}>
                 {eventTime(event, lang)}{isDaily(event) ? ` ${t("eventDetail.daily")}` : null}
@@ -225,6 +230,7 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
                 <p className="text-ink-3">{t("eventDetail.noDescription")}</p>
               )}
             </section>
+            </div>
           </div>
         </div>
       </div>
@@ -243,13 +249,13 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
 
 function Fact({ icon: Icon, tone, label, children }: { icon: LucideIcon; tone: string; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-[20px] bg-card p-3.5 shadow-card max-lg:flex-col lg:items-center lg:gap-3.5 lg:p-4">
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-[14px]", tone)}>
-        <Icon className="size-5" aria-hidden="true" />
+    <div className="flex items-start gap-3 py-2.5 max-md:[&>:last-child]:pt-1 md:gap-2.5 md:rounded-[20px] md:bg-card md:p-3.5 md:shadow-card md:max-lg:flex-col lg:items-center lg:gap-3.5 lg:p-4">
+      <span className={cn("grid size-8 shrink-0 place-items-center rounded-[10px] md:size-10 md:rounded-[14px]", tone)}>
+        <Icon className="size-4.5 md:size-5" aria-hidden="true" />
       </span>
-      <span className="min-w-0">
-        <dt className="text-[13px] leading-[18px] text-ink-3">{label}</dt>
-        <dd className="text-base leading-6 font-bold text-balance wrap-break-word text-foreground lg:text-[17px]">{children}</dd>
+      <span className="min-w-0 max-md:flex max-md:flex-1 max-md:items-baseline max-md:gap-3">
+        <dt className="text-[13px] leading-[18px] text-ink-3 max-md:w-21 max-md:shrink-0 max-md:text-[15px]">{label}</dt>
+        <dd className="min-w-0 text-base leading-6 font-bold text-balance wrap-break-word text-foreground lg:text-[17px]">{children}</dd>
       </span>
     </div>
   );
