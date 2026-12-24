@@ -70,7 +70,7 @@ const developers = [
   },
 ]
 
-const LINK_CLASS = "inline-flex min-h-9 pointer-coarse:min-h-11 items-center text-[15px] text-ink-2 transition-colors hover:text-blue"
+const LINK_CLASS = "inline-flex min-h-9 pointer-coarse:min-h-11 pointer-coarse:w-full items-center text-[15px] text-ink-2 transition-colors hover:text-blue"
 
 export function Footer() {
   const { t } = useTranslation()
