@@ -149,6 +149,15 @@ export const resources = {
       "magazines.loadError.retry": "Try again",
       "magazines.reader.backToMagazines": "Back to Magazines",
       "magazines.reader.loading": "Loading reader...",
+      "magazines.reader.page": "Page {{page}} of {{count}}",
+      "magazines.reader.previous": "Previous page",
+      "magazines.reader.next": "Next page",
+      "magazines.reader.zoomIn": "Zoom in",
+      "magazines.reader.zoomOut": "Zoom out",
+      "magazines.reader.fullScreen": "Full screen",
+      "magazines.reader.exitFullScreen": "Exit full screen",
+      "magazines.reader.mute": "Mute page sounds",
+      "magazines.reader.unmute": "Turn on page sounds",
 
       // Magazines Section (Home)
 
@@ -848,6 +857,15 @@ export const resources = {
       "magazines.loadError.retry": "حاول مرة ثانية",
       "magazines.reader.backToMagazines": "العودة للمجلات",
       "magazines.reader.loading": "جاري تحميل القارئ...",
+      "magazines.reader.page": "صفحة {{page}} من {{count}}",
+      "magazines.reader.previous": "الصفحة السابقة",
+      "magazines.reader.next": "الصفحة التالية",
+      "magazines.reader.zoomIn": "تكبير",
+      "magazines.reader.zoomOut": "تصغير",
+      "magazines.reader.fullScreen": "ملء الشاشة",
+      "magazines.reader.exitFullScreen": "الخروج من ملء الشاشة",
+      "magazines.reader.mute": "كتم صوت الصفحات",
+      "magazines.reader.unmute": "تشغيل صوت الصفحات",
 
       // Magazines Section (Home)
 

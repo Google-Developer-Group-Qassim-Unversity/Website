@@ -411,3 +411,102 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* The magazine reader (lib/flipbook.ts). Everything in the book is placed from the top of its spine. */
+.flipbook {
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.flipbook[data-corner] {
+  cursor: pointer;
+}
+
+.flipbook:active {
+  cursor: grabbing;
+}
+
+.flipbook-zoom {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.flipbook-zoom[data-smooth] {
+  transition: transform 220ms ease-out;
+}
+
+.flipbook-book {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+.flipbook-page,
+.flipbook-shade {
+  position: absolute;
+  top: 0;
+  width: var(--page-width);
+  height: var(--page-height);
+}
+
+.flipbook-shade {
+  pointer-events: none;
+}
+
+.flipbook-page {
+  background: white;
+  box-shadow: 0 2px 18px rgb(0 0 0 / calc(0.22 * var(--shadow, 1)));
+}
+
+.flipbook-page[data-side="left"] {
+  left: calc(-1 * var(--page-width));
+}
+
+.flipbook-page[data-side="right"] {
+  left: 0;
+}
+
+.flipbook-page[data-facing][data-side="left"] {
+  clip-path: inset(-3rem 0 -3rem -3rem);
+}
+
+.flipbook-page[data-facing][data-side="right"] {
+  clip-path: inset(-3rem -3rem -3rem 0);
+}
+
+.flipbook-page > img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  background: center / contain no-repeat;
+}
+
+/* The page curves into the spine. */
+.flipbook-page::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 7%;
+  pointer-events: none;
+}
+
+.flipbook-page[data-side="left"]::after {
+  right: 0;
+  background: linear-gradient(to left, rgb(0 0 0 / 0.16), transparent);
+}
+
+.flipbook-page[data-side="right"]::after {
+  left: 0;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.16), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flipbook-zoom[data-smooth] {
+    transition: none;
+  }
+}

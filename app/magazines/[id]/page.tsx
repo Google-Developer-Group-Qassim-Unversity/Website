@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import { ArrowRight, Download, Loader2 } from "lucide-react"
 import type { Metadata } from "next"
+import { MagazineFlipbook } from "@/components/magazine-flipbook"
 import { Button } from "@/components/ui/button"
 import { fetchMagazineById } from "@/lib/api/api"
 import { NotFoundError } from "@/lib/api/errors"
@@ -54,6 +55,10 @@ export default async function MagazineReaderPage({ params }: MagazineReaderPageP
 
   if (!magazine) {
     notFound()
+  }
+
+  if (magazine.book) {
+    return <MagazineFlipbook title={magazine.title} book={magazine.book} downloadUrl={magazine.downloadUrl} />
   }
 
   const lang = await getLanguageFromCookies()
