@@ -21,6 +21,11 @@ export function useApi() {
       return api.post<T>(path, body, { ...options, token })
     },
 
+    async upload<T>(path: string, file: File): Promise<T> {
+      const token = (await getToken()) ?? undefined
+      return api.upload<T>(path, file, { token })
+    },
+
     async put<T>(path: string, body: unknown, options?: Omit<RequestOptions, 'token'>): Promise<T> {
       const token = (await getToken()) ?? undefined
       return api.put<T>(path, body, { ...options, token })

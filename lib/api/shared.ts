@@ -108,6 +108,23 @@ export const api = {
     return handleResponse<T>(response, path)
   },
 
+  /** Sends one file, as the `file` field of a form. */
+  async upload<T>(path: string, file: File, options?: RequestOptions): Promise<T> {
+    const body = new FormData()
+    body.append('file', file)
+    // No Content-Type: the browser writes it, with the boundary between the parts.
+    const response = await fetch(`${getApiBaseUrl()}${path}`, {
+      method: 'POST',
+      headers: options?.token ? { Authorization: `Bearer ${options.token}` } : undefined,
+      body,
+    }).catch((error) => {
+      console.error(`[Network Error] POST ${path}:`, error)
+      throw new NetworkError()
+    })
+
+    return handleResponse<T>(response, path)
+  },
+
   async put<T>(path: string, body: unknown, options?: RequestOptions): Promise<T> {
     const headers: HeadersInit = {
       'Content-Type': 'application/json',

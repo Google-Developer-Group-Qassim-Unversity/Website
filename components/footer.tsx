@@ -13,6 +13,7 @@ const columns = [
     titleKey: "footer.site.title",
     links: [
       { href: "/events", labelKey: "nav.events" },
+      { href: "/projects", labelKey: "nav.projects" },
       { href: "/leaderboard", labelKey: "nav.leaderboard" },
       { href: "/magazines", labelKey: "nav.magazines" },
       { href: "/club-structure", labelKey: "nav.structure" },
