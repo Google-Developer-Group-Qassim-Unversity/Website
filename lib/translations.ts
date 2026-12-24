@@ -119,6 +119,7 @@ export const resources = {
       "profile.notAttended": "Not attended",
       "profile.personalSignIn.title": "Keep access after graduation",
       "profile.personalSignIn.body": "Your university email ends after graduation. Connect a Google account of your own and you'll always get back to the same points, events and card.",
+      "expiryNotice.text": "Your university email ends after graduation. Connect a personal Google account so you don't lose yours.",
       "profile.personalSignIn.connectedTitle": "Personal Google sign-in connected",
       "profile.personalSignIn.connectedBody": "You can sign in with your connected Google account anytime to open this same GDG account, even after your university email expires.",
 
@@ -977,6 +978,7 @@ export const resources = {
       "profile.notAttended": "ما حضرت",
       "profile.personalSignIn.title": "احفظ دخولك لحسابك بعد التخرج",
       "profile.personalSignIn.body": "بريدك الجامعي ينتهي بعد التخرج. اربط حساب Google شخصي وتقدر دايم ترجع لنفس نقاطك وفعالياتك وبطاقتك.",
+      "expiryNotice.text": "بريدك الجامعي ينتهي بعد التخرج. اربط حساب Google شخصي عشان ما يضيع حسابك.",
       "profile.personalSignIn.connectedTitle": "حساب Google الشخصي مربوط",
       "profile.personalSignIn.connectedBody": "تقدر تدخل بحساب Google المربوط بأي وقت ويفتح نفس حسابك في GDG، حتى لو انتهى بريدك الجامعي.",
 
