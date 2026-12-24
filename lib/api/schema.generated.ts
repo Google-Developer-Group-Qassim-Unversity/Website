@@ -286,7 +286,12 @@ export interface paths {
         /** Get All Events */
         get: operations["get_all_events_events__get"];
         put?: never;
-        /** Create Event */
+        /**
+         * Create Event
+         * @description An event made directly, on any day but a closed one still to come, without a request or the teams.
+         *
+         *     Shipped app builds offer it to whoever holds ``events.create``: docs/DIRECT_EVENTS_COMPAT.md.
+         */
         post: operations["create_event_events__post"];
         delete?: never;
         options?: never;
@@ -2783,7 +2788,7 @@ export interface paths {
         };
         /**
          * Get Pipeline Overlaps
-         * @description The requests a super admin would bump by booking ``from``..``to``, and who each email goes to.
+         * @description The requests a super admin would bump by booking ``dates`` (or ``from``..``to``), and who each email goes to.
          */
         get: operations["get_pipeline_overlaps_pipeline_overlaps_get"];
         put?: never;
@@ -2840,6 +2845,70 @@ export interface paths {
          * @description Change why a block's days are closed.
          */
         patch: operations["edit_pipeline_block_pipeline_calendar_blocks__block_id__patch"];
+        trace?: never;
+    };
+    "/pipeline/exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Booking Exceptions
+         * @description Requests for late or closed days, newest first: all of them for whoever answers, else the caller's departments'.
+         */
+        get: operations["list_booking_exceptions_pipeline_exceptions_get"];
+        put?: never;
+        /**
+         * Ask Booking Exception
+         * @description Ask for days the department can't book itself, with the reason.
+         */
+        post: operations["ask_booking_exception_pipeline_exceptions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pipeline/exceptions/{exception_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Booking Exception
+         * @description Approve, which holds the days for the department, or decline.
+         */
+        post: operations["answer_booking_exception_pipeline_exceptions__exception_id__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pipeline/exceptions/{exception_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw Booking Exception
+         * @description The department no longer needs the days.
+         */
+        post: operations["withdraw_booking_exception_pipeline_exceptions__exception_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/pipeline/notifications": {
@@ -2961,7 +3030,7 @@ export interface paths {
         put?: never;
         /**
          * Book Event Request
-         * @description Book a date range: a new draft that holds those days for 24 hours.
+         * @description Book days, in a row or not: a new draft that holds them for 24 hours.
          *
          *     A super admin may book over other requests, saying in ``bumps`` what happens to each.
          */
@@ -3301,6 +3370,30 @@ export interface paths {
          */
         post: operations["resubmit_event_request_pipeline_requests__request_id__resubmit_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pipeline/requests/{request_id}/tasks/{team}/taken": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Take Event Request Task
+         * @description The caller has the team's open part, and expects to finish it on ``expected_on``.
+         */
+        put: operations["take_event_request_task_pipeline_requests__request_id__tasks__team__taken_put"];
+        post?: never;
+        /**
+         * Leave Event Request Task
+         * @description The team's open part goes back to nobody in particular.
+         */
+        delete: operations["leave_event_request_task_pipeline_requests__request_id__tasks__team__taken_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3770,11 +3863,6 @@ export interface components {
              * @default false
              */
             is_hidden: boolean;
-            /**
-             * Is Attendable
-             * @default false
-             */
-            is_attendable: boolean;
         };
         /** Action_model */
         Action_model: {
@@ -3801,11 +3889,6 @@ export interface components {
              * @default false
              */
             is_hidden: boolean;
-            /**
-             * Is Attendable
-             * @default false
-             */
-            is_attendable: boolean;
         };
         /** AddMemberRequest */
         AddMemberRequest: {
@@ -3862,6 +3945,8 @@ export interface components {
             member_action_id?: number | null;
             /** Partner Department Ids */
             partner_department_ids?: number[] | null;
+            /** Dates */
+            dates?: string[] | null;
             /** Start Date */
             start_date?: string | null;
             /** End Date */
@@ -3889,6 +3974,13 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** AnswerExceptionRequest */
+        AnswerExceptionRequest: {
+            /** Approve */
+            approve: boolean;
+            /** Note */
+            note?: string | null;
+        };
         /** ApplicantDepartment_model */
         ApplicantDepartment_model: {
             /** Department Id */
@@ -3902,6 +3994,22 @@ export interface components {
              * @default []
              */
             roles: string[];
+        };
+        /**
+         * AskExceptionRequest
+         * @description Ask for days the department can't book itself.
+         */
+        AskExceptionRequest: {
+            /** Dates */
+            dates?: string[] | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** End Date */
+            end_date?: string | null;
+            /** Department Id */
+            department_id: number;
+            /** Reason */
+            reason: string;
         };
         /** AssignmentsResponse */
         AssignmentsResponse: {
@@ -3931,6 +4039,8 @@ export interface components {
         };
         /** AttendanceDateEntry */
         AttendanceDateEntry: {
+            /** Event Day Id */
+            event_day_id: string;
             /**
              * Date
              * Format: date-time
@@ -3938,6 +4048,19 @@ export interface components {
             date: string;
             /** Attended */
             attended: boolean;
+        };
+        /**
+         * AttendanceDay_model
+         * @description A day a member attended, and how it was recorded. Null where that was not written down.
+         */
+        AttendanceDay_model: {
+            /** Event Day Id */
+            event_day_id: string;
+            /** Recorded At */
+            recorded_at?: string | null;
+            /** Method */
+            method?: ("qr" | "card" | "manual" | "import") | null;
+            recorded_by?: components["schemas"]["EventPerson_model"] | null;
         };
         /** AttendanceFeedbackResponse */
         AttendanceFeedbackResponse: {
@@ -3965,6 +4088,8 @@ export interface components {
         /** AttendanceRecord_model */
         AttendanceRecord_model: {
             Member: components["schemas"]["Member_model"];
+            /** Days */
+            days: components["schemas"]["AttendanceDay_model"][];
             /** Dates */
             dates: string[];
         };
@@ -3981,8 +4106,10 @@ export interface components {
         BackfillAttendanceRequest: {
             /** Members */
             members: components["schemas"]["Member_model"][];
+            /** Event Day Id */
+            event_day_id?: string | null;
             /** Day */
-            day: number;
+            day?: number | null;
         };
         /** BackfillAttendanceResponse */
         BackfillAttendanceResponse: {
@@ -3999,6 +4126,28 @@ export interface components {
              * Format: date-time
              */
             attendance_date: string;
+            /** Event Day Id */
+            event_day_id: string;
+            /**
+             * Failed
+             * @default []
+             */
+            failed: components["schemas"]["BackfillFailure_model"][];
+        };
+        /**
+         * BackfillFailure_model
+         * @description A row of the import nobody was marked for.
+         */
+        BackfillFailure_model: {
+            /** Name */
+            name: string;
+            /** Uni Id */
+            uni_id?: string | null;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "email_taken" | "not_created";
         };
         /**
          * BanDaysRequest
@@ -4315,8 +4464,26 @@ export interface components {
         };
         /** BookRequest */
         BookRequest: {
+            /** Dates */
+            dates?: string[] | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** End Date */
+            end_date?: string | null;
             /** Department Id */
             department_id: number;
+            /** Bumps */
+            bumps?: {
+                [key: string]: components["schemas"]["BumpOutcome"];
+            };
+        };
+        /** BookingExceptionResponse */
+        BookingExceptionResponse: {
+            /** Id */
+            id: string;
+            department: components["schemas"]["PipelineDepartment"];
+            /** Dates */
+            dates: string[];
             /**
              * Start Date
              * Format: date
@@ -4327,11 +4494,32 @@ export interface components {
              * Format: date
              */
             end_date: string;
-            /** Bumps */
-            bumps?: {
-                [key: string]: components["schemas"]["BumpOutcome"];
-            };
+            /** Reason */
+            reason: string;
+            status: components["schemas"]["BookingExceptionStatus"];
+            requested_by: components["schemas"]["PersonRef"];
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            answered_by: components["schemas"]["PersonRef"] | null;
+            /** Answered At */
+            answered_at: string | null;
+            /** Answer */
+            answer: string | null;
+            /** Request Id */
+            request_id: string | null;
+            /** Can Answer */
+            can_answer: boolean;
+            /** Can Withdraw */
+            can_withdraw: boolean;
         };
+        /**
+         * BookingExceptionStatus
+         * @enum {string}
+         */
+        BookingExceptionStatus: "pending" | "approved" | "declined" | "withdrawn";
         /**
          * BroadcastRequest
          * @description An announcement to members' phones. English is optional: English phones get the Arabic text without it.
@@ -4507,7 +4695,7 @@ export interface components {
             /** Event Id */
             event_id: number;
             /** Day */
-            day?: number | null;
+            day: number;
             /** Total Days */
             total_days: number;
             /** Points */
@@ -4679,11 +4867,6 @@ export interface components {
             action_type: "composite" | "department" | "member" | "bonus";
             /** Points */
             points: number;
-            /**
-             * Is Attendable
-             * @default false
-             */
-            is_attendable: boolean;
         };
         /** CreateBonusRequest */
         CreateBonusRequest: {
@@ -5409,6 +5592,47 @@ export interface components {
             /** Drive File Id */
             drive_file_id?: string | null;
         };
+        /**
+         * EventDayInput
+         * @description A day an event should have. ``id`` keeps a stored day, and its attendance, when its time changes.
+         */
+        EventDayInput: {
+            /** Id */
+            id?: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+        };
+        /**
+         * EventDay_model
+         * @description One day of an event (``event_days``), Riyadh wall clock. ``date`` is the date it starts.
+         */
+        EventDay_model: {
+            /** Id */
+            id: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+        };
         /** EventDeletionImpact */
         EventDeletionImpact: {
             /** Event Id */
@@ -5596,6 +5820,11 @@ export interface components {
             cancelled_at?: string | null;
             /** Phase */
             phase?: ("upcoming" | "live" | "ended") | null;
+            /**
+             * Days
+             * @default []
+             */
+            days: components["schemas"]["EventDay_model"][];
             location_type: components["schemas"]["EventsLocationType"];
             /** Department Id */
             department_id?: number | null;
@@ -5687,6 +5916,8 @@ export interface components {
             stage: components["schemas"]["EventRequestStage"];
             /** Title */
             title: string | null;
+            /** Dates */
+            dates: string[] | null;
             /** Start Date */
             start_date: string | null;
             /** End Date */
@@ -5703,6 +5934,21 @@ export interface components {
             published_at: string | null;
             /** Task States */
             task_states: components["schemas"]["TaskState"][];
+            /** Event Id */
+            event_id?: number | null;
+            /** Poster Url */
+            poster_url?: string | null;
+            /** Daily Start Time */
+            daily_start_time?: string | null;
+            /** Submitted At */
+            submitted_at?: string | null;
+            /** Return Due At */
+            return_due_at?: string | null;
+            /**
+             * Forms Left
+             * @default []
+             */
+            forms_left: ("event" | "design" | "logistics")[];
             requested_by: components["schemas"]["PersonRef"];
             submitted_by: components["schemas"]["PersonRef"] | null;
             returned_by: components["schemas"]["PersonRef"] | null;
@@ -5715,15 +5961,11 @@ export interface components {
             partners: components["schemas"]["PipelineDepartment"][];
             /** Within Official Hours */
             within_official_hours: boolean | null;
-            /** Submitted At */
-            submitted_at: string | null;
             /**
              * Updated At
              * Format: date-time
              */
             updated_at: string;
-            /** Event Id */
-            event_id: number | null;
             /** Event Url */
             event_url?: string | null;
             event?: components["schemas"]["RequestEvent"] | null;
@@ -5739,8 +5981,6 @@ export interface components {
             return_count: number;
             /** Return Notes */
             return_notes: string | null;
-            /** Return Due At */
-            return_due_at: string | null;
             /** Return Deadline */
             return_deadline: string | null;
             penalty: components["schemas"]["PenaltyResponse"] | null;
@@ -5778,6 +6018,8 @@ export interface components {
             stage: components["schemas"]["EventRequestStage"];
             /** Title */
             title: string | null;
+            /** Dates */
+            dates: string[] | null;
             /** Start Date */
             start_date: string | null;
             /** End Date */
@@ -5794,6 +6036,21 @@ export interface components {
             published_at: string | null;
             /** Task States */
             task_states: components["schemas"]["TaskState"][];
+            /** Event Id */
+            event_id?: number | null;
+            /** Poster Url */
+            poster_url?: string | null;
+            /** Daily Start Time */
+            daily_start_time?: string | null;
+            /** Submitted At */
+            submitted_at?: string | null;
+            /** Return Due At */
+            return_due_at?: string | null;
+            /**
+             * Forms Left
+             * @default []
+             */
+            forms_left: ("event" | "design" | "logistics")[];
         };
         /**
          * EventRequestTaskStatus
@@ -5883,6 +6140,11 @@ export interface components {
             cancelled_at?: string | null;
             /** Phase */
             phase?: ("upcoming" | "live" | "ended") | null;
+            /**
+             * Days
+             * @default []
+             */
+            days: components["schemas"]["EventDay_model"][];
             location_type: components["schemas"]["EventsLocationType"];
             /** Attendance Dates */
             attendance_dates: components["schemas"]["AttendanceDateEntry"][];
@@ -5985,6 +6247,11 @@ export interface components {
             cancelled_at?: string | null;
             /** Phase */
             phase?: ("upcoming" | "live" | "ended") | null;
+            /**
+             * Days
+             * @default []
+             */
+            days: components["schemas"]["EventDay_model"][];
             location_type: components["schemas"]["EventsLocationType"];
             /**
              * Content Links
@@ -6020,6 +6287,8 @@ export interface components {
             in_pipeline_request_id?: string | null;
             /** Pipeline Request Id */
             pipeline_request_id?: string | null;
+            /** Attendance Count */
+            attendance_count?: number | null;
         };
         /** Events_model */
         Events_model: {
@@ -6071,6 +6340,11 @@ export interface components {
             cancelled_at?: string | null;
             /** Phase */
             phase?: ("upcoming" | "live" | "ended") | null;
+            /**
+             * Days
+             * @default []
+             */
+            days: components["schemas"]["EventDay_model"][];
             location_type: components["schemas"]["EventsLocationType"];
         };
         /** FeedItemResponse */
@@ -6457,6 +6731,11 @@ export interface components {
             /** Phase */
             phase?: ("upcoming" | "live" | "ended") | null;
             /**
+             * Days
+             * @default []
+             */
+            days: components["schemas"]["EventDay_model"][];
+            /**
              * Location Type
              * @constant
              */
@@ -6543,6 +6822,8 @@ export interface components {
         ManualAttendanceRequest: {
             /** Member Ids */
             member_ids: number[];
+            /** Event Day Ids */
+            event_day_ids?: string[] | null;
             /** Day */
             day?: number | null;
             /** Days */
@@ -7068,6 +7349,11 @@ export interface components {
             cancelled_at?: string | null;
             /** Phase */
             phase?: ("upcoming" | "live" | "ended") | null;
+            /**
+             * Days
+             * @default []
+             */
+            days: components["schemas"]["EventDay_model"][];
             location_type: components["schemas"]["EventsLocationType"];
             /**
              * Form Type
@@ -7100,7 +7386,7 @@ export interface components {
         };
         /**
          * OverlapResponse
-         * @description What booking ``from``..``to`` would bump. A published event cannot be bumped: the booking is refused.
+         * @description What booking these days would bump. A published event cannot be bumped: the booking is refused.
          */
         OverlapResponse: {
             /** Requests */
@@ -7218,12 +7504,31 @@ export interface components {
             own_department_ids: number[];
             /** Own Teams */
             own_teams: components["schemas"]["PipelineTeam"][];
+            rules: components["schemas"]["PipelineRules"];
         };
         /**
          * PipelineNotificationKind
          * @enum {string}
          */
-        PipelineNotificationKind: "request_received" | "dates_banned" | "hold_expired" | "returned" | "task_done" | "media_received" | "ready_to_publish" | "dates_changed" | "overridden" | "cancelled" | "confirmation_changed" | "request_amended" | "task_reopened";
+        PipelineNotificationKind: "request_received" | "dates_banned" | "hold_expired" | "returned" | "task_done" | "media_received" | "ready_to_publish" | "dates_changed" | "overridden" | "cancelled" | "confirmation_changed" | "request_amended" | "task_reopened" | "hold_ending";
+        /**
+         * PipelineRules
+         * @description The limits the pipeline enforces, for whoever explains them.
+         */
+        PipelineRules: {
+            /** Lockout Days */
+            lockout_days: number;
+            /** Max Booking Days */
+            max_booking_days: number;
+            /** Hold Hours */
+            hold_hours: number;
+            /** Hold Warning Hours */
+            hold_warning_hours: number;
+            /** Return Window Days */
+            return_window_days: number;
+            /** Fix Hours */
+            fix_hours: number;
+        };
         /**
          * PipelineTeam
          * @description The three departments every event request passes through.
@@ -7327,6 +7632,8 @@ export interface components {
             occurred_at: string;
             /** End Datetime */
             end_datetime?: string | null;
+            /** Dates */
+            dates?: string[] | null;
             /** Event Id */
             event_id?: number | null;
             /** Bonus Id */
@@ -7456,16 +7763,12 @@ export interface components {
         PushKind: "reminder" | "accepted" | "points" | "new_event" | "broadcast" | "event_updated" | "event_cancelled" | "event_live" | "registration_closing" | "certificate" | "event_content" | "weekly_summary" | "welcome" | "rank_top5" | "rank_first" | "rank_left";
         /** RedateRequest */
         RedateRequest: {
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
+            /** Dates */
+            dates?: string[] | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** End Date */
+            end_date?: string | null;
             /** Bumps */
             bumps?: {
                 [key: string]: components["schemas"]["BumpOutcome"];
@@ -7623,6 +7926,8 @@ export interface components {
              * Format: date-time
              */
             end_datetime: string;
+            /** Days */
+            days: components["schemas"]["EventDay_model"][];
             /** Image Url */
             image_url: string | null;
             /** Meeting Url */
@@ -7723,6 +8028,8 @@ export interface components {
         ScanAttendanceRequest: {
             /** Uuid */
             uuid: string;
+            /** Event Day Id */
+            event_day_id?: string | null;
             /** Day */
             day?: number | null;
             /** Sig */
@@ -7741,6 +8048,8 @@ export interface components {
             member_name: string;
             /** Uni Id */
             uni_id?: string | null;
+            /** Event Day Id */
+            event_day_id: string;
         };
         /** SemesterInput_model */
         SemesterInput_model: {
@@ -8183,6 +8492,11 @@ export interface components {
              */
             expired_holds: number;
             /**
+             * Holds Warned
+             * @default 0
+             */
+            holds_warned: number;
+            /**
              * Penalties Grown
              * @default 0
              */
@@ -8202,6 +8516,11 @@ export interface components {
              * @default 0
              */
             calendar_synced: number;
+        };
+        /** TakeTaskRequest */
+        TakeTaskRequest: {
+            /** Expected On */
+            expected_on?: string | null;
         };
         /** Tap */
         Tap: {
@@ -8275,6 +8594,11 @@ export interface components {
             /** Done At */
             done_at: string | null;
             done_by: components["schemas"]["PersonRef"] | null;
+            taken_by?: components["schemas"]["PersonRef"] | null;
+            /** Taken At */
+            taken_at?: string | null;
+            /** Expected On */
+            expected_on?: string | null;
             /** Reopened At */
             reopened_at?: string | null;
             /** Last Change */
@@ -8307,6 +8631,9 @@ export interface components {
             opened_at: string | null;
             /** Done At */
             done_at: string | null;
+            taken_by?: components["schemas"]["PersonRef"] | null;
+            /** Expected On */
+            expected_on?: string | null;
         };
         /** TickRequest */
         TickRequest: {
@@ -8330,8 +8657,6 @@ export interface components {
             points?: number | null;
             /** Is Hidden */
             is_hidden?: boolean | null;
-            /** Is Attendable */
-            is_attendable?: boolean | null;
         };
         /** UpdateBonusRequest */
         UpdateBonusRequest: {
@@ -8440,6 +8765,8 @@ export interface components {
             attendance_points?: number | null;
             /** Actions */
             actions: components["schemas"]["event_actions_model"][];
+            /** Days */
+            days?: components["schemas"]["EventDayInput"][] | null;
         };
         /** UpdateEventPoints */
         UpdateEventPoints: {
@@ -8780,6 +9107,8 @@ export interface components {
             member_action_id: number;
             /** Department Id */
             department_id: number;
+            /** Days */
+            days?: components["schemas"]["EventDayInput"][] | null;
             /** Registration Status */
             registration_status?: ("not_open" | "open" | "closed") | null;
         };
@@ -9429,7 +9758,9 @@ export interface operations {
     create_event_events__post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-app-version"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -10801,8 +11132,10 @@ export interface operations {
             query?: {
                 /** @description Type of attendance data: 'count' (public), 'detailed' (admin), 'me' (authenticated user) */
                 type?: "count" | "detailed" | "me";
-                /** @description Filter by event day: 'all' (all days), 'exclusive_all' (only those atteded all days), int (specific day number 1-based index) */
+                /** @description 'all' (any day), 'exclusive_all' (only those who attended every day), or the Nth calendar date from the first day (shipped iOS builds; use event_day_id) */
                 day?: number | ("all" | "exclusive_all");
+                /** @description Only this day of the event */
+                event_day_id?: string | null;
             };
             header?: never;
             path: {
@@ -14719,9 +15052,11 @@ export interface operations {
     };
     get_pipeline_overlaps_pipeline_overlaps_get: {
         parameters: {
-            query: {
-                from: string;
-                to: string;
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                /** @description The exact days, one each */
+                dates?: string[] | null;
                 /** @description The request being re-dated, which never bumps itself */
                 ignore?: string | null;
             };
@@ -14870,6 +15205,136 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BlockResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_booking_exceptions_pipeline_exceptions_get: {
+        parameters: {
+            query?: {
+                pending?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingExceptionResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_booking_exception_pipeline_exceptions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskExceptionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingExceptionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_booking_exception_pipeline_exceptions__exception_id__answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exception_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerExceptionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingExceptionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_booking_exception_pipeline_exceptions__exception_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exception_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingExceptionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -15682,6 +16147,74 @@ export interface operations {
             header?: never;
             path: {
                 request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_event_request_task_pipeline_requests__request_id__tasks__team__taken_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+                team: components["schemas"]["PipelineTeam"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TakeTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leave_event_request_task_pipeline_requests__request_id__tasks__team__taken_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+                team: components["schemas"]["PipelineTeam"];
             };
             cookie?: never;
         };

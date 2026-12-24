@@ -14,14 +14,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fetchEvents } from "@/lib/api/api";
 import type { ApiEventItem } from "@/lib/api/types";
-import { eventDay, eventTime, eventWhen } from "@/lib/event-dates";
+import { eventDay, eventTime, eventWhen, isDaily } from "@/lib/event-dates";
 import {
   buildGoogleCalendarUrl,
   getEffectiveRegistrationStatus,
   getEventPhase,
   isPastPublicEvent,
   isPublicEventLocation,
-  isSameDayOrOvernight,
   isUpcomingOrLivePublicEvent,
 } from "@/lib/event-utils";
 import { getTranslation } from "@/lib/server-i18n";
@@ -81,7 +80,6 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
   const isOnline = event.location_type === "online";
   const canRegister = isPublished && getEffectiveRegistrationStatus(event) === "open";
   const when = isCancelled ? null : eventWhen(event, lang);
-  const isOneDay = isSameDayOrOvernight(new Date(event.start_datetime), new Date(event.end_datetime));
 
   // No registration required for this event: safe to offer adding it to Google Calendar
   const showAddToCalendar =
@@ -159,7 +157,7 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
             <dl className="my-4.5 grid grid-cols-2 gap-2.5 md:my-6.5 md:gap-3">
               <Fact icon={CalendarDays} tone="bg-blue-soft text-blue-ink" label={t("eventDetail.date")}>{eventDay(event, lang, "long")}</Fact>
               <Fact icon={Clock} tone="bg-yellow-soft text-yellow-ink" label={t("eventDetail.time")}>
-                {eventTime(event, lang)}{isOneDay ? null : ` ${t("eventDetail.daily")}`}
+                {eventTime(event, lang)}{isDaily(event) ? ` ${t("eventDetail.daily")}` : null}
               </Fact>
               {isPublicEventLocation(event.location_type) && event.location ? (
                 <Fact icon={isOnline ? Video : MapPin} tone="bg-red-soft text-red-ink" label={t("eventDetail.place")}><bdi>{event.location}</bdi></Fact>
