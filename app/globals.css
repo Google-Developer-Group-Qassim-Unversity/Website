@@ -510,3 +510,125 @@
     transition: none;
   }
 }
+
+/* A project's write-up (components/projects/project-text.tsx). Its HTML comes from the API, so it can't carry classes. */
+.write-up {
+  max-width: 68ch;
+  font-size: 17px;
+  line-height: 1.8;
+  overflow-wrap: break-word;
+}
+
+.write-up > * + * {
+  margin-top: 1em;
+}
+
+.write-up :is(h2, h3, h4, h5, h6, p, li, blockquote):dir(ltr) {
+  text-align: left;
+}
+
+.write-up :is(h2, h3, h4, h5, h6) {
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.write-up h2 { font-size: 28px; }
+.write-up h3 { font-size: 22px; }
+.write-up :is(h4, h5, h6) { font-size: 18px; }
+.write-up * + :is(h2, h3, h4, h5, h6) { margin-top: 1.6em; }
+.write-up :is(h2, h3, h4, h5, h6) + * { margin-top: .5em; }
+
+.write-up :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.write-up ul { list-style: disc; }
+.write-up ol { list-style: decimal; }
+.write-up li + li { margin-top: .35em; }
+
+.write-up a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.write-up blockquote {
+  padding-inline-start: 1em;
+  border-inline-start: 4px solid var(--line-strong);
+  color: var(--ink);
+}
+
+.write-up hr {
+  border-color: var(--line-strong);
+}
+
+.write-up :not(pre) > code {
+  padding: .1em .4em;
+  border-radius: 6px;
+  background: var(--surface-3);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: .88em;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.write-up pre {
+  overflow-x: auto;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: #101114;
+  color: #f4f6fa;
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  line-height: 1.7;
+  text-align: left;
+  tab-size: 2;
+}
+
+.dark .write-up pre {
+  background: var(--surface);
+}
+
+.write-up .code-block {
+  position: relative;
+}
+
+.write-up .code-block pre {
+  padding-top: 52px;
+}
+
+.write-up .code-block button {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #2a2f39;
+  color: #f4f6fa;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.write-up .code-block button:hover {
+  background: #3a414d;
+}
+
+.write-up .code-block button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.write-up table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.write-up :is(th, td) {
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  text-align: start;
+}

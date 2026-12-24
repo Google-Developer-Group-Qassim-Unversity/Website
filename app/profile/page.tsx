@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { EventsFeed } from "@/components/profile/events-feed";
 import { PersonalSignInNotice } from "@/components/profile/personal-signin-notice";
 import { ProfileCard } from "@/components/profile/profile-card";
+import { MyProjects } from "@/components/projects/my-projects";
 import { ProfileForm } from "@/components/profile-form";
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default async function ProfilePage() {
           <ProfileForm />
         </div>
       </div>
+      <MyProjects />
       <EventsFeed />
     </div>
   );

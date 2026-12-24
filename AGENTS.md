@@ -42,6 +42,8 @@ When Backend changes data, it calls `POST /api/revalidate` here (`app/api/revali
 expires only the `members` and `departments` tags. So a new cached fetch of points data needs one of
 those tags, as in `lib/api/api.ts`, or it stays stale after attendance changes.
 
+A change to the project gallery sends `?tag=projects`, so a cached fetch of projects needs that tag.
+
 ## Code layout
 
 - Server code calls `lib/api/server.ts`: `serverApi` adds the signed-in member's Clerk token, and
