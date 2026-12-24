@@ -1,4 +1,5 @@
 import { HydrationBoundary, dehydrate } from "@tanstack/react-query"
+import { AccountExpiryNotice } from "@/components/account-expiry-notice"
 import { AppSection, DepartmentsSection, EventsSection, HeroSection, LeaderboardSection, MagazinesSection, WalletSection } from "@/components/home-sections"
 import { isUpcomingOrLivePublicEvent } from "@/lib/event-utils"
 import { membersQuery, eventsQuery, openEventsQuery, magazinesQuery } from "@/lib/queries"
@@ -24,6 +25,7 @@ export default async function Home() {
     <HydrationBoundary state={dehydrate(queryClient)}>
       <div className="relative isolate flex flex-col gap-13 overflow-x-clip lg:gap-22">
         <HeroSection lang={lang} hasEvents={hasEvents} />
+        <AccountExpiryNotice />
         <EventsSection lang={lang} />
         <LeaderboardSection lang={lang} />
         <div className="page grid gap-5 lg:grid-cols-[1.2fr_1fr]">
