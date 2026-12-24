@@ -127,8 +127,9 @@ export function fetchProjectFilters(): Promise<ApiProjectFilters> {
   return publicServerApi.get<ApiProjectFilters>('/projects/filters', { tags: ['projects'] })
 }
 
+/** Never cached: Next.js keeps the last good answer when a later one is a 404, so a hidden project would stay public. */
 export function fetchProject(id: string): Promise<ApiProjectDetail> {
-  return publicServerApi.get<ApiProjectDetail>(`/projects/${encodeURIComponent(id)}`, { tags: ['projects'] })
+  return publicServerApi.get<ApiProjectDetail>(`/projects/${encodeURIComponent(id)}`, { revalidate: false })
 }
 
 /** A project the public can't see, for its owner and its reviewers. Never cached, since it is read with their token. */
