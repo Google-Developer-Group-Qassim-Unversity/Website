@@ -146,7 +146,7 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
               {when ? <Badge variant="secondary">{when}</Badge> : null}
               {event.level ? <Badge variant="secondary"><EventLevel level={event.level} className="text-[13px] font-bold text-ink-2" /></Badge> : null}
             </div>
-            <h1 className={cn("mt-2 leading-[1.3] font-black md:mt-3 md:leading-[1.25] text-balance wrap-break-word text-foreground ltr:tracking-tight md:text-[clamp(34px,4.6vw,60px)]", event.name.length > 40 ? "text-xl" : "text-2xl")}>
+            <h1 className={cn(event.name.length > 40 ? "text-xl" : "text-2xl", "mt-2 leading-[1.3] font-black text-balance wrap-break-word text-foreground ltr:tracking-tight md:mt-3 md:text-[clamp(34px,4.6vw,60px)] md:leading-[1.25]")}>
               <bdi>{event.name}</bdi>
             </h1>
             </div>
