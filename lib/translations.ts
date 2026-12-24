@@ -133,6 +133,7 @@ export const resources = {
       "events.noPastEvents": "No past events in this semester.",
       "events.SearchEvents": "Search events...",
       "events.noResults": "No events match your search.",
+      "events.showMore": "Show more",
 
       // Departments Page
       "departments.administrative": "Administrative departments",
@@ -199,6 +200,7 @@ export const resources = {
       // Event Signup
       "eventSignup.signUp": "Register",
       "eventSignup.signedUp": "Signed Up",
+      "eventSignup.showCard": "Show your card",
       "eventSignup.fillGoogleForm": "Fill Google Form",
       "eventSignup.somethingWentWrong": "⚠️ Something went wrong",
       "eventSignup.signInRequired": "Sign In Required",
@@ -994,6 +996,7 @@ export const resources = {
       "events.noPastEvents": "ما فيه فعاليات سابقة في هذا الفصل",
       "events.SearchEvents": "ابحث عن فعالية...",
       "events.noResults": "ما لقينا الفعالية اللي تبحث عنها",
+      "events.showMore": "اعرض المزيد",
 
       // Departments Page
       "departments.administrative": "الأقسام الإدارية",
@@ -1062,6 +1065,7 @@ export const resources = {
       // Event Signup
       "eventSignup.signUp": "سجل في الفعالية",
       "eventSignup.signedUp": "مسجل",
+      "eventSignup.showCard": "اعرض بطاقتك",
       "eventSignup.fillGoogleForm": "عبي نموذج جوجل",
       "eventSignup.somethingWentWrong": "⚠️ حدث خطأ ما",
       "eventSignup.signInRequired": "تسجيل الدخول مطلوب",

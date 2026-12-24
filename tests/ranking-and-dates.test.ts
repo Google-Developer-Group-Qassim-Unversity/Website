@@ -15,8 +15,8 @@ const at = (iso: string) => Date.parse(`${iso}+03:00`)
 test("days, times and the countdown", () => {
   assert.equal(eventDay(camp, "ar"), "22 – 24 ديسمبر")
   assert.equal(eventDay(lateNight, "en"), "22 December")
-  assert.equal(eventTime(camp, "ar"), "4:30 – 6:30 م")
-  assert.equal(eventTime(lateNight, "en"), "9:00 PM – 1:00 AM")
+  assert.equal(eventTime(camp, "ar"), "4:30 – 6:30\u00a0م")
+  assert.equal(eventTime(lateNight, "en"), "9:00\u00a0PM – 1:00\u00a0AM")
   assert.equal(eventWhen(camp, "ar", at("2026-12-23T05:00:00")), "اليوم 2 من 3")
   assert.equal(eventWhen(camp, "ar", at("2026-12-18T23:59:00")), "بعد 4 أيام")
   assert.equal(eventWhen(camp, "ar", at("2026-12-21T00:30:00")), "بكرة")
@@ -62,7 +62,7 @@ test("every day is only said of days in a row at one time", () => {
   assert.equal(isDaily(on(["2027-02-07"])), false)
   const uneven = on(["2027-02-07", "2027-02-08"], [["18:00", "20:00"], ["16:00", "17:00"]])
   assert.equal(isDaily(uneven), false)
-  assert.equal(eventTime(uneven, "ar", at("2027-02-08T10:00:00")), "4:00 – 5:00 م")
+  assert.equal(eventTime(uneven, "ar", at("2027-02-08T10:00:00")), "4:00 – 5:00\u00a0م")
 })
 
 test("Arabic counts", () => {

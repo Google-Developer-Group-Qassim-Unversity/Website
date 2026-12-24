@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useUser } from "@clerk/nextjs"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
@@ -20,10 +21,11 @@ import {
 } from "@/components/ui/alert-dialog"
 import { AuthRequiredDialog } from "@/components/auth-required-dialog"
 import { EventRegistrationMenu } from "@/components/event-registration-menu"
-import { Loader2, CheckCircle2, FileText, Clock, Lock } from "lucide-react"
+import { Loader2, CheckCircle2, FileText, Clock, Lock, QrCode } from "lucide-react"
 import { ApiError } from "@/lib/api/errors"
 import {
   getEffectiveRegistrationStatus,
+  getEventPhase,
   isRegistrationOpen,
 } from "@/lib/event-utils"
 import type { ApiEventItem, ApiOpenEventItem } from "@/lib/api/types"
@@ -219,6 +221,12 @@ export function EventSignupButton({
 
       <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
         <div className={`flex flex-col gap-1.5 ${className ?? ""}`}>
+          {/* At the door, the phone is what gets scanned. */}
+          {isCompleted && event.location_type !== "online" && getEventPhase(event) === "live" && (
+            <Button asChild size="lg" className="mb-1 md:hidden">
+              <Link href="/wallet"><QrCode />{t("eventSignup.showCard")}</Link>
+            </Button>
+          )}
           <div className="flex items-center gap-2">
             <Button
               variant={getButtonVariant()}

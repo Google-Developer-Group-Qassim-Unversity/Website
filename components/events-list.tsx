@@ -7,11 +7,14 @@ import "@/lib/i18n-client"
 import { EventCard, EventWideCard } from "@/components/event-card"
 import { NoticeCard } from "@/components/notice-card"
 import { SectionHeader } from "@/components/section-header"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import type { ApiEventItem, ApiOpenEventItem } from "@/lib/api/types"
 import { getEventPhase } from "@/lib/event-utils"
 
 const SEARCH_FROM = 10
+/** A phone shows past events a few at a time, so the end of the page stays in reach. */
+const PHONE_PAGE = 12
 
 interface EventsListProps {
   title: string
@@ -26,6 +29,7 @@ interface EventsListProps {
 export function EventsList({ title, events, empty, past = false, headerSlot }: EventsListProps) {
   const { t } = useTranslation()
   const [query, setQuery] = useState("")
+  const [phoneLimit, setPhoneLimit] = useState(PHONE_PAGE)
 
   const needle = query.trim().toLowerCase()
   const shown = needle
@@ -59,9 +63,16 @@ export function EventsList({ title, events, empty, past = false, headerSlot }: E
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-              {rest.map((event) => <EventCard key={event.id} event={event} past={past} />)}
+              {rest.map((event, i) => (
+                <div key={event.id} className={past && i >= phoneLimit ? "contents max-md:hidden" : "contents"}>
+                  <EventCard event={event} past={past} />
+                </div>
+              ))}
             </div>
           )}
+          {past && rest.length > phoneLimit ? (
+            <Button variant="outline" size="lg" className="mt-1 md:hidden" onClick={() => setPhoneLimit((limit) => limit + PHONE_PAGE)}>{t("events.showMore")}</Button>
+          ) : null}
         </div>
       )}
     </section>

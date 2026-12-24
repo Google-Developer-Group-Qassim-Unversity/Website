@@ -67,7 +67,8 @@ export default function UserProfilePage() {
           <UserProfile
             appearance={{
               elements: {
-                rootBox: "w-full",
+                // Emails and names keep their own direction on the Arabic page.
+                rootBox: "w-full [&_:is(p,span)]:[unicode-bidi:plaintext]",
                 card: "rounded-4xl border-0 shadow-card",
                 // Sign in with Apple is for the member app only: the website has no Apple web credentials, so
                 // "Connect account" must not offer Apple once production Clerk turns Apple on. The menu items share
