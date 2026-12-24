@@ -144,7 +144,7 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
               {when ? <Badge variant="secondary">{when}</Badge> : null}
               {event.level ? <Badge variant="secondary"><EventLevel level={event.level} className="text-[13px] font-bold text-ink-2" /></Badge> : null}
             </div>
-            <h1 className="mt-2 text-2xl leading-[1.3] font-black md:mt-3 md:leading-[1.25] text-balance wrap-break-word text-foreground ltr:tracking-tight md:text-[clamp(34px,4.6vw,60px)]">
+            <h1 className={cn("mt-2 leading-[1.3] font-black md:mt-3 md:leading-[1.25] text-balance wrap-break-word text-foreground ltr:tracking-tight md:text-[clamp(34px,4.6vw,60px)]", event.name.length > 40 ? "text-xl" : "text-2xl")}>
               <bdi>{event.name}</bdi>
             </h1>
             </div>
@@ -172,9 +172,10 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
               ) : null}
             </dl>
 
-            <div className="flex flex-col gap-2.5">
+            {/* With nothing else in its row, sharing stands beside the calendar on a phone. */}
+            <div className={cn("flex flex-col gap-2.5", showAddToCalendar && !showSignup && contentLinks.length === 0 && "max-md:flex-row max-md:flex-wrap")}>
               {showMeetingLink && (
-                <Button asChild size="lg">
+                <Button asChild size="lg" className="max-md:basis-full">
                   <a href={event.meeting_url!} target="_blank" rel="noopener noreferrer nofollow">
                     <Video />
                     {phase === "live" ? t("eventDetail.joinMeeting") : t("eventDetail.meetingLink")}
@@ -185,7 +186,7 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
                 <AcceptedMeetingLinkButton formId={event.form_id!} phase={phase} joinLabel={t("eventDetail.joinMeeting")} linkLabel={t("eventDetail.meetingLink")} />
               )}
               {showAddToCalendar && (
-                <Button asChild variant={showMeetingLink ? "outline" : "default"} size="lg">
+                <Button asChild variant={showMeetingLink ? "outline" : "default"} size="lg" className="max-md:flex-auto">
                   <a href={buildGoogleCalendarUrl(event)} target="_blank" rel="noopener noreferrer nofollow">
                     <CalendarPlus />
                     {t("eventDetail.addToCalendar")}
