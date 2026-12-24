@@ -2,6 +2,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
+  buildGoogleCalendarUrl,
   formatEventDateTimeShort,
   getEffectiveRegistrationStatus,
   getEventPhase,
@@ -22,6 +23,7 @@ function makeEvent(overrides: Partial<ApiEventItem> = {}): ApiEventItem {
     location: "Google Meet",
     start_datetime: "2026-06-10T18:00:00",
     end_datetime: "2026-06-10T20:00:00",
+    days: [],
     status: "published",
     level: "beginner",
     image_url: null,
@@ -143,4 +145,21 @@ test("formatEventDateTimeShort formats valid dates and returns null for empty or
   const arFormatted = formatEventDateTimeShort("2026-06-10T18:30:00", "ar")
   assert.ok(enFormatted && enFormatted.includes("10"))
   assert.ok(arFormatted && arFormatted.includes("10"))
+})
+
+test("the Google Calendar link has an entry on each day and none between them", () => {
+  const link = (...dates: string[]) =>
+    new URL(
+      buildGoogleCalendarUrl(
+        makeEvent({ days: dates.map((date) => ({ id: date, date, starts_at: `${date}T18:00:00`, ends_at: `${date}T20:00:00` })) }),
+      ),
+    ).searchParams
+  const separate = link("2027-02-07", "2027-02-09")
+  assert.equal(separate.get("dates"), "20270207T180000/20270207T200000")
+  assert.equal(separate.get("ctz"), "Asia/Riyadh")
+  assert.equal(separate.get("recur"), "RRULE:FREQ=DAILY;BYMONTHDAY=7,9;COUNT=2")
+  assert.equal(link("2027-02-28", "2027-03-02").get("recur"), "RRULE:FREQ=DAILY;BYMONTHDAY=28,2;COUNT=2")
+  assert.equal(link("2027-02-07").get("recur"), null)
+  // 7 January would match "5 and 7" too.
+  assert.equal(link("2027-01-05", "2027-02-07").get("recur"), null)
 })

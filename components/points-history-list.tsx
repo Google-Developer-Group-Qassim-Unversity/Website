@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { CalendarDays, ChevronRight, Sparkle, type LucideIcon } from "lucide-react"
 import type { ApiPointsEvent, ApiPointsHistoryItem } from "@/lib/api/types"
-import { eventDay } from "@/lib/event-dates"
+import { datesText, eventDates } from "@/lib/event-dates"
 import type { Language } from "@/lib/translations"
 import { cn } from "@/lib/utils"
 
@@ -19,6 +19,7 @@ export function resolveHistoryItems(
     points: event.points,
     occurred_at: event.start_datetime,
     end_datetime: event.end_datetime,
+    dates: null,
     event_id: event.location_type === "online" || event.location_type === "on-site" ? event.event_id : null,
     bonus_id: null,
     location_type: event.location_type === "online" || event.location_type === "on-site" ? event.location_type : null,
@@ -65,7 +66,8 @@ function HistoryLine({ item, lang }: { item: ApiPointsHistoryItem; lang: Languag
     lang === "ar"
       ? item.label_ar || item.label_en || (isBonus ? (item.points < 0 ? "خصم" : "مكافأة") : "")
       : item.label_en || item.label_ar || (isBonus ? (item.points < 0 ? "Discount" : "Bonus") : "")
-  const day = eventDay({ start_datetime: item.occurred_at, end_datetime: item.end_datetime ?? item.occurred_at }, lang)
+  const dates = item.dates ?? eventDates({ start_datetime: item.occurred_at, end_datetime: item.end_datetime ?? item.occurred_at })
+  const day = datesText(dates, lang)
 
   return (
     <>
