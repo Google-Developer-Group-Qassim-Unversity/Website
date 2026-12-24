@@ -7,7 +7,8 @@
  * For client components, use hooks from hooks/queries/* instead.
  */
 
-import { publicServerApi } from './server'
+import { publicServerApi, serverApi } from './server'
+import { NotFoundError } from './errors'
 import { filterDepartmentPoints } from '@/lib/department-points'
 import type {
   ApiMembersPointsResponse,
@@ -17,6 +18,9 @@ import type {
   ApiEventsResponse,
   ApiSemestersResponse,
   ApiMagazine,
+  ApiProjectDetail,
+  ApiProjectFilters,
+  ApiProjectList,
   PublicClubStructure,
 } from './types'
 
@@ -96,4 +100,44 @@ export function fetchMagazineById(identifier: string): Promise<ApiMagazine> {
   return publicServerApi.get<ApiMagazine>(`/magazines/${encodeURIComponent(identifier)}`, {
     tags: ['magazines', `magazine-${identifier}`],
   })
+}
+
+// ============================================================
+// PROJECT GALLERY
+// ============================================================
+
+export function fetchProjects(params: {
+  search?: string
+  event_id?: number
+  department_id?: number
+  year?: number
+  member_id?: number
+  page?: number
+  page_size?: number
+}): Promise<ApiProjectList> {
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) query.set(key, String(value))
+  }
+  const qs = query.toString()
+  return publicServerApi.get<ApiProjectList>(`/projects${qs ? `?${qs}` : ''}`, { tags: ['projects'] })
+}
+
+export function fetchProjectFilters(): Promise<ApiProjectFilters> {
+  return publicServerApi.get<ApiProjectFilters>('/projects/filters', { tags: ['projects'] })
+}
+
+/** Never cached: Next.js keeps the last good answer when a later one is a 404, so a hidden project would stay public. */
+export function fetchProject(id: string): Promise<ApiProjectDetail> {
+  return publicServerApi.get<ApiProjectDetail>(`/projects/${encodeURIComponent(id)}`, { revalidate: false })
+}
+
+/** A project the public can't see, for its owner and its reviewers. Never cached, since it is read with their token. */
+export async function fetchPrivateProject(id: string): Promise<ApiProjectDetail | null> {
+  try {
+    return await serverApi.get<ApiProjectDetail>(`/projects/${encodeURIComponent(id)}`)
+  } catch (error) {
+    if (error instanceof NotFoundError) return null
+    throw error
+  }
 }

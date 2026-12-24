@@ -6,6 +6,8 @@ import { EventContentDialog } from "@/components/event-content-dialog";
 import { EventLevel } from "@/components/event-level";
 import { EventPoster } from "@/components/event-poster";
 import { EventSignupButton } from "@/components/event-signup-button";
+import { ProjectInvite } from "@/components/projects/project-invite";
+import { ProjectSection } from "@/components/projects/project-section";
 import { Ribbon } from "@/components/ribbon";
 import { SectionHeader } from "@/components/section-header";
 import { ShareButton } from "@/components/share-button";
@@ -172,6 +174,8 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
               ) : null}
             </dl>
 
+            {isPublished && phase !== "upcoming" ? <ProjectInvite eventId={event.id} /> : null}
+
             {/* With nothing else in its row, sharing stands beside the calendar on a phone. */}
             <div className={cn("flex flex-col gap-2.5", showAddToCalendar && !showSignup && contentLinks.length === 0 && "max-md:flex-row max-md:flex-wrap")}>
               {showMeetingLink && (
@@ -235,6 +239,8 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
           </div>
         </div>
       </div>
+
+      <ProjectSection eventId={event.id} title={t("projects.event.title")} lang={lang} className="page mt-13 lg:mt-22" />
 
       {moreEvents.length > 0 ? (
         <section className="page mt-13 lg:mt-22">
