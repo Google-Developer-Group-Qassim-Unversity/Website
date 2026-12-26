@@ -19,7 +19,7 @@ import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
 import { GoogleIcon } from '@/components/icons/google-icon'
 import { getValidatedRedirectParam, withRedirectParam } from '@/lib/redirect-config'
-import { asUniversityEmail } from '@/lib/auth-identifier'
+import { asUniversityEmail, firstSignInStep } from '@/lib/auth-identifier'
 import '@/lib/i18n-client'
 
 type Step = 'identifier' | 'password-sign-in' | 'sign-in-code' | 'new-account' | 'sign-up-code' | 'missing-fields' | 'mfa'
@@ -121,13 +121,16 @@ function SignInContent() {
         }
         throw createError
       }
-      if (signIn.supportedFirstFactors.some(item => item.strategy === 'password')) {
+      const next = firstSignInStep(signIn)
+      if (next === 'password') {
         setStep('password-sign-in')
-      } else if (signIn.supportedFirstFactors.some(item => item.strategy === 'email_code')) {
+      } else if (next === 'email_code') {
         const { error: sendError } = await signIn.emailCode.sendCode()
         if (sendError) throw sendError
         setCooldown(RESEND_COOLDOWN_SECONDS)
         setStep('sign-in-code')
+      } else if (next === 'no-response') {
+        setError(t('auth.entry.error.unexpected'))
       } else {
         setError(t('auth.entry.error.unsupportedSignIn'))
       }
