@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { Suspense } from 'react'
 import { useUser, useAuth } from '@clerk/nextjs'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AlertCircle } from 'lucide-react'
@@ -11,6 +11,7 @@ import { updateUserMetadata, addVerifiedPersonalEmail } from './_actions'
 import { getValidatedRedirectParam } from '@/lib/redirect-config'
 import { UserAccountCard } from '@/components/user-account-card'
 import { createMember, getMemberPoints } from '@/lib/api/onboarding'
+import { leaveOnboarding } from '@/lib/leave-onboarding'
 import { useTranslation } from 'react-i18next'
 import '@/lib/i18n-client'
 import { OnboardingForm, type OnboardingFormValues } from '@/components/onboarding-form'
@@ -27,7 +28,6 @@ export default function OnboardingPage() {
 function OnboardingContent() {
   const { user } = useUser()
   const { getToken } = useAuth()
-  const router = useRouter()
   const searchParams = useSearchParams()
   const redirectParam = getValidatedRedirectParam(searchParams)
   const [error, setError] = React.useState('')
@@ -49,14 +49,6 @@ function OnboardingContent() {
   // For Google sign-ups (no uni_id), the Google account's email IS a real personal
   // email already - use it directly instead of asking the member to type one.
   const googleEmail = !uniId ? user?.primaryEmailAddress?.emailAddress || '' : ''
-
-  const goToFinalDestination = () => {
-    if (redirectParam) {
-      window.location.href = redirectParam
-    } else {
-      router.push('/')
-    }
-  }
 
   // Seeds the MemberProfiles-backed half of the wallet card (academic status
   // + a gender-based default card color) via the same /wallet/me endpoint the
@@ -148,13 +140,13 @@ function OnboardingContent() {
     // so without forcing a refresh here it still sees the stale (false) value.
     await getToken({ skipCache: true })
 
-    goToFinalDestination()
+    leaveOnboarding(redirectParam)
   }
 
   const handleWelcomeBackContinue = async () => {
     setShowWelcomeBack(false)
     await getToken({ skipCache: true })
-    goToFinalDestination()
+    leaveOnboarding(redirectParam)
   }
 
   const handleSubmit = async (data: OnboardingFormValues) => {
