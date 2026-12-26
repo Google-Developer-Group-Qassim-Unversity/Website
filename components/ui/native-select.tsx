@@ -17,7 +17,7 @@ function NativeSelect({
         data-slot="native-select"
         data-size={size}
         className={cn(
-          "border-input placeholder:text-muted-foreground h-12 w-full min-w-0 appearance-none rounded-lg border bg-card px-4 py-2 pe-9 text-[15px] transition-[color,box-shadow] outline-none disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-10 data-[size=sm]:py-1",
+          "border-input placeholder:text-muted-foreground h-12 w-full min-w-0 appearance-none rounded-lg border bg-card px-4 py-2 pe-9 text-base md:text-[15px] transition-[color,box-shadow] outline-none disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-10 data-[size=sm]:py-1",
           "focus-visible:border-ring focus-visible:ring-ring/20 focus-visible:ring-4",
           "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
           className

@@ -79,7 +79,7 @@ function ProjectTile({ project, size, colour, lang, showEvent, priority }: { pro
       >
         <b
           dir="auto"
-          className="line-clamp-3 align-page -mb-[.14em] pb-[.26em] text-[length:var(--name)] leading-[1.16] font-black text-balance wrap-break-word text-inherit decoration-[.07em] underline-offset-[.16em] group-hover:underline lg:text-[length:var(--name-lg)]"
+          className="line-clamp-3 align-page pb-[.12em] text-[length:var(--name)] leading-[1.16] font-black text-balance wrap-break-word text-inherit decoration-[.07em] underline-offset-[.16em] group-hover:underline lg:text-[length:var(--name-lg)]"
           style={{ "--name": `${NAME_SIZE[size].phone[step]}px`, "--name-lg": `${NAME_SIZE[size].desktop[step]}px` } as React.CSSProperties}
         >
           {project.name}
