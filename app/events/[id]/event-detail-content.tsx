@@ -122,7 +122,8 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
 
   return (
     <>
-      <div className="relative isolate overflow-x-clip">
+      {/* Its own layer above what follows, so the phone's fixed register bar is never under the other events' cards. */}
+      <div className="relative isolate z-1 overflow-x-clip">
         <Ribbon
           box={[1700, 130]}
           stroke={26}
