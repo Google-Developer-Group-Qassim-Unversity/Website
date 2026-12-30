@@ -6,6 +6,7 @@ import { EventContentDialog } from "@/components/event-content-dialog";
 import { EventLevel } from "@/components/event-level";
 import { EventPoster } from "@/components/event-poster";
 import { EventSignupButton } from "@/components/event-signup-button";
+import { EventCertificate } from "@/components/profile/event-certificate";
 import { ProjectInvite } from "@/components/projects/project-invite";
 import { ProjectSection } from "@/components/projects/project-section";
 import { Ribbon } from "@/components/ribbon";
@@ -175,6 +176,7 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
               ) : null}
             </dl>
 
+            {isPublished && phase !== "upcoming" ? <EventCertificate eventId={event.id} /> : null}
             {isPublished && phase !== "upcoming" ? <ProjectInvite eventId={event.id} /> : null}
 
             {/* With nothing else in its row, sharing stands beside the calendar on a phone. */}
