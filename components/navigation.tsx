@@ -6,6 +6,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import "../lib/i18n-client"
 import {
+  Award,
   BadgeHelp,
   BookOpen,
   CalendarDays,
@@ -30,7 +31,7 @@ interface NavItem {
   href: string
   labelKey: string
   icon: LucideIcon
-  /** Points pages are fetched on click, so their payload has the latest totals. */
+  /** Fetched on click: points pages so their payload has the latest totals, the profile because it needs you signed in. */
   prefetch?: false
   /** In the phone's tab bar. The others are under "More". */
   tab?: true
@@ -42,7 +43,9 @@ const navItems: NavItem[] = [
   { href: "/", labelKey: "nav.home", icon: Home, prefetch: false, tab: true },
   { href: "/events", labelKey: "nav.events", icon: CalendarDays, tab: true },
   { href: "/projects", labelKey: "nav.projects", icon: Shapes },
-  { href: "/leaderboard", labelKey: "nav.leaderboard", icon: Trophy, prefetch: false, tab: true, also: /^\/(members|departments)\// },
+  // The profile, called by what people look for in it. Signed out, it asks you to sign in and brings you back.
+  { href: "/profile", labelKey: "nav.certificates", icon: Award, prefetch: false, tab: true },
+  { href: "/leaderboard", labelKey: "nav.leaderboard", icon: Trophy, prefetch: false, also: /^\/(members|departments)\// },
   { href: "/wallet", labelKey: "nav.wallet", icon: Wallet, tab: true },
   { href: "/magazines", labelKey: "nav.magazines", icon: BookOpen },
   { href: "/club-structure", labelKey: "nav.structure", icon: Layout },
@@ -76,7 +79,7 @@ export function Navigation() {
               href={item.href}
               prefetch={item.prefetch}
               aria-current={isCurrent(pathname, item) ? "page" : undefined}
-              className="flex h-10 items-center rounded-full px-2 text-sm font-bold whitespace-nowrap text-ink-2 transition-colors hover:bg-surface-2 hover:text-foreground aria-[current]:bg-[image:var(--pill)] aria-[current]:text-pill-ink xl:px-3.5 xl:text-[15px]"
+              className="flex h-10 items-center rounded-full px-2 ltr:max-xl:px-1.5 text-sm font-bold whitespace-nowrap text-ink-2 transition-colors hover:bg-surface-2 hover:text-foreground aria-[current]:bg-[image:var(--pill)] aria-[current]:text-pill-ink xl:px-3.5 xl:text-[15px]"
             >
               {t(item.labelKey)}
             </Link>
