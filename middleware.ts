@@ -1,5 +1,6 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
+import { requiresOnboarding } from '@/lib/onboarding-gate'
 import { getValidatedRedirectParam } from '@/lib/redirect-config'
 import {
   LANGUAGE_COOKIE,
@@ -34,19 +35,6 @@ const isSignInFlow = createRouteMatcher([
   '/forgot-password(.*)',
 ])
 
-// /onboarding is exempt from the onboarding-completion gate below for the
-// opposite reason: an authenticated-but-not-onboarded user visiting it must
-// NOT be redirected back to itself (infinite loop). Its own layout already
-// redirects away the other direction, once onboarding is actually complete.
-const isOnboarding = createRouteMatcher(['/onboarding(.*)'])
-
-// The policies and the support page stay readable for a signed-in visitor who has not finished onboarding: the
-// member app links to them from its welcome and settings screens, and the store listings link to them.
-const isPolicyPage = createRouteMatcher(['/privacy', '/terms', '/support'])
-
-// `/app` sends a phone to the member app's store: anyone who opens the link gets there, onboarded or not.
-const isAppLink = createRouteMatcher(['/app'])
-
 export default clerkMiddleware(async (auth, req) => {
   // `?lang=ar|en` (lib/language-param.ts): remember the language, then load the same page without the parameter.
   const lang = req.nextUrl.pathname.startsWith('/api') ? null : languageFromParam(req.nextUrl.searchParams)
@@ -71,12 +59,8 @@ export default clerkMiddleware(async (auth, req) => {
     return NextResponse.next()
   }
 
-  if (isOnboarding(req) || isPolicyPage(req) || isAppLink(req)) {
-    return NextResponse.next()
-  }
-
   // Check if user is authenticated and has not completed onboarding
-  if (userId && !onboarded) {
+  if (userId && !onboarded && requiresOnboarding(req.nextUrl.pathname)) {
     return NextResponse.redirect(new URL('/onboarding', req.url))
   }
   return NextResponse.next()
