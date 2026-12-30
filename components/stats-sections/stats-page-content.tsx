@@ -313,7 +313,7 @@ export function StatsPageContent({ lang }: { lang: Language }) {
             <thead>
               <tr className="text-foreground lg:text-lg">
                 <td />
-                {(["471", "472"] as const).map((sem) => <th key={sem} scope="col" className="px-3.5 pt-5 pb-3 text-start font-extrabold whitespace-nowrap max-lg:text-[15px] lg:px-7">{t(`stats.sem${sem}`)}</th>)}
+                {(["471", "472"] as const).map((sem) => <th key={sem} scope="col" className="px-3.5 pt-5 pb-3 text-start align-bottom font-extrabold sm:whitespace-nowrap max-lg:text-[15px] lg:px-7">{t(`stats.sem${sem}`)}</th>)}
               </tr>
             </thead>
             <tbody>

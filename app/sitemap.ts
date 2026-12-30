@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
 import { config } from "@/lib/config"
-import { fetchEvents, fetchMembers, fetchDepartments, fetchMagazines } from "@/lib/api/api"
+import { fetchEvents, fetchMembers, fetchDepartments, fetchMagazines, fetchProjects } from "@/lib/api/api"
+import type { ApiProjectCard } from "@/lib/api/types"
 import { isPublicEventLocation } from "@/lib/event-utils"
 
 const baseUrl = config.thisAppUrl
@@ -10,6 +11,7 @@ const staticRoutes: MetadataRoute.Sitemap = [
   { url: `${baseUrl}/events`, changeFrequency: "daily", priority: 0.9 },
   { url: `${baseUrl}/leaderboard`, changeFrequency: "daily", priority: 0.8 },
   { url: `${baseUrl}/leaderboard?tab=departments`, changeFrequency: "daily", priority: 0.8 },
+  { url: `${baseUrl}/projects`, changeFrequency: "daily", priority: 0.8 },
   { url: `${baseUrl}/magazines`, changeFrequency: "weekly", priority: 0.7 },
   { url: `${baseUrl}/club-structure`, changeFrequency: "monthly", priority: 0.5 },
   { url: `${baseUrl}/how`, changeFrequency: "monthly", priority: 0.5 },
@@ -19,12 +21,22 @@ const staticRoutes: MetadataRoute.Sitemap = [
   { url: `${baseUrl}/support`, changeFrequency: "yearly", priority: 0.3 },
 ]
 
+/** The gallery comes in pages of at most 60. */
+async function fetchAllProjects(): Promise<ApiProjectCard[]> {
+  const first = await fetchProjects({ page_size: 60 })
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(first.meta.total_pages - 1, 0) }, (_, index) => fetchProjects({ page_size: 60, page: index + 2 })),
+  )
+  return [first, ...rest].flatMap((page) => page.items)
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [eventsResult, membersResult, departmentsResult, magazinesResult] = await Promise.allSettled([
+  const [eventsResult, membersResult, departmentsResult, magazinesResult, projectsResult] = await Promise.allSettled([
     fetchEvents(),
     fetchMembers(),
     fetchDepartments(),
     fetchMagazines(),
+    fetchAllProjects(),
   ])
 
   const eventRoutes: MetadataRoute.Sitemap =
@@ -70,11 +82,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }))
       : []
 
+  const projectRoutes: MetadataRoute.Sitemap =
+    projectsResult.status === "fulfilled"
+      ? projectsResult.value.map((project) => ({
+          url: `${baseUrl}/projects/${project.id}`,
+          lastModified: project.published_at ?? undefined,
+          changeFrequency: "monthly",
+          priority: 0.5,
+        }))
+      : []
+
   return [
     ...staticRoutes,
     ...eventRoutes,
     ...memberRoutes,
     ...departmentRoutes,
     ...magazineRoutes,
+    ...projectRoutes,
   ]
 }

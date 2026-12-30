@@ -15,6 +15,7 @@ import {
   Layout,
   type LucideIcon,
   Menu,
+  Shapes,
   Trophy,
   Wallet,
 } from "lucide-react"
@@ -40,6 +41,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { href: "/", labelKey: "nav.home", icon: Home, prefetch: false, tab: true },
   { href: "/events", labelKey: "nav.events", icon: CalendarDays, tab: true },
+  { href: "/projects", labelKey: "nav.projects", icon: Shapes },
   { href: "/leaderboard", labelKey: "nav.leaderboard", icon: Trophy, prefetch: false, tab: true, also: /^\/(members|departments)\// },
   { href: "/wallet", labelKey: "nav.wallet", icon: Wallet, tab: true },
   { href: "/magazines", labelKey: "nav.magazines", icon: BookOpen },
@@ -50,7 +52,7 @@ const tabItems = navItems.filter((item) => item.tab)
 const moreItems = navItems.filter((item) => !item.tab)
 
 /** One thing to finish or read on these pages, so the phone's tab bar stays away from the keyboard and the buttons. */
-const TASK_PAGES = /^\/(sign-in|sign-up|forgot-password|onboarding|magazines\/[^/]+|events\/[^/]+\/(form|attendance))(\/|$)/
+const TASK_PAGES = /^\/(sign-in|sign-up|forgot-password|onboarding|magazines\/[^/]+|events\/[^/]+\/(form|attendance)|projects\/(new|[^/]+\/edit))(\/|$)/
 
 const isCurrent = (pathname: string, { href, also }: NavItem) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`) || !!also?.test(pathname)

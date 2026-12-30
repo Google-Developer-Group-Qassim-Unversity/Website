@@ -6,7 +6,13 @@ export interface PersonalSignInExternalAccountShape {
   verification?: { status?: string | null } | null
 }
 
+export interface PersonalSignInEmailShape {
+  emailAddress?: string | null
+  verification?: { status?: string | null; strategy?: string | null } | null
+}
+
 export interface PersonalSignInUserShape {
+  emailAddresses?: ReadonlyArray<PersonalSignInEmailShape> | null
   primaryEmailAddress?: { emailAddress?: string | null } | null
   externalAccounts?: ReadonlyArray<PersonalSignInExternalAccountShape> | null
 }
@@ -38,4 +44,22 @@ export function getPersonalSignInStatus(
   if (QU_SYNTHETIC_EMAIL.test(primaryEmail)) return "needs_google"
 
   return "other"
+}
+
+// How a member proves an address is theirs. Matches Backend's app/services/clerk_api.py.
+const PROVEN_STRATEGY = /^(email_code|email_link|reset_password_email_code|from_oauth_.+)$/
+
+/**
+ * Whether the university email is the only way into the account: no personal Google, no Apple, and no
+ * personal address they proved. Backend decides who gets the reminder email the same way.
+ */
+export function hasOnlyUniversitySignIn(user: PersonalSignInUserShape | null | undefined): boolean {
+  if (!user || getPersonalSignInStatus(user) !== "needs_google") return false
+  if ((user.externalAccounts ?? []).some((account) => account.provider === "apple")) return false
+  return !(user.emailAddresses ?? []).some(
+    ({ emailAddress, verification }) =>
+      verification?.status === "verified" &&
+      PROVEN_STRATEGY.test(verification.strategy ?? "") &&
+      !(emailAddress ?? "").trim().toLowerCase().endsWith("@qu.edu.sa"),
+  )
 }

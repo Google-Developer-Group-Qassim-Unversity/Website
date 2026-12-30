@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { countAr, eventDay, eventTime, eventWhen } from "../lib/event-dates"
+import { countAr, eventDay, eventTime, eventWhen, isDaily } from "../lib/event-dates"
 import { findMember, matchesName, withPlaces } from "../lib/ranking"
 
 test("equal points share a place and the next place is skipped", () => {
@@ -15,12 +15,54 @@ const at = (iso: string) => Date.parse(`${iso}+03:00`)
 test("days, times and the countdown", () => {
   assert.equal(eventDay(camp, "ar"), "22 – 24 ديسمبر")
   assert.equal(eventDay(lateNight, "en"), "22 December")
-  assert.equal(eventTime(camp, "ar"), "4:30 – 6:30 م")
-  assert.equal(eventTime(lateNight, "en"), "9:00 PM – 1:00 AM")
+  assert.equal(eventTime(camp, "ar"), "4:30 – 6:30\u00a0م")
+  assert.equal(eventTime(lateNight, "en"), "9:00\u00a0PM – 1:00\u00a0AM")
   assert.equal(eventWhen(camp, "ar", at("2026-12-23T05:00:00")), "اليوم 2 من 3")
   assert.equal(eventWhen(camp, "ar", at("2026-12-18T23:59:00")), "بعد 4 أيام")
   assert.equal(eventWhen(camp, "ar", at("2026-12-21T00:30:00")), "بكرة")
   assert.equal(eventWhen(camp, "ar", at("2026-12-25T00:30:00")), null)
+})
+
+const on = (dates: string[], hours: [string, string][] = []) => {
+  const days = dates.map((date, i) => {
+    const [from, to] = hours[i] ?? ["18:00", "20:00"]
+    return { date, starts_at: `${date}T${from}:00`, ends_at: `${date}T${to}:00` }
+  })
+  return { start_datetime: days[0].starts_at, end_datetime: days.at(-1)!.ends_at, days }
+}
+
+test("days apart are named one by one, never as a range", () => {
+  const thisYear = new Date().getFullYear()
+  const d = (monthDay: string) => `${thisYear}-${monthDay}`
+  const two = on([d("02-07"), d("02-09")])
+  const weekday = (date: string) => new Intl.DateTimeFormat("ar", { weekday: "long", timeZone: "UTC" }).format(new Date(date))
+  assert.equal(eventDay(two, "ar"), "7 و9 فبراير")
+  assert.equal(eventDay(two, "ar", "long"), `${weekday(d("02-07"))} 7 و${weekday(d("02-09"))} 9 فبراير`)
+  assert.equal(eventDay(two, "en"), "7 and 9 February")
+  const four = on([d("02-07"), d("02-09"), d("02-12"), d("02-14")])
+  assert.equal(eventDay(four, "ar", "long"), "7 و9 و12 و14 فبراير")
+  assert.equal(eventDay(on([d("02-07"), d("02-08"), d("02-11")]), "en"), "7 – 8 and 11 February")
+  assert.equal(eventDay(on([d("02-27"), d("03-02")]), "ar"), "27 فبراير و2 مارس")
+  assert.equal(eventDay(on([d("02-07"), d("02-08")]), "ar"), "7 – 8 فبراير")
+})
+
+test("on a free day between, the event says when its next day is", () => {
+  const event = on(["2027-02-07", "2027-02-10"])
+  assert.equal(eventWhen(event, "ar", at("2027-02-06T10:00:00")), "بكرة")
+  assert.equal(eventWhen(event, "ar", at("2027-02-07T10:00:00")), "اليوم 1 من 2")
+  assert.equal(eventWhen(event, "ar", at("2027-02-08T10:00:00")), "اليوم 2 من 2 بعد يومين")
+  assert.equal(eventWhen(event, "en", at("2027-02-09T10:00:00")), "Day 2 of 2 tomorrow")
+  assert.equal(eventWhen(event, "ar", at("2027-02-10T10:00:00")), "اليوم 2 من 2")
+  assert.equal(eventWhen(event, "ar", at("2027-02-11T10:00:00")), null)
+})
+
+test("every day is only said of days in a row at one time", () => {
+  assert.equal(isDaily(on(["2027-02-07", "2027-02-08"])), true)
+  assert.equal(isDaily(on(["2027-02-07", "2027-02-09"])), false)
+  assert.equal(isDaily(on(["2027-02-07"])), false)
+  const uneven = on(["2027-02-07", "2027-02-08"], [["18:00", "20:00"], ["16:00", "17:00"]])
+  assert.equal(isDaily(uneven), false)
+  assert.equal(eventTime(uneven, "ar", at("2027-02-08T10:00:00")), "4:00 – 5:00\u00a0م")
 })
 
 test("Arabic counts", () => {

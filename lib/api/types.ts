@@ -25,6 +25,21 @@ export type PublicClubStructure = Schema<'PublicClubStructureResponse'>
 // Magazines
 export type ApiMagazine = Schema<'MagazineResponse'>
 
+// Project gallery
+export type ApiProjectCard = Schema<'ProjectCard'>
+export type ApiProjectList = Schema<'ProjectListResponse'>
+export type ApiProjectDetail = Schema<'ProjectDetail'>
+export type ApiOwnProject = Schema<'OwnProject'>
+export type ApiProjectEvent = Schema<'ProjectEvent'>
+export type ApiProjectFilters = Schema<'ProjectFilters'>
+export type ApiProjectImage = Schema<'ProjectImage'>
+export type ApiProjectPerson = Schema<'ProjectPerson'>
+export type ApiProjectEligibility = Schema<'ProjectEligibility'>
+export type ApiGitHubImport = Schema<'GitHubImport'>
+export type ProjectStatus = Schema<'ProjectStatus'>
+export type ProjectType = Schema<'ProjectType'>
+export type SaveProjectPayload = Schema<'SaveProjectRequest'>
+
 // Unified points history item (events + public bonuses)
 export type ApiPointsHistoryItem = Required<Schema<'PointsHistoryItem_model'>>
 

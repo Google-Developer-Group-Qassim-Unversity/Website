@@ -1,6 +1,6 @@
 import { describe, it } from "node:test"
 import assert from "node:assert/strict"
-import { getPersonalSignInStatus } from "../lib/personal-signin-status"
+import { getPersonalSignInStatus, hasOnlyUniversitySignIn } from "../lib/personal-signin-status"
 
 describe("getPersonalSignInStatus", () => {
   it("flags a 9-digit QU email account without Google as needs_google", () => {
@@ -109,5 +109,34 @@ describe("getPersonalSignInStatus", () => {
       }),
       "other",
     )
+  })
+})
+
+describe("hasOnlyUniversitySignIn", () => {
+  const university = { emailAddress: "431234567@qu.edu.sa", verification: { status: "verified", strategy: "email_code" } }
+  const member = { primaryEmailAddress: university, emailAddresses: [university], externalAccounts: [] }
+  const withEmail = (strategy: string) => ({
+    ...member,
+    emailAddresses: [university, { emailAddress: "me@gmail.com", verification: { status: "verified", strategy } }],
+  })
+
+  it("is true with nothing but the university email", () => {
+    assert.equal(hasOnlyUniversitySignIn(member), true)
+  })
+
+  it("is false once a personal Google account, Apple or a proven personal address is there", () => {
+    const google = { provider: "google", emailAddress: "me@gmail.com", verification: { status: "verified" } }
+    assert.equal(hasOnlyUniversitySignIn({ ...member, externalAccounts: [google] }), false)
+    assert.equal(hasOnlyUniversitySignIn({ ...member, externalAccounts: [{ provider: "apple" }] }), false)
+    assert.equal(hasOnlyUniversitySignIn(withEmail("email_code")), false)
+  })
+
+  it("ignores a personal address nobody proved", () => {
+    assert.equal(hasOnlyUniversitySignIn(withEmail("admin")), true)
+  })
+
+  it("is false for a signed-out visitor or a personal account", () => {
+    assert.equal(hasOnlyUniversitySignIn(null), false)
+    assert.equal(hasOnlyUniversitySignIn({ primaryEmailAddress: { emailAddress: "me@gmail.com" } }), false)
   })
 })

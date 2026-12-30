@@ -4,7 +4,10 @@ import type { Metadata } from "next";
 import { EventsFeed } from "@/components/profile/events-feed";
 import { PersonalSignInNotice } from "@/components/profile/personal-signin-notice";
 import { ProfileCard } from "@/components/profile/profile-card";
+import { MyProjects } from "@/components/projects/my-projects";
 import { ProfileForm } from "@/components/profile-form";
+import { config } from "@/lib/config";
+import { withRedirectParam } from "@/lib/redirect-config";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -15,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ProfilePage() {
-  if (!(await currentUser())) redirect("/");
+  if (!(await currentUser())) redirect(withRedirectParam("/sign-in", `${config.thisAppUrl}/profile`));
 
   return (
     <div className="page flex flex-col gap-13 pt-2 lg:gap-22 lg:pt-8">
@@ -26,6 +29,7 @@ export default async function ProfilePage() {
           <ProfileForm />
         </div>
       </div>
+      <MyProjects />
       <EventsFeed />
     </div>
   );

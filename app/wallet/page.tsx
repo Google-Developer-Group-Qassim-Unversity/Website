@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 
 const walletButton =
-  "flex h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full px-5 text-base font-bold outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+  "flex h-14 max-sm:h-13 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full px-5 text-base font-bold outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
 
 export default function WalletPage() {
   const currentUrl = useCurrentUrl()
@@ -112,7 +112,7 @@ export default function WalletPage() {
           <PageHeader heading="بطاقة عضويتك" subHeading="احملها في جوالك وسجّل حضورك في فعاليات النادي بمسحة وحدة." />
         </div>
 
-        <div className="mb-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0 max-lg:mx-auto max-lg:w-full max-lg:max-w-[280px]">
+        <div className="mb-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0 max-lg:mx-auto max-lg:w-full max-lg:max-w-[clamp(230px,31svh,280px)] md:max-lg:max-w-[280px]">
           <WalletCard data={displayCard} />
         </div>
 
