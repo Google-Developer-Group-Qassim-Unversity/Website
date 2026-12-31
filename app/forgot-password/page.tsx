@@ -4,6 +4,7 @@ import * as React from 'react'
 import { Suspense } from 'react'
 import { useSignIn } from '@clerk/nextjs'
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors'
+import { clerkErrorKey } from '@/lib/clerk-error'
 import { REGEXP_ONLY_DIGITS } from 'input-otp'
 import { useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
@@ -129,7 +130,7 @@ function ForgotPasswordContent() {
       if (isClerkAPIResponseError(err) && err.errors[0]?.code === 'form_identifier_not_found') {
         setError(t('auth.forgotPassword.step1.error.noAccount'))
       } else {
-        setError(isClerkAPIResponseError(err) ? err.errors[0]?.longMessage || t('auth.forgotPassword.step1.error.unexpected') : t('auth.forgotPassword.step1.error.unexpected'))
+        setError(t(clerkErrorKey(err, 'auth.forgotPassword.step1.error.unexpected')))
       }
     } finally {
       setLoading(false)
@@ -149,7 +150,7 @@ function ForgotPasswordContent() {
       setResendCooldown(RESEND_COOLDOWN_SECONDS)
     } catch (err: any) {
       console.error('Resend error:', err)
-      setError(isClerkAPIResponseError(err) ? err.errors[0]?.message || t('auth.forgotPassword.step2.error.resendFailed') : t('auth.forgotPassword.step2.error.resendFailed'))
+      setError(t(clerkErrorKey(err, 'auth.forgotPassword.step2.error.resendFailed')))
     } finally {
       setResending(false)
     }
@@ -173,7 +174,8 @@ function ForgotPasswordContent() {
       else setError(t('auth.forgotPassword.step3.error.resetFailed'))
     } catch (err) {
       setCodeError(true)
-      setError(isClerkAPIResponseError(err) ? err.errors[0]?.longMessage || t('auth.forgotPassword.step2.error.unexpected') : t('auth.forgotPassword.step2.error.unexpected'))
+      setVerificationCode('')
+      setError(t(clerkErrorKey(err, 'auth.forgotPassword.step2.error.unexpected')))
     } finally {
       setLoading(false)
     }
@@ -204,7 +206,7 @@ function ForgotPasswordContent() {
       }
     } catch (err: any) {
       console.error('Password reset error:', JSON.stringify(err, null, 2))
-      setError(isClerkAPIResponseError(err) ? err.errors[0]?.longMessage || t('auth.forgotPassword.step3.error.unexpected') : t('auth.forgotPassword.step3.error.unexpected'))
+      setError(t(clerkErrorKey(err, 'auth.forgotPassword.step3.error.unexpected')))
     } finally {
       setLoading(false)
     }

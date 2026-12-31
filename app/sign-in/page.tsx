@@ -4,6 +4,7 @@ import * as React from 'react'
 import { Suspense } from 'react'
 import { useSignIn, useSignUp } from '@clerk/nextjs'
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors'
+import { clerkErrorKey } from '@/lib/clerk-error'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
@@ -75,13 +76,6 @@ function SignInContent() {
     })
   }, [signIn, step, t])
 
-  const errorMessage = (reason: unknown, fallback: string) => {
-    if (isClerkAPIResponseError(reason)) {
-      return reason.errors[0]?.longMessage || reason.errors[0]?.message || fallback
-    }
-    return fallback
-  }
-
   const finishSignIn = async () => {
     const { error: finishError } = await signIn.finalize({
       navigate: ({ session, decorateUrl }) => {
@@ -89,7 +83,7 @@ function SignInContent() {
         window.location.assign(decorateUrl(redirectParam || '/'))
       },
     })
-    if (finishError) setError(errorMessage(finishError, t('auth.entry.error.unexpected')))
+    if (finishError) setError(t(clerkErrorKey(finishError, 'auth.entry.error.unexpected')))
   }
 
   const finishSignUp = async () => {
@@ -99,7 +93,7 @@ function SignInContent() {
         window.location.assign(decorateUrl(withRedirectParam('/onboarding', redirectParam)))
       },
     })
-    if (finishError) setError(errorMessage(finishError, t('auth.entry.error.unexpected')))
+    if (finishError) setError(t(clerkErrorKey(finishError, 'auth.entry.error.unexpected')))
   }
 
   const continueWithId = async (event: React.FormEvent) => {
@@ -135,7 +129,7 @@ function SignInContent() {
         setError(t('auth.entry.error.unsupportedSignIn'))
       }
     } catch (reason) {
-      setError(errorMessage(reason, t('auth.entry.error.unexpected')))
+      setError(t(clerkErrorKey(reason, 'auth.entry.error.unexpected')))
     } finally {
       setLoading(false)
     }
@@ -154,7 +148,7 @@ function SignInContent() {
       if (sendError) throw sendError
       setCooldown(RESEND_COOLDOWN_SECONDS)
     } catch (reason) {
-      setError(errorMessage(reason, t('auth.entry.error.sendCode')))
+      setError(t(clerkErrorKey(reason, 'auth.entry.error.sendCode')))
     } finally {
       setLoading(false)
     }
@@ -187,7 +181,7 @@ function SignInContent() {
       if (passwordError) throw passwordError
       await continueAfterSignIn()
     } catch (reason) {
-      setError(errorMessage(reason, t('auth.signIn.error.invalidCredentials')))
+      setError(t(clerkErrorKey(reason, 'auth.signIn.error.invalidCredentials')))
     } finally {
       setLoading(false)
     }
@@ -216,7 +210,9 @@ function SignInContent() {
         await continueAfterSignIn()
       }
     } catch (reason) {
-      setError(errorMessage(reason, t('auth.entry.error.verifyCode')))
+      // A full code box keeps its first five digits when the next code is typed or pasted.
+      setCode('')
+      setError(t(clerkErrorKey(reason, 'auth.entry.error.verifyCode')))
     } finally {
       setLoading(false)
     }
@@ -243,7 +239,7 @@ function SignInContent() {
       } else if (signUp.status === 'missing_requirements') setStep('missing-fields')
       else setError(t('auth.entry.error.unexpected'))
     } catch (reason) {
-      setError(errorMessage(reason, t('auth.entry.error.unexpected')))
+      setError(t(clerkErrorKey(reason, 'auth.entry.error.unexpected')))
     } finally {
       setLoading(false)
     }
@@ -264,7 +260,7 @@ function SignInContent() {
       if (signUp.status === 'complete') await finishSignUp()
       else setError(t('auth.entry.error.unexpected'))
     } catch (reason) {
-      setError(errorMessage(reason, t('auth.entry.error.unexpected')))
+      setError(t(clerkErrorKey(reason, 'auth.entry.error.unexpected')))
     } finally {
       setLoading(false)
     }
@@ -281,7 +277,7 @@ function SignInContent() {
       })
       if (ssoError) throw ssoError
     } catch (reason) {
-      setError(errorMessage(reason, t('auth.signIn.error.googleUnexpected')))
+      setError(t(clerkErrorKey(reason, 'auth.signIn.error.googleUnexpected')))
     } finally {
       setGoogleLoading(false)
     }

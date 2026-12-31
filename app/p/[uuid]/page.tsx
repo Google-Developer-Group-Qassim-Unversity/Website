@@ -135,7 +135,7 @@ export default function PublicProfilePage() {
   const contacts = [
     showEmail && card.email ? { icon: Mail, label: t("cardEditor.email"), value: card.email, href: `mailto:${card.email}` } : null,
     showPhone && card.phone
-      ? { icon: Phone, label: t("publicCard.whatsapp"), value: `${card.countryCode || "+966"} ${card.phone}`, href: `https://wa.me/966${card.phone.replace(/^0/, "")}` }
+      ? { icon: Phone, label: t("publicCard.whatsapp"), value: `${card.countryCode || "+966"} ${card.phone.replace(/^0/, "")}`, href: `https://wa.me/966${card.phone.replace(/^0/, "")}` }
       : null,
   ].filter((contact) => contact !== null)
 

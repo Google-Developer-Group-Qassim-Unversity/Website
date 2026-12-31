@@ -81,9 +81,6 @@ export default function ProfileEditorPage() {
           themeId: prof.theme_id || "gdg-blue",
           userStatus: prof.user_status || "student",
           educationLevel: prof.education_level || "university",
-          institution: prof.institution || data.uni_college || "جامعة القصيم",
-          major: prof.major || data.uni_college || "",
-          studyYearOrLevel: prof.study_year_or_level || (data.uni_level ? `المستوى ${data.uni_level}` : ""),
           bio: prof.bio || "",
           socialLinks: prof.social_links || [],
           visibility: prof.visibility || {
@@ -152,6 +149,10 @@ export default function ProfileEditorPage() {
       toast.error(t("cardEditor.namesNeeded"))
       return
     }
+    // A link with no address would show on the public page as a row that opens nothing.
+    const socialLinks = (profileData.socialLinks || [])
+      .map((link) => ({ ...link, url: link.url.trim() }))
+      .filter((link) => link.url)
     setIsSaving(true)
     try {
       const token = await getToken()
@@ -161,17 +162,12 @@ export default function ProfileEditorPage() {
           "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
+        // Only what this page edits. The API fills in studies the member never set; sending those back would save them.
         body: JSON.stringify({
           official_name: officialName.trim(),
           public_name: publicName.trim(),
-          theme_id: profileData.themeId,
-          user_status: profileData.userStatus,
-          education_level: profileData.educationLevel,
-          institution: profileData.institution,
-          major: profileData.major,
-          study_year_or_level: profileData.studyYearOrLevel,
           bio: profileData.bio,
-          social_links: profileData.socialLinks,
+          social_links: socialLinks,
           visibility: profileData.visibility,
         }),
       })
@@ -187,6 +183,7 @@ export default function ProfileEditorPage() {
       const saved = await res.json()
       setOfficialName(saved.official_name)
       setPublicName(saved.public_name)
+      setProfileData({ ...profileData, socialLinks })
       router.refresh()
       toast.success(t("cardEditor.saved"))
     } catch (err: any) {

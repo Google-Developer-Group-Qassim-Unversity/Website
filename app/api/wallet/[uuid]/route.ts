@@ -36,7 +36,7 @@ export async function GET(
         email: data.email || "",
         phone: data.phone || "",
         institution: data.institution || data.uni_college || "جامعة القصيم",
-        major: data.major || data.uni_college || "علوم حاسب",
+        major: data.major || data.uni_college || "",
         studyYearOrLevel: data.study_year_or_level || (data.uni_level ? `المستوى ${data.uni_level}` : ""),
         visibility: data.visibility || {
           showPhone: false,

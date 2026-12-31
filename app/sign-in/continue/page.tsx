@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { Suspense } from 'react'
 import { useSignUp } from '@clerk/nextjs'
-import { isClerkAPIResponseError } from '@clerk/nextjs/errors'
+import { clerkErrorKey } from '@/lib/clerk-error'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
@@ -51,9 +51,7 @@ function ContinueContent() {
       })
       if (finishError) throw finishError
     } catch (reason) {
-      setError(isClerkAPIResponseError(reason)
-        ? reason.errors[0]?.longMessage || t('auth.entry.error.unexpected')
-        : t('auth.entry.error.unexpected'))
+      setError(t(clerkErrorKey(reason, 'auth.entry.error.unexpected')))
     } finally {
       setLoading(false)
     }
