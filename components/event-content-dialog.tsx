@@ -102,12 +102,9 @@ export function EventContentDialog({ links, lang, className, variant }: EventCon
         className="max-h-[85vh] overflow-y-auto sm:max-w-md"
         aria-describedby={undefined}
       >
-        {/* text-start keeps the Arabic title on the right, flush with the
-            section labels under it; rtl:ps-12 keeps it clear of the close X,
-            which sits at the physical top-right corner. The description is
-            dropped (and aria-describedby silenced) rather than repeating the
-            title to screen readers twice. */}
-        <DialogHeader className="text-start sm:text-start rtl:ps-12">
+        {/* The description is dropped (and aria-describedby silenced) rather than
+            repeating the title to screen readers twice. */}
+        <DialogHeader className="pe-8 text-start sm:text-start">
           <DialogTitle>{t('eventDetail.content')}</DialogTitle>
         </DialogHeader>
 

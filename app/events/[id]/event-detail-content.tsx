@@ -25,6 +25,7 @@ import {
   isPastPublicEvent,
   isPublicEventLocation,
   isUpcomingOrLivePublicEvent,
+  eventPlace,
 } from "@/lib/event-utils";
 import { getTranslation } from "@/lib/server-i18n";
 import type { Language } from "@/lib/translations";
@@ -84,6 +85,7 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
   const canRegister = isPublished && getEffectiveRegistrationStatus(event) === "open";
   const when = isCancelled ? null : eventWhen(event, lang);
   const time = eventTime(event, lang);
+  const place = eventPlace(event);
 
   // No registration required for this event: safe to offer adding it to Google Calendar
   const showAddToCalendar =
@@ -172,8 +174,8 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
                   {time}{isDaily(event) ? ` ${t("eventDetail.daily")}` : null}
                 </Fact>
               ) : null}
-              {isPublicEventLocation(event.location_type) && event.location ? (
-                <Fact icon={isOnline ? Video : MapPin} tone="bg-red-soft text-red-ink" label={t("eventDetail.place")}><bdi>{event.location}</bdi></Fact>
+              {isPublicEventLocation(event.location_type) && place ? (
+                <Fact icon={isOnline ? Video : MapPin} tone="bg-red-soft text-red-ink" label={t("eventDetail.place")}><bdi>{place}</bdi></Fact>
               ) : null}
               {isPublicEventLocation(event.location_type) ? (
                 <Fact icon={isOnline ? Globe : Users} tone="bg-green-soft text-green-ink" label={t("eventDetail.attendance")}>{t(isOnline ? "eventDetail.online" : "eventDetail.inPerson")}</Fact>

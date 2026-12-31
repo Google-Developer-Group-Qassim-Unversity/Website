@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { ApiEventItem, ApiOpenEventItem } from "@/lib/api/types"
 import { eventDay, eventTime, eventWhen } from "@/lib/event-dates"
-import { getEffectiveRegistrationStatus, getEventPhase } from "@/lib/event-utils"
+import { eventPlace, getEffectiveRegistrationStatus, getEventPhase } from "@/lib/event-utils"
 import type { Language } from "@/lib/translations"
 import { cn } from "@/lib/utils"
 
@@ -56,6 +56,7 @@ export function useEventFacts(event: EventItem) {
   const { i18n } = useTranslation()
   const lang = i18n.language as Language
   return {
+    place: eventPlace(event),
     day: eventDay(event, lang),
     time: eventTime(event, lang),
     when: event.status === "cancelled" ? null : eventWhen(event, lang),
@@ -75,7 +76,7 @@ export const cardLink = "outline-none after:absolute after:inset-0 after:rounded
 
 /** An event in a grid or a row: its poster, then the day, name, time and place. */
 export function EventCard({ event, past = false }: { event: EventItem; past?: boolean }) {
-  const { day, time, PlaceIcon } = useEventFacts(event)
+  const { day, time, place, PlaceIcon } = useEventFacts(event)
   return (
     <article className="relative flex h-full flex-col rounded-[22px] bg-card p-2 pb-3.5 shadow-card transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-float motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:rounded-3xl lg:p-2.5 lg:pb-4">
       <EventPoster event={event} sizes="(max-width: 767px) 50vw, 280px" className="w-full rounded-[16px] lg:rounded-[18px]" />
@@ -87,7 +88,7 @@ export function EventCard({ event, past = false }: { event: EventItem; past?: bo
       </h3>
       <div className="flex flex-col gap-0.5 px-1.5 text-sm sm:text-[15px] leading-normal text-ink-2 lg:px-2">
         {time ? <Fact icon={Clock}>{time}</Fact> : null}
-        {event.location ? <Fact icon={PlaceIcon}><Cut className="line-clamp-2">{event.location}</Cut></Fact> : null}
+        {place ? <Fact icon={PlaceIcon}><Cut className="line-clamp-2">{place}</Cut></Fact> : null}
       </div>
       {past && event.status !== "cancelled" ? null : (
         <div className="mt-auto px-1.5 pt-3 lg:px-2">
@@ -101,7 +102,7 @@ export function EventCard({ event, past = false }: { event: EventItem; past?: bo
 /** The only event on the calendar gets the width of the page, and two share it. */
 export function EventWideCard({ event, half }: { event: EventItem; half?: boolean }) {
   const { t } = useTranslation()
-  const { day, time, when, PlaceIcon } = useEventFacts(event)
+  const { day, time, when, place, PlaceIcon } = useEventFacts(event)
   const canRegister = event.status !== "cancelled" && getEffectiveRegistrationStatus(event) === "open"
   return (
     <article className={cn("grid grid-cols-[116px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-4 rounded-4xl bg-card p-3 shadow-card md:items-center md:p-3.5", half ? "md:grid-cols-[200px_minmax(0,1fr)] md:gap-x-6" : "md:grid-cols-[clamp(220px,26vw,300px)_minmax(0,1fr)] md:gap-x-10")}>
@@ -117,7 +118,7 @@ export function EventWideCard({ event, half }: { event: EventItem; half?: boolea
         <div className="flex flex-col gap-1 text-[15px] md:text-base">
           <Fact icon={CalendarDays}>{day}</Fact>
           {time ? <Fact icon={Clock}>{time}</Fact> : null}
-          {event.location ? <Fact icon={PlaceIcon}><Cut className="line-clamp-2">{event.location}</Cut></Fact> : null}
+          {place ? <Fact icon={PlaceIcon}><Cut className="line-clamp-2">{place}</Cut></Fact> : null}
         </div>
         {event.description && !half ? <p className="mt-3 max-w-[56ch] max-md:hidden"><Cut className="line-clamp-3">{event.description}</Cut></p> : null}
       </div>
@@ -131,7 +132,7 @@ export function EventWideCard({ event, half }: { event: EventItem; half?: boolea
 /** An event that is running now, as one line above the ones that are coming. */
 export function EventLiveCard({ event }: { event: EventItem }) {
   const { t } = useTranslation()
-  const { time, when, PlaceIcon } = useEventFacts(event)
+  const { time, when, place, PlaceIcon } = useEventFacts(event)
   return (
     <article className="relative grid grid-cols-[84px_minmax(0,1fr)] items-start gap-3.5 rounded-4xl bg-card p-3 shadow-card transition-shadow hover:shadow-float md:grid-cols-[104px_minmax(0,1fr)_auto] md:items-center md:gap-6 md:p-3.5 md:pe-7">
       <EventPoster event={event} sizes="104px" className="w-full rounded-xl md:rounded-[16px]" />
@@ -147,7 +148,7 @@ export function EventLiveCard({ event }: { event: EventItem }) {
         </h3>
         <div className="mt-1 flex flex-wrap gap-x-4.5 gap-y-0.5 text-[15px]">
           {time ? <Fact icon={Clock}>{time}</Fact> : null}
-          {event.location ? <Fact icon={PlaceIcon}><Cut className="line-clamp-2">{event.location}</Cut></Fact> : null}
+          {place ? <Fact icon={PlaceIcon}><Cut className="line-clamp-2">{place}</Cut></Fact> : null}
         </div>
       </div>
       <Button asChild variant="outline" className="max-md:hidden" tabIndex={-1} aria-hidden="true">
