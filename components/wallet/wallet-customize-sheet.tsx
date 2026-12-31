@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n-client"
 import { useAuth } from "@clerk/nextjs"
 import { toast } from "sonner"
 import { Check, Loader2 } from "lucide-react"
@@ -29,12 +31,13 @@ const ALL_THEMES = Object.values(WALLET_THEMES)
 
 export function WalletCustomizeSheet({ isOpen, onClose, data, onSaved }: WalletCustomizeSheetProps) {
   const { getToken } = useAuth()
+  const { t, i18n } = useTranslation()
   const [name, setName] = useState(data.fullName)
   const [themeId, setThemeId] = useState(data.themeId)
   const [isSaving, setIsSaving] = useState(false)
   // The gold admin card is assigned server-side from the member's real role -
   // only admins are offered it here (the backend also refuses it otherwise).
-  const pickableThemes = data.isAdmin ? ALL_THEMES : ALL_THEMES.filter((t) => !t.isAdmin)
+  const pickableThemes = data.isAdmin ? ALL_THEMES : ALL_THEMES.filter((theme) => !theme.isAdmin)
 
   useEffect(() => {
     if (isOpen) {
@@ -61,14 +64,14 @@ export function WalletCustomizeSheet({ isOpen, onClose, data, onSaved }: WalletC
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error(err.detail || "تعذر حفظ التخصيص")
+        throw new Error(err.detail || t("wallet.saveFailed"))
       }
 
       onSaved({ fullName: name.trim() || data.fullName, themeId })
-      toast.success("تم تحديث بطاقتك")
+      toast.success(t("wallet.saved"))
       onClose()
     } catch (err: any) {
-      toast.error(err.message || "تعذر حفظ التخصيص، حاول مرة أخرى")
+      toast.error(err.message || t("wallet.saveFailed"))
     } finally {
       setIsSaving(false)
     }
@@ -79,32 +82,31 @@ export function WalletCustomizeSheet({ isOpen, onClose, data, onSaved }: WalletC
       <SheetContent
         side="bottom"
         className="mx-auto max-w-lg gap-5 rounded-t-4xl border-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-        dir="rtl"
+        dir={i18n.dir()}
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
-        <SheetHeader className="text-right">
-          <SheetTitle className="text-xl font-extrabold">تخصيص البطاقة</SheetTitle>
-          <SheetDescription>غيّر الاسم الظاهر على بطاقتك ولونها متى ما تبي</SheetDescription>
+        <SheetHeader className="text-start">
+          <SheetTitle className="text-xl font-extrabold">{t("wallet.sheetTitle")}</SheetTitle>
+          <SheetDescription>{t("wallet.sheetText")}</SheetDescription>
         </SheetHeader>
 
         <div className="px-4 space-y-5">
           <div className="space-y-1.5">
-            <Label htmlFor="card-name" className="text-[15px] font-bold">الاسم على البطاقة</Label>
+            <Label htmlFor="card-name" className="text-[15px] font-bold">{t("wallet.cardName")}</Label>
             <Input
               id="card-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="اكتب اسمك زي ما تبيه يظهر"
+              placeholder={t("wallet.cardNamePlaceholder")}
               dir="auto"
-              
             />
             <p className="text-sm leading-6">
-              هذا الاسم للبطاقة بس. تقدر تغير اسمك العام من ملفك الشخصي.
+              {t("wallet.cardNameHint")}
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label className="text-[15px] font-bold">لون البطاقة</Label>
+            <Label className="text-[15px] font-bold">{t("wallet.cardColour")}</Label>
             <div className="grid grid-cols-2 gap-2.5">
               {pickableThemes.map((theme) => {
                 const isSelected = themeId === theme.id
@@ -122,7 +124,7 @@ export function WalletCustomizeSheet({ isOpen, onClose, data, onSaved }: WalletC
                     >
                       {isSelected && <Check className="w-3 h-3 text-white stroke-[3]" />}
                     </div>
-                    <span className="text-[15px] font-bold text-foreground">{theme.nameAr}</span>
+                    <span className="text-[15px] font-bold text-foreground">{i18n.language === "ar" ? theme.nameAr : theme.name}</span>
                   </button>
                 )
               })}
@@ -138,7 +140,7 @@ export function WalletCustomizeSheet({ isOpen, onClose, data, onSaved }: WalletC
             className="w-full"
           >
             {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-            <span>حفظ التغييرات</span>
+            <span>{t("wallet.save")}</span>
           </Button>
         </SheetFooter>
       </SheetContent>

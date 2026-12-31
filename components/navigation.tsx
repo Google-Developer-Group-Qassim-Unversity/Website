@@ -70,7 +70,8 @@ export function Navigation() {
       <header className="page z-40 flex h-16 items-center gap-1.5 lg:sticky lg:top-3.5 lg:mt-3.5 lg:h-17 lg:rounded-4xl lg:bg-card lg:ps-4.5 lg:pe-3 lg:shadow-card">
         <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 text-lg font-extrabold lg:max-xl:gap-1.5 lg:max-xl:text-base xl:me-3 whitespace-nowrap text-foreground">
           <GdgLogo priority />
-          {t("nav.brand")}
+          {/* The links need its room on a small laptop. */}
+          <span className="lg:max-[1100px]:sr-only">{t("nav.brand")}</span>
         </Link>
         <nav aria-label={t("nav.label")} className="hidden lg:flex xl:gap-0.5">
           {navItems.map((item) => (
@@ -79,7 +80,7 @@ export function Navigation() {
               href={item.href}
               prefetch={item.prefetch}
               aria-current={isCurrent(pathname, item) ? "page" : undefined}
-              className="flex h-10 items-center rounded-full px-2 ltr:max-xl:px-1.5 text-sm font-bold whitespace-nowrap text-ink-2 transition-colors hover:bg-surface-2 hover:text-foreground aria-[current]:bg-[image:var(--pill)] aria-[current]:text-pill-ink xl:px-3.5 xl:text-[15px]"
+              className="flex h-10 items-center rounded-full px-2 ltr:max-xl:px-1.5 text-sm font-bold whitespace-nowrap text-ink-2 transition-colors hover:bg-surface-2 hover:text-foreground aria-[current]:bg-[image:var(--pill)] aria-[current]:text-pill-ink rtl:xl:px-3.5 ltr:xl:px-2.5 xl:text-[15px]"
             >
               {t(item.labelKey)}
             </Link>

@@ -86,7 +86,7 @@ export function EventCard({ event, past = false }: { event: EventItem; past?: bo
         </Link>
       </h3>
       <div className="flex flex-col gap-0.5 px-1.5 text-sm sm:text-[15px] leading-normal text-ink-2 lg:px-2">
-        <Fact icon={Clock}>{time}</Fact>
+        {time ? <Fact icon={Clock}>{time}</Fact> : null}
         {event.location ? <Fact icon={PlaceIcon}><Cut className="line-clamp-2">{event.location}</Cut></Fact> : null}
       </div>
       {past && event.status !== "cancelled" ? null : (
@@ -116,7 +116,7 @@ export function EventWideCard({ event, half }: { event: EventItem; half?: boolea
         </h3>
         <div className="flex flex-col gap-1 text-[15px] md:text-base">
           <Fact icon={CalendarDays}>{day}</Fact>
-          <Fact icon={Clock}>{time}</Fact>
+          {time ? <Fact icon={Clock}>{time}</Fact> : null}
           {event.location ? <Fact icon={PlaceIcon}><Cut className="line-clamp-2">{event.location}</Cut></Fact> : null}
         </div>
         {event.description && !half ? <p className="mt-3 max-w-[56ch] max-md:hidden"><Cut className="line-clamp-3">{event.description}</Cut></p> : null}
@@ -146,7 +146,7 @@ export function EventLiveCard({ event }: { event: EventItem }) {
           </Link>
         </h3>
         <div className="mt-1 flex flex-wrap gap-x-4.5 gap-y-0.5 text-[15px]">
-          <Fact icon={Clock}>{time}</Fact>
+          {time ? <Fact icon={Clock}>{time}</Fact> : null}
           {event.location ? <Fact icon={PlaceIcon}><Cut className="line-clamp-2">{event.location}</Cut></Fact> : null}
         </div>
       </div>

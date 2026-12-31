@@ -78,3 +78,9 @@ test("a member is found by student number before name, and a search needs every 
   assert.equal(matchesName("سارة علي العمري", "علي سارة"), true)
   assert.equal(matchesName("سارة علي العمري", "علي نورة"), false)
 })
+
+test("an old event saved from midnight to midnight has no time to show", () => {
+  const untimed = { start_datetime: "2025-09-14T00:00:00", end_datetime: "2025-09-14T00:00:00" }
+  assert.equal(eventTime(untimed, "ar"), null)
+  assert.equal(eventTime({ ...untimed, start_datetime: "2025-09-14T21:00:00", end_datetime: "2025-09-15T00:00:00" }, "en"), "9:00\u00a0PM – 12:00\u00a0AM")
+})

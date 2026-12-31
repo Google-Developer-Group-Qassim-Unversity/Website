@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n-client"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { useUser } from "@clerk/nextjs"
@@ -19,6 +21,7 @@ export default function PublicProfilePage() {
   const params = useParams()
   const uuid = params?.uuid as string
   const { isSignedIn } = useUser()
+  const { t } = useTranslation()
 
   const [card, setCard] = useState<WalletCardData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -79,7 +82,7 @@ export default function PublicProfilePage() {
       case "github":
         return "GitHub"
       case "x":
-        return "X (تويتر)"
+        return t("publicCard.x")
       case "instagram":
         return "Instagram"
       case "telegram":
@@ -87,13 +90,13 @@ export default function PublicProfilePage() {
       case "discord":
         return "Discord"
       default:
-        return "الموقع الشخصي"
+        return t("publicCard.website")
     }
   }
 
   if (loading) {
     return (
-      <div className="page" role="status" aria-label="جاري تحميل الملف الشخصي">
+      <div className="page" role="status" aria-label={t("publicCard.loading")}>
         <div className="mx-auto max-w-[620px] pt-2 lg:pt-8">
           <div className="flex flex-col items-center overflow-hidden rounded-4xl bg-card pb-8 shadow-card">
             <RibbonBand />
@@ -108,14 +111,14 @@ export default function PublicProfilePage() {
 
   if (!card) {
     return (
-      <div className="page pt-8" dir="rtl">
+      <div className="page pt-8">
         <div className="mx-auto max-w-[620px]">
           <NoticeCard
             as="h1"
             icon={UserX}
-            title="ما لقينا هذا الملف"
-            text="ممكن يكون الرابط تغير أو فيه خطأ."
-            action={<Button asChild><Link href="/wallet">أنشئ بطاقتك</Link></Button>}
+            title={t("publicCard.missingTitle")}
+            text={t("publicCard.missingText")}
+            action={<Button asChild><Link href="/wallet">{t("publicCard.createCard")}</Link></Button>}
           />
         </div>
       </div>
@@ -130,14 +133,14 @@ export default function PublicProfilePage() {
 
   const links = card.socialLinks || []
   const contacts = [
-    showEmail && card.email ? { icon: Mail, label: "البريد الإلكتروني", value: card.email, href: `mailto:${card.email}` } : null,
+    showEmail && card.email ? { icon: Mail, label: t("cardEditor.email"), value: card.email, href: `mailto:${card.email}` } : null,
     showPhone && card.phone
-      ? { icon: Phone, label: "واتساب", value: `${card.countryCode || "+966"} ${card.phone}`, href: `https://wa.me/966${card.phone.replace(/^0/, "")}` }
+      ? { icon: Phone, label: t("publicCard.whatsapp"), value: `${card.countryCode || "+966"} ${card.phone}`, href: `https://wa.me/966${card.phone.replace(/^0/, "")}` }
       : null,
   ].filter((contact) => contact !== null)
 
   return (
-    <div className="page" dir="rtl" lang="ar">
+    <div className="page">
       <div className="mx-auto flex max-w-[620px] flex-col gap-10 pt-2 lg:pt-8">
         <header className="overflow-hidden rounded-4xl bg-card pb-8 text-center shadow-card">
           <RibbonBand />
@@ -146,7 +149,7 @@ export default function PublicProfilePage() {
           {showAcademic ? (
             <p className="mt-1.5 px-5 text-[17px] leading-7">
               {/* The college stands in for a missing major, so the two can be the same. */}
-              {[...new Set([card.institution || "جامعة القصيم", card.major, card.studyYearOrLevel])].filter(Boolean).join("، ")}
+              {[...new Set([card.institution || t("publicCard.university"), card.major, card.studyYearOrLevel])].filter(Boolean).join(t("publicCard.comma"))}
             </p>
           ) : null}
           {showBio ? <p className="mx-auto mt-4 max-w-[46ch] px-5 text-[17px] leading-7.5 whitespace-pre-line text-foreground"><bdi>{card.bio}</bdi></p> : null}
@@ -154,7 +157,7 @@ export default function PublicProfilePage() {
 
         {contacts.length ? (
           <section>
-            <SectionHeader title="التواصل" />
+            <SectionHeader title={t("publicCard.contact")} />
             <ul className="overflow-hidden rounded-4xl bg-card shadow-card">
               {contacts.map(({ icon: Icon, label, value, href }) => (
                 <LinkRow key={href} href={href} icon={<Icon className="size-5 text-blue" />} title={label} detail={value} />
@@ -164,7 +167,7 @@ export default function PublicProfilePage() {
         ) : null}
 
         <section>
-          <SectionHeader title="الروابط" />
+          <SectionHeader title={t("publicCard.links")} />
           {links.length ? (
             <ul className="overflow-hidden rounded-4xl bg-card shadow-card">
               {links.map((link) => (
@@ -178,14 +181,14 @@ export default function PublicProfilePage() {
               ))}
             </ul>
           ) : (
-            <p>ما فيه روابط للحين.</p>
+            <p>{t("publicCard.noLinks")}</p>
           )}
         </section>
 
         <div className="flex flex-col items-center gap-4 text-center">
-          <p>بطاقة عضوية رقمية معتمدة من نادي قوقل للطلبة المطورين بجامعة القصيم.</p>
+          <p>{t("publicCard.official")}</p>
           <Button asChild size="lg" variant={isSignedIn ? "outline" : "default"}>
-            {isSignedIn ? <Link href="/p/editor">عدّل ملفك وروابطك</Link> : <Link href="/wallet">انضم للنادي وأنشئ بطاقتك</Link>}
+            {isSignedIn ? <Link href="/p/editor">{t("publicCard.edit")}</Link> : <Link href="/wallet">{t("publicCard.join")}</Link>}
           </Button>
         </div>
       </div>
@@ -204,7 +207,7 @@ function LinkRow({ href, icon, title, detail }: { href: string; icon: React.Reac
         <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-surface-2">{icon}</span>
         <span className="min-w-0 flex-1">
           <b className="block leading-6 text-foreground"><bdi>{title}</bdi></b>
-          <span dir="ltr" className="block truncate text-right text-[15px] leading-6">{detail}</span>
+          <span dir="ltr" className="block truncate rtl:text-right text-[15px] leading-6">{detail}</span>
         </span>
         <ExternalLink className="size-4.5 shrink-0 text-ink-3" aria-hidden="true" />
       </a>

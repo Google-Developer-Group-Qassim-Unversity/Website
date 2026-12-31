@@ -79,8 +79,13 @@ export function datesText(dates: string[], lang: Language, style: "short" | "lon
   return parts.length < 2 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`
 }
 
-/** "5:00 – 7:00 م", of the day running now or the next one. The half of the day is said once when both times share it. */
-export function eventTime(event: EventTimes, lang: Language, now: number = Date.now()): string {
+const isMidnight = (iso: string) => iso.slice(11, 16) === "00:00"
+
+/**
+ * "5:00 – 7:00 م", of the day running now or the next one. The half of the day is said once when both times share it.
+ * Nothing when it runs from midnight to midnight: that is an old event saved without its time.
+ */
+export function eventTime(event: EventTimes, lang: Language, now: number = Date.now()): string | null {
   const days = [...(event.days ?? [])].sort((a, b) => a.starts_at.localeCompare(b.starts_at))
   const day = days.find(({ ends_at }) => Date.parse(`${ends_at}+03:00`) >= now) ?? days.at(-1)
   const clock = (iso: string) => {
@@ -91,8 +96,10 @@ export function eventTime(event: EventTimes, lang: Language, now: number = Date.
       half: lang === "ar" ? (pm ? "م" : "ص") : pm ? "PM" : "AM",
     }
   }
-  const start = clock(day?.starts_at ?? event.start_datetime)
-  const end = clock(day?.ends_at ?? event.end_datetime)
+  const [startsAt, endsAt] = [day?.starts_at ?? event.start_datetime, day?.ends_at ?? event.end_datetime]
+  if (isMidnight(startsAt) && isMidnight(endsAt)) return null
+  const start = clock(startsAt)
+  const end = clock(endsAt)
   // A time never leaves its half of the day on the line before, so the space between them can't break.
   return start.half === end.half
     ? `${start.time} – ${end.time}\u00a0${end.half}`
