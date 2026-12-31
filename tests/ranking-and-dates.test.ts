@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { countAr, eventDay, eventTime, eventWhen, isDaily } from "../lib/event-dates"
+import { eventPlace } from "../lib/event-utils"
 import { findMember, matchesName, withPlaces } from "../lib/ranking"
 
 test("equal points share a place and the next place is skipped", () => {
@@ -77,4 +78,18 @@ test("a member is found by student number before name, and a search needs every 
   assert.equal(findMember(rows, {}), undefined)
   assert.equal(matchesName("سارة علي العمري", "علي سارة"), true)
   assert.equal(matchesName("سارة علي العمري", "علي نورة"), false)
+})
+
+test("an old event saved from midnight to midnight has no time to show", () => {
+  const untimed = { start_datetime: "2025-09-14T00:00:00", end_datetime: "2025-09-14T00:00:00" }
+  assert.equal(eventTime(untimed, "ar"), null)
+  assert.equal(eventTime({ ...untimed, start_datetime: "2025-09-14T21:00:00", end_datetime: "2025-09-15T00:00:00" }, "en"), "9:00\u00a0PM – 12:00\u00a0AM")
+})
+
+test("a place that was never filled in is not shown", () => {
+  assert.equal(eventPlace({ location: "unkown" }), null)
+  assert.equal(eventPlace({ location: " Unknown " }), null)
+  assert.equal(eventPlace({ location: "none" }), null)
+  assert.equal(eventPlace({ location: null }), null)
+  assert.equal(eventPlace({ location: "بيت الثقافة" }), "بيت الثقافة")
 })

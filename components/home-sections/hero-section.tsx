@@ -21,6 +21,7 @@ export function HeroSection({ lang, hasEvents }: { lang: Language; hasEvents: bo
   return (
     <section className="relative">
       <Ribbon
+        fullBleed
         box={[1800, 640]}
         stroke={38}
         d="M 1880 470 C 1740 560, 1500 556, 1290 536 C 1090 516, 950 540, 850 450 C 770 378, 740 250, 610 220 C 500 196, 420 270, 440 350 C 462 436, 590 430, 600 326 C 610 210, 440 130, 290 190 C 150 246, 90 330, -80 300"

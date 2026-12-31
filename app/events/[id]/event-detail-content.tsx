@@ -25,6 +25,7 @@ import {
   isPastPublicEvent,
   isPublicEventLocation,
   isUpcomingOrLivePublicEvent,
+  eventPlace,
 } from "@/lib/event-utils";
 import { getTranslation } from "@/lib/server-i18n";
 import type { Language } from "@/lib/translations";
@@ -83,6 +84,8 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
   const isOnline = event.location_type === "online";
   const canRegister = isPublished && getEffectiveRegistrationStatus(event) === "open";
   const when = isCancelled ? null : eventWhen(event, lang);
+  const time = eventTime(event, lang);
+  const place = eventPlace(event);
 
   // No registration required for this event: safe to offer adding it to Google Calendar
   const showAddToCalendar =
@@ -126,6 +129,7 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
       {/* Its own layer above what follows, so the phone's fixed register bar is never under the other events' cards. */}
       <div className="relative isolate z-1 overflow-x-clip">
         <Ribbon
+          fullBleed
           box={[1700, 130]}
           stroke={26}
           d="M 1780 62 C 1600 20, 1400 90, 1200 60 C 1050 38, 920 16, 856 48 C 800 80, 850 116, 888 88 C 926 54, 846 18, 740 34 C 520 62, 300 100, -80 40"
@@ -165,11 +169,13 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
 
             <dl className="mb-4.5 divide-line rounded-3xl bg-card px-4 py-1.5 shadow-card max-md:divide-y md:my-6.5 md:grid md:grid-cols-2 md:gap-3 md:bg-transparent md:p-0 md:shadow-none">
               <Fact icon={CalendarDays} tone="bg-blue-soft text-blue-ink" label={t("eventDetail.date")}>{eventDay(event, lang, "long")}</Fact>
-              <Fact icon={Clock} tone="bg-yellow-soft text-yellow-ink" label={t("eventDetail.time")}>
-                {eventTime(event, lang)}{isDaily(event) ? ` ${t("eventDetail.daily")}` : null}
-              </Fact>
-              {isPublicEventLocation(event.location_type) && event.location ? (
-                <Fact icon={isOnline ? Video : MapPin} tone="bg-red-soft text-red-ink" label={t("eventDetail.place")}><bdi>{event.location}</bdi></Fact>
+              {time ? (
+                <Fact icon={Clock} tone="bg-yellow-soft text-yellow-ink" label={t("eventDetail.time")}>
+                  {time}{isDaily(event) ? ` ${t("eventDetail.daily")}` : null}
+                </Fact>
+              ) : null}
+              {isPublicEventLocation(event.location_type) && place ? (
+                <Fact icon={isOnline ? Video : MapPin} tone="bg-red-soft text-red-ink" label={t("eventDetail.place")}><bdi>{place}</bdi></Fact>
               ) : null}
               {isPublicEventLocation(event.location_type) ? (
                 <Fact icon={isOnline ? Globe : Users} tone="bg-green-soft text-green-ink" label={t("eventDetail.attendance")}>{t(isOnline ? "eventDetail.online" : "eventDetail.inPerson")}</Fact>

@@ -190,8 +190,14 @@ export function buildGoogleCalendarUrl(event: {
   const details = [event.description, event.meeting_url].filter(Boolean).join("\n\n")
   if (details) params.set("details", details)
 
-  const location = event.meeting_url || event.location
+  const location = event.meeting_url || eventPlace(event)
   if (location) params.set("location", location)
 
   return `https://calendar.google.com/calendar/render?${params.toString()}`
+}
+
+/** An event's place, or nothing when the club never filled it in ("unkown" is how the imported events spell it). */
+export function eventPlace(event: { location?: string | null }): string | null {
+  const place = event.location?.trim()
+  return place && !/^(none|unknown|unkown)$/i.test(place) ? place : null
 }
