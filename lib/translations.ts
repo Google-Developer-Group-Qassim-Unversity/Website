@@ -587,6 +587,12 @@ export const resources = {
       "auth.entry.error.sendCode": "We couldn't send a code. Please try again.",
       "auth.entry.error.unsupportedSignIn": "This account needs a different sign-in method. Continue with Google instead.",
       "auth.entry.error.verifyCode": "That code didn't work. Check it and try again.",
+      "auth.entry.error.expiredCode": "This code has expired. Ask for a new one.",
+      "auth.entry.error.tooManyCodes": "Too many wrong codes. Ask for a new one.",
+      "auth.entry.error.wrongPassword": "That password isn't right. Try again or reset it.",
+      "auth.entry.error.passwordPwned": "This password has appeared in a data leak. Choose a different one.",
+      "auth.entry.error.passwordWeak": "This password is too short or easy to guess. Choose a stronger one.",
+      "auth.entry.error.tooManyRequests": "Too many tries. Wait a little, then try again.",
       "auth.entry.error.unexpected": "We couldn't complete this step. Please try again.",
 
       // Forgot Password Page
@@ -706,7 +712,7 @@ export const resources = {
       "userProfile.title": "Welcome!",
       "userProfile.titleWithName": "Welcome, {{name}}",
       "userProfile.description": "You have successfully signed in. You can manage your account here",
-      "userProfile.signOutTab": "sign-out",
+      "userProfile.signOutTab": "Sign out",
       "userProfile.signOutTitle": "Sign Out",
       "userProfile.signOutDescription": "Are you sure you want to sign out",
       "userProfile.signOutButton": "Sign Out",
@@ -1517,6 +1523,12 @@ export const resources = {
       "auth.entry.error.sendCode": "تعذّر إرسال الرمز. حاول مرة ثانية.",
       "auth.entry.error.unsupportedSignIn": "هذا الحساب يتطلب طريقة دخول أخرى. تابع باستخدام Google.",
       "auth.entry.error.verifyCode": "الرمز غير صحيح. تأكد منه وحاول مرة ثانية.",
+      "auth.entry.error.expiredCode": "انتهت صلاحية الرمز. اطلب رمز جديد.",
+      "auth.entry.error.tooManyCodes": "محاولات كثيرة بهذا الرمز. اطلب رمز جديد.",
+      "auth.entry.error.wrongPassword": "كلمة المرور غير صحيحة. حاول مرة ثانية أو غيّرها من \"نسيت كلمة المرور؟\".",
+      "auth.entry.error.passwordPwned": "كلمة المرور هذي ظهرت في تسريب بيانات. اختر كلمة غيرها.",
+      "auth.entry.error.passwordWeak": "كلمة المرور قصيرة أو سهلة التخمين. اختر كلمة أقوى.",
+      "auth.entry.error.tooManyRequests": "محاولات كثيرة. انتظر شوي وحاول مرة ثانية.",
       "auth.entry.error.unexpected": "تعذّر إكمال هذه الخطوة. حاول مرة ثانية.",
 
       // Forgot Password Page
@@ -1636,7 +1648,7 @@ export const resources = {
       "userProfile.title": "حياك الله!",
       "userProfile.titleWithName": "حياك، {{name}}",
       "userProfile.description": "تم تسجيل دخولك بنجاح. تقدر تتحكم بحسابك من هنا",
-      "userProfile.signOutTab": "sign-out",
+      "userProfile.signOutTab": "تسجيل الخروج",
       "userProfile.signOutTitle": "تسجيل الخروج",
       "userProfile.signOutDescription": "متأكد إنك تبي تسجّل خروج؟",
       "userProfile.signOutButton": "تسجيل الخروج",
