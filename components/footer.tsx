@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useTranslation } from "react-i18next"
 import "../lib/i18n-client"
 import { Github, Linkedin, Twitter } from "lucide-react"
+import { useProjectsEnabled } from "@/components/providers/projects-provider"
 import { GdgLogo } from "@/components/gdg-logo"
 import { CLUB_EMAIL_HREF } from "@/lib/club-contact"
 
@@ -74,6 +75,7 @@ const LINK_CLASS = "inline-flex min-h-9 pointer-coarse:min-h-11 pointer-coarse:w
 
 export function Footer() {
   const { t } = useTranslation()
+  const projects = useProjectsEnabled()
 
   return (
     <footer className="mt-16 border-t border-line pt-10 pb-8 lg:mt-26">
@@ -88,7 +90,7 @@ export function Footer() {
             <div key={titleKey} className="max-lg:last:col-span-2">
               <h2 className="mb-2 text-[15px] font-bold text-foreground">{t(titleKey)}</h2>
               <ul className={titleKey === "footer.help.title" ? "max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-6" : undefined}>
-                {links.map(({ href, labelKey }) => (
+                {links.filter(({ href }) => projects || href !== "/projects").map(({ href, labelKey }) => (
                   <li key={href}>
                     {href.startsWith("/") ? (
                       <Link href={href} className={LINK_CLASS}>{t(labelKey)}</Link>

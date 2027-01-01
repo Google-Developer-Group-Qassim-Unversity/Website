@@ -5,6 +5,7 @@ import { useAuth } from "@clerk/nextjs"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n-client"
+import { useProjectsEnabled } from "@/components/providers/projects-provider"
 import { ProjectStatus } from "@/components/projects/project-status"
 import { useCurrentUrl } from "@/hooks/use-current-url"
 import { useApi } from "@/hooks/use-api"
@@ -17,12 +18,14 @@ export function ProjectInvite({ eventId }: { eventId: number }) {
   const { t, i18n } = useTranslation()
   const { isLoaded, isSignedIn } = useAuth()
   const api = useApi()
+  const projects = useProjectsEnabled()
   const currentUrl = useCurrentUrl()
   const { data } = useQuery({
     queryKey: ["projects", "eligibility", eventId, !!isSignedIn],
     queryFn: () => api.get<ApiProjectEligibility>(`/projects/events/${eventId}/eligibility`),
-    enabled: isLoaded,
+    enabled: projects && isLoaded,
   })
+  if (!projects) return null
 
   if (data?.state === "has_project" && data.project_id && data.project_status) {
     return (

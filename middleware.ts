@@ -1,6 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import { requiresOnboarding } from '@/lib/onboarding-gate'
+import { projectsEnabled } from '@/lib/projects-switch'
 import { getValidatedRedirectParam } from '@/lib/redirect-config'
 import {
   LANGUAGE_COOKIE,
@@ -35,6 +36,8 @@ const isSignInFlow = createRouteMatcher([
   '/forgot-password(.*)',
 ])
 
+const isProjects = createRouteMatcher(['/projects', '/projects/(.*)'])
+
 export default clerkMiddleware(async (auth, req) => {
   // `?lang=ar|en` (lib/language-param.ts): remember the language, then load the same page without the parameter.
   const lang = req.nextUrl.pathname.startsWith('/api') ? null : languageFromParam(req.nextUrl.searchParams)
@@ -62,6 +65,12 @@ export default clerkMiddleware(async (auth, req) => {
   // Check if user is authenticated and has not completed onboarding
   if (userId && !onboarded && requiresOnboarding(req.nextUrl.pathname)) {
     return NextResponse.redirect(new URL('/onboarding', req.url))
+  }
+
+  // Projects switched off: an address that matches no page, so Next.js answers with the normal 404.
+  // Here and not in the pages, because those would still send a title, or a redirect to sign in.
+  if (isProjects(req) && !(await projectsEnabled())) {
+    return NextResponse.rewrite(new URL('/no-such-page', req.url))
   }
   return NextResponse.next()
 })
