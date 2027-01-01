@@ -3,6 +3,7 @@ import { config } from "@/lib/config"
 import { fetchEvents, fetchMembers, fetchDepartments, fetchMagazines, fetchProjects } from "@/lib/api/api"
 import type { ApiProjectCard } from "@/lib/api/types"
 import { isPublicEventLocation } from "@/lib/event-utils"
+import { projectsEnabled } from "@/lib/projects-switch"
 
 const baseUrl = config.thisAppUrl
 
@@ -11,7 +12,6 @@ const staticRoutes: MetadataRoute.Sitemap = [
   { url: `${baseUrl}/events`, changeFrequency: "daily", priority: 0.9 },
   { url: `${baseUrl}/leaderboard`, changeFrequency: "daily", priority: 0.8 },
   { url: `${baseUrl}/leaderboard?tab=departments`, changeFrequency: "daily", priority: 0.8 },
-  { url: `${baseUrl}/projects`, changeFrequency: "daily", priority: 0.8 },
   { url: `${baseUrl}/magazines`, changeFrequency: "weekly", priority: 0.7 },
   { url: `${baseUrl}/club-structure`, changeFrequency: "monthly", priority: 0.5 },
   { url: `${baseUrl}/how`, changeFrequency: "monthly", priority: 0.5 },
@@ -31,12 +31,13 @@ async function fetchAllProjects(): Promise<ApiProjectCard[]> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const projects = await projectsEnabled()
   const [eventsResult, membersResult, departmentsResult, magazinesResult, projectsResult] = await Promise.allSettled([
     fetchEvents(),
     fetchMembers(),
     fetchDepartments(),
     fetchMagazines(),
-    fetchAllProjects(),
+    projects ? fetchAllProjects() : [],
   ])
 
   const eventRoutes: MetadataRoute.Sitemap =
@@ -98,6 +99,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...memberRoutes,
     ...departmentRoutes,
     ...magazineRoutes,
+    ...(projects ? [{ url: `${baseUrl}/projects`, changeFrequency: "daily" as const, priority: 0.8 }] : []),
     ...projectRoutes,
   ]
 }

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import "@/lib/i18n-client"
 import { InitialAvatar, PlaceBadge } from "@/components/leaderboard"
 import { PageHeader } from "@/components/page-header"
+import { useProjectsEnabled } from "@/components/providers/projects-provider"
 import { Ribbon } from "@/components/ribbon"
 import { Segmented } from "@/components/ui/segmented"
 import { SectionHeader } from "@/components/section-header"
@@ -253,6 +254,8 @@ export function StatsPageContent({ lang }: { lang: Language }) {
   const { t } = useTranslation()
   const [semester, setSemester] = useState<"471" | "472">("472")
   const name = (item: { name: string; nameAr: string }) => (lang === "ar" ? item.nameAr : item.name)
+  const projects = useProjectsEnabled()
+  const shown = (item: { name: string }) => projects || item.name !== "Published Project"
   const number = (value: number) => value.toLocaleString("en-US")
 
   const totals = [
@@ -292,7 +295,7 @@ export function StatsPageContent({ lang }: { lang: Language }) {
       <section>
         <SectionHeader title={t("stats.types.title")} />
         <ul className="grid gap-x-12 gap-y-4 rounded-4xl bg-card px-4.5 py-5 shadow-card md:grid-flow-col md:grid-cols-2 md:grid-rows-7 md:px-7.5 md:py-6.5">
-          {ACTION_BREAKDOWN.map((item) => (
+          {ACTION_BREAKDOWN.filter(shown).map((item) => (
             <li key={item.name}>
               <span className="flex items-baseline justify-between gap-3 font-bold text-foreground">
                 {name(item)}
@@ -361,7 +364,7 @@ export function StatsPageContent({ lang }: { lang: Language }) {
                       ))}
                     </p>
                     <ul className="flex flex-wrap gap-1.5">
-                      {actions.map((action) => (
+                      {actions.filter(shown).map((action) => (
                         <li key={action.name} className="flex h-7 items-center gap-1.5 rounded-full bg-surface-2 px-3 text-sm">
                           {name(action)}
                           <b className="font-bold text-foreground tabular-nums">{action.count}</b>
