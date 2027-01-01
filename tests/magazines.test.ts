@@ -9,8 +9,8 @@ describe("magazines helpers", () => {
       slug: "gdg-volume-6",
       title: "مجلة قوقل لشهر سبتمبر 2026",
       description: "",
-      pdf_url: "https://heyzine.com/flip-book/5bfd5b6f7d.html",
-      download_url: "https://cdnm.heyzine.com/files/uploaded/sample.pdf",
+      pdf_url: "https://example.com/magazine.pdf",
+      download_url: "https://example.com/magazine.pdf",
       cover_image: "/magazine/picV6.jpg",
       publish_date: "2026-10-10",
       pages: 16,
@@ -25,8 +25,7 @@ describe("magazines helpers", () => {
       slug: "gdg-volume-6",
       title: "مجلة قوقل لشهر سبتمبر 2026",
       description: "",
-      pdfUrl: "https://heyzine.com/flip-book/5bfd5b6f7d.html",
-      downloadUrl: "https://cdnm.heyzine.com/files/uploaded/sample.pdf",
+      downloadUrl: "https://example.com/magazine.pdf",
       coverImage: "/magazine/picV6.jpg",
       publishDate: "2026-10-10",
       pages: 16,
@@ -38,7 +37,7 @@ describe("magazines helpers", () => {
       slug: "gdg-volume-7",
       title: "Issue 7",
       description: "",
-      pdf_url: "https://heyzine.com/flip-book/other.html",
+      pdf_url: "https://example.com/other.pdf",
       download_url: null,
       cover_image: "/magazine/picV6.jpg",
       publish_date: "2026-12-01",
@@ -51,7 +50,7 @@ describe("magazines helpers", () => {
     assert.equal(withoutDownload.downloadUrl, null)
   })
 
-  it("gives an uploaded magazine its pages, so it opens in our own reader", () => {
+  it("gives a magazine its pages for the reader", () => {
     const base = "https://pub-f5984f635d2f4f58ac4cef365a6e4ada.r2.dev/magazines/f1"
     const mapped = toMagazine({
       id: "m1",

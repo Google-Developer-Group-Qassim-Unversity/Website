@@ -1,6 +1,6 @@
 import type { ApiMagazine } from "@/lib/api/types"
 
-/** An uploaded magazine's pages, for our own reader. */
+/** A magazine's pages, for the reader. */
 export interface MagazineBook {
   pages: { src: string; thumbnail: string }[]
   direction: "rtl" | "ltr"
@@ -13,12 +13,11 @@ export interface Magazine {
   slug: string
   title: string
   description: string
-  pdfUrl: string
   downloadUrl: string | null
   coverImage: string
   publishDate: string
   pages: number
-  /** Null for a magazine that lives on an outside flipbook, shown from `pdfUrl`. */
+  /** Null only in a fresh local database, whose first issues come without their PDFs. */
   book: MagazineBook | null
 }
 
@@ -43,7 +42,6 @@ export function toMagazine(item: ApiMagazine): Magazine {
     slug: item.slug,
     title: item.title,
     description: item.description ?? "",
-    pdfUrl: item.pdf_url,
     downloadUrl: item.download_url ?? null,
     coverImage: item.cover_image,
     publishDate: item.publish_date,
@@ -55,7 +53,7 @@ export function toMagazine(item: ApiMagazine): Magazine {
 /**
  * Local public paths and hosts listed in `next.config.mjs` can run through
  * Next.js image optimization. Any other remote URL falls back to `unoptimized`
- * so an admin-entered external cover image never crashes `<Image>`.
+ * so a cover on a storage address missing from that list never crashes `<Image>`.
  */
 export function canOptimizeCoverImage(src: string): boolean {
   if (src.startsWith("/")) return true
