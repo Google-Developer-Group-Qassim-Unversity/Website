@@ -3,7 +3,7 @@ import test from "node:test"
 import { barItems, certificatesItem, isCurrent, isUnderMore, navGroups, tabItems, yourItems } from "../lib/navigation"
 import { resources } from "../lib/translations"
 
-const panel = [...yourItems, ...navGroups.flatMap((group) => group.items)]
+const panel = (projects: boolean) => [...yourItems, ...navGroups(projects).flatMap((group) => group.items)]
 
 test("the bar leads with events, leaderboard and magazines", () => {
   assert.deepEqual(barItems.map((item) => item.href), ["/events", "/leaderboard", "/magazines"])
@@ -11,9 +11,13 @@ test("the bar leads with events, leaderboard and magazines", () => {
 
 const pages = ["/club-structure", "/events", "/how", "/leaderboard", "/magazines", "/profile", "/wallet"]
 
-test("every page is in the panel, and projects are nowhere", () => {
-  assert.deepEqual(panel.map((item) => item.href).sort(), pages)
-  assert.ok(![...panel, ...barItems, ...tabItems].some((item) => item.href === "/projects"))
+test("every page is in the panel, and projects are nowhere while they are off", () => {
+  assert.deepEqual(panel(false).map((item) => item.href).sort(), pages)
+  assert.ok(![...barItems, ...tabItems].some((item) => item.href === "/projects"))
+})
+
+test("projects switched on are one more row in the panel", () => {
+  assert.deepEqual(panel(true).map((item) => item.href).sort(), [...pages, "/projects"].sort())
 })
 
 test("a page marks its own link, or More when it has none", () => {
@@ -30,7 +34,7 @@ test("a page marks its own link, or More when it has none", () => {
 })
 
 test("every label exists in both languages", () => {
-  const keys = [...panel, ...tabItems].flatMap((item) => [item.labelKey, item.hintKey ?? item.labelKey]).concat(navGroups.map((group) => group.titleKey))
+  const keys = [...panel(true), ...tabItems].flatMap((item) => [item.labelKey, item.hintKey ?? item.labelKey]).concat(navGroups(true).map((group) => group.titleKey))
   for (const lang of ["ar", "en"] as const) {
     const strings = resources[lang].translation as Record<string, string>
     for (const key of keys) assert.ok(strings[key], `${lang} ${key}`)

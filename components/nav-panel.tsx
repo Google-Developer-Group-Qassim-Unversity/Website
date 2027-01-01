@@ -8,6 +8,7 @@ import { LogOut, Shield } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n-client"
 import { JoinButton } from "@/components/auth-button"
+import { useProjectsEnabled } from "@/components/providers/projects-provider"
 import { useIsStaff } from "@/hooks/use-is-staff"
 import { config } from "@/lib/config"
 import { isCurrent, navGroups, type NavItem, yourItems } from "@/lib/navigation"
@@ -18,11 +19,12 @@ const ROW_CLASS =
 /** Every page, in groups: yours, what the club does, and the club itself. The same on a computer and a phone. */
 export function NavPanel({ onNavigate }: { onNavigate: () => void }) {
   const { t } = useTranslation()
+  const projects = useProjectsEnabled()
 
   return (
     <div className="grid gap-2 lg:grid-cols-[1.15fr_1fr_1fr] lg:gap-5">
       <YourGroup onNavigate={onNavigate} />
-      {navGroups.map(({ titleKey, items }) => (
+      {navGroups(projects).map(({ titleKey, items }) => (
         <Group key={titleKey} title={t(titleKey)} className="lg:py-2">
           {items.map((item) => <Row key={item.href} item={item} onNavigate={onNavigate} />)}
         </Group>

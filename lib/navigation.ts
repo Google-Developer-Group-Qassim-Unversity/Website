@@ -1,4 +1,4 @@
-import { Award, BadgeHelp, BookOpen, CalendarDays, Home, Layout, type LucideIcon, Trophy, Wallet } from "lucide-react"
+import { Award, BadgeHelp, BookOpen, CalendarDays, Home, Layout, type LucideIcon, Shapes, Trophy, Wallet } from "lucide-react"
 
 export interface NavItem {
   href: string
@@ -15,6 +15,7 @@ export interface NavItem {
 const home: NavItem = { href: "/", labelKey: "nav.home", icon: Home, prefetch: false }
 const events: NavItem = { href: "/events", labelKey: "nav.events", hintKey: "nav.events.hint", icon: CalendarDays }
 const leaderboard: NavItem = { href: "/leaderboard", labelKey: "nav.leaderboard", hintKey: "nav.leaderboard.hint", icon: Trophy, prefetch: false, also: /^\/(members|departments)\// }
+const projects: NavItem = { href: "/projects", labelKey: "nav.projects", hintKey: "nav.projects.hint", icon: Shapes }
 const magazines: NavItem = { href: "/magazines", labelKey: "nav.magazines", hintKey: "nav.magazines.hint", icon: BookOpen }
 const structure: NavItem = { href: "/club-structure", labelKey: "nav.structure", hintKey: "nav.structure.hint", icon: Layout }
 const how: NavItem = { href: "/how", labelKey: "nav.howItWorks", hintKey: "nav.howItWorks.hint", icon: BadgeHelp }
@@ -28,12 +29,12 @@ export const barItems = [events, leaderboard, magazines]
 export const tabItems = [home, events, certificates, wallet]
 /** The panel's own-pages group, for members. */
 export const yourItems = [certificates, wallet]
-/** The panel's other groups. */
-export const navGroups = [
-  { titleKey: "nav.group.activity", items: [events, leaderboard] },
+/** The panel's other groups. Projects are one row, and only while the club has them switched on. */
+export const navGroups = (projectsEnabled: boolean) => [
+  { titleKey: "nav.group.activity", items: projectsEnabled ? [events, leaderboard, projects] : [events, leaderboard] },
   { titleKey: "nav.group.club", items: [magazines, structure, how] },
 ]
-const panelItems = [...yourItems, ...navGroups.flatMap((group) => group.items)]
+const panelItems = [...yourItems, ...navGroups(true).flatMap((group) => group.items)]
 
 export const isCurrent = (pathname: string, { href, also }: NavItem) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`) || !!also?.test(pathname)
