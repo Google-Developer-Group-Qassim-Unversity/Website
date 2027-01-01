@@ -59,7 +59,7 @@ const MIN_SETTLE_MS = 260
 /** How high the corner rises on its way over, against the page height. */
 const TURN_RISE = 0.08
 const DRAG_RISE = 0.2
-/** Measured on Heyzine: the corner lifts by this much, when the mouse is this close. */
+/** The corner lifts by this much, when the mouse is this close. */
 const LIFT_PX = 28
 const LIFT_ZONE = { across: 64, along: 130 }
 const LIFT_EASE_MS = 95
