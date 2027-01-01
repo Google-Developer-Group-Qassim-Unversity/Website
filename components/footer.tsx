@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next"
 import "../lib/i18n-client"
 import { Github, Linkedin, Twitter } from "lucide-react"
 import { useProjectsEnabled } from "@/components/providers/projects-provider"
-import { ThemeSwitch } from "@/components/theme-switch"
 import { GdgLogo } from "@/components/gdg-logo"
 import { CLUB_EMAIL_HREF } from "@/lib/club-contact"
 
@@ -85,7 +84,6 @@ export function Footer() {
           <div className="max-lg:col-span-2">
             <GdgLogo height={32} />
             <p className="mt-3 max-w-[40ch] text-[15px] leading-7 text-ink-2">{t("footer.about.description")}</p>
-            <div className="mt-6"><ThemeSwitch /></div>
           </div>
           {/* Phones: two columns, and the last list runs across both so no half is left empty. */}
           {columns.map(({ titleKey, links }) => (
