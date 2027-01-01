@@ -6,7 +6,6 @@ import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n-client"
 import { ProjectStatus } from "@/components/projects/project-status"
-import { Button } from "@/components/ui/button"
 import { useCurrentUrl } from "@/hooks/use-current-url"
 import { useApi } from "@/hooks/use-api"
 import type { ApiProjectEligibility } from "@/lib/api/types"
@@ -27,36 +26,27 @@ export function ProjectInvite({ eventId }: { eventId: number }) {
 
   if (data?.state === "has_project" && data.project_id && data.project_status) {
     return (
-      <Card title={t("projects.event.yours")} text={<ProjectStatus project={{ status: data.project_status }} lang={i18n.language as Language} />}>
-        <Button asChild variant="outline"><Link href={`/projects/${data.project_id}`}>{t("projects.event.open")}</Link></Button>
-      </Card>
+      <Line text={t("projects.event.yours")} href={`/projects/${data.project_id}`} link={t("projects.event.open")}>
+        <ProjectStatus project={{ status: data.project_status }} lang={i18n.language as Language} />
+      </Line>
     )
   }
   if (data?.state === "open") {
-    return (
-      <Card title={t("projects.event.openTitle")} text={t("projects.event.openText")}>
-        <Button asChild><Link href={`/projects/new?event=${eventId}`}>{t("projects.add")}</Link></Button>
-      </Card>
-    )
+    return <Line text={t("projects.event.openTitle")} href={`/projects/new?event=${eventId}`} link={t("projects.event.add")} />
   }
   if (data?.state === "sign_in") {
-    return (
-      <Card title={t("projects.event.openTitle")} text={t("projects.event.signInText")}>
-        <Button asChild variant="outline"><Link href={withRedirectParam("/sign-in", currentUrl)}>{t("projects.event.signIn")}</Link></Button>
-      </Card>
-    )
+    return <Line text={t("projects.event.openTitle")} href={withRedirectParam("/sign-in", currentUrl)} link={t("projects.event.signIn")} />
   }
   return null
 }
 
-function Card({ title, text, children }: { title: string; text: React.ReactNode; children: React.ReactNode }) {
+/** One quiet line: few visitors have a project to add, so it stays under what the rest came for. */
+function Line({ text, href, link, children }: { text: string; href: string; link: string; children?: React.ReactNode }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl bg-card px-5 py-4 shadow-card md:mb-6">
-      <div className="min-w-0 flex-1 basis-48">
-        <h2 className="text-lg leading-7 font-extrabold">{title}</h2>
-        <div className="text-[15px] leading-6">{text}</div>
-      </div>
+    <div className="mt-6 flex flex-wrap items-center gap-x-2 text-sm text-ink-3">
+      <span>{text}</span>
       {children}
+      <Link href={href} className="inline-flex min-h-11 items-center font-bold text-blue-ink underline-offset-4 hover:underline">{link}</Link>
     </div>
   )
 }
