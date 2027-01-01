@@ -1,32 +1,31 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { useTheme } from "next-themes"
 import { useTranslation } from "react-i18next"
-import { Monitor, Moon, Sun } from "lucide-react"
-import { Segmented } from "@/components/ui/segmented"
+import { Moon, Sun } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import "@/lib/i18n-client"
 
-const THEMES = [
-  { value: "light", icon: Sun },
-  { value: "dark", icon: Moon },
-  { value: "system", icon: Monitor },
-] as const
-
-export function ThemeSwitch() {
+/** Dark or light, in one press. Going back to what the device uses follows the device again. */
+export function ThemeSwitch({ className }: { className?: string }) {
   const { t } = useTranslation()
-  const { theme, setTheme } = useTheme()
-  // The server doesn't know the choice, so nothing is marked until the browser reads it.
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
+  const { resolvedTheme, systemTheme, setTheme } = useTheme()
 
   return (
-    <Segmented
-      label={t("theme.label")}
-      value={mounted ? (theme as (typeof THEMES)[number]["value"]) : undefined}
-      onChange={setTheme}
-      options={THEMES.map(({ value, icon: Icon }) => ({ value, label: <><Icon className="size-4.5" aria-hidden="true" />{t(`theme.${value}`)}</> }))}
-      className="w-full max-w-85"
-    />
+    <Button
+      variant="ghost"
+      size="icon"
+      className={className}
+      aria-label={t("theme.label")}
+      title={t("theme.label")}
+      onClick={() => {
+        const next = resolvedTheme === "dark" ? "light" : "dark"
+        setTheme(next === systemTheme ? "system" : next)
+      }}
+    >
+      {/* The server doesn't know the theme, so CSS picks the icon. */}
+      <Sun className="hidden size-5 dark:block" />
+      <Moon className="size-5 dark:hidden" />
+    </Button>
   )
 }

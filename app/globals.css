@@ -402,6 +402,12 @@
   }
 }
 
+/* The phone navigation's sheet stops the page scrolling by itself, so the scrollbar can stay and nothing shifts. */
+body[data-scroll-locked]:has([data-nav-sheet]) {
+  overflow: clip visible !important;
+  margin-right: 0 !important;
+}
+
 /* Hide scrollbar for horizontal scroll */
 .scrollbar-hide {
   -ms-overflow-style: none;
