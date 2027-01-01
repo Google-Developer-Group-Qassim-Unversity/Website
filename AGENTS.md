@@ -23,7 +23,7 @@ Secrets come from Infisical (`--path=/main-frontend`); `pnpm run dev` wraps `inf
 pnpm install              # a fresh worktree has no node_modules
 pnpm run dev              # port 3000; Admin uses it too, Next moves to the next free port
 pnpm run typecheck        # `tsc --noEmit` (`next build` also fails on type errors)
-pnpm test                 # node:test, tests/*.test.mjs and tests/*.test.ts
+pnpm test                 # node:test, tests/*.test.mjs and tests/*.test.ts; popups.test.mjs needs Chromium or Chrome
 pnpm types                # regenerate lib/api/schema.generated.ts from api-dev.gdg-q.com
 ```
 

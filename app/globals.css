@@ -172,6 +172,8 @@
   /* The dark "waiting on you" card. In dark it is a raised grey, since the app's white card glares at this size. */
   --feature: #101114;
   --scrim: rgba(16, 17, 20, .55);
+  /* --bg under --scrim, as one colour. */
+  --bg-dimmed: #78797c;
   --e1: 0 1px 2px rgba(16, 24, 40, .05), 0 2px 6px rgba(16, 24, 40, .04);
   --e2: 0 1px 2px rgba(16, 24, 40, .05), 0 10px 28px rgba(16, 24, 40, .08);
   --e3: 0 2px 8px rgba(16, 24, 40, .06), 0 22px 48px rgba(16, 24, 40, .16);
@@ -219,6 +221,8 @@
   --bronze: #f0b184;
   --feature: #232832;
   --scrim: rgba(0, 0, 0, .6);
+  /* --bg under --scrim, as one colour. */
+  --bg-dimmed: #060608;
   --e1: 0 1px 2px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(255, 255, 255, .04);
   --e2: 0 2px 4px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .05);
   --e3: 0 4px 12px rgba(0, 0, 0, .45), 0 24px 56px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .06);
@@ -354,7 +358,7 @@
     text-size-adjust: 100%;
   }
   body {
-    @apply bg-background text-ink-2;
+    @apply text-ink-2;
     font-weight: 500;
     font-family: var(--font-ui);
     line-height: 1.65;
@@ -637,4 +641,47 @@ body[data-scroll-locked]:has([data-nav-sheet]) {
   padding: 8px 14px;
   border: 1px solid var(--line-strong);
   text-align: start;
+}
+
+/* What opens over the page (tests/popups.test.mjs holds both parts to it). */
+
+/* A popup grows out of the corner it shares with its control. Radix always calls "start" the left, so an
+   Arabic menu grew from its far corner. Floating UI reads the same direction here to place it. */
+[data-radix-popper-content-wrapper]:dir(rtl) > [data-side="bottom"] {
+  &[data-align="start"] { transform-origin: right top; }
+  &[data-align="end"] { transform-origin: left top; }
+}
+[data-radix-popper-content-wrapper]:dir(rtl) > [data-side="top"] {
+  &[data-align="start"] { transform-origin: right bottom; }
+  &[data-align="end"] { transform-origin: left bottom; }
+}
+
+/* The scrollbar's room is always kept, so locking the page never moves it. Radix, and Clerk's account panel,
+   pad the body to make up for that room; here that would be the shift. */
+html {
+  scrollbar-gutter: stable;
+}
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
+body[style*="overflow: hidden"] {
+  padding-inline: 0 !important;
+}
+/* Radix locks the page for a select or a menu too. Only a window that dims the page may take its scrollbar. */
+html body[data-scroll-locked]:not(:has([data-slot$="-overlay"])) {
+  overflow: clip visible !important;
+}
+/* A window can't draw over the scrollbar's room, so the room dims itself. Only <html>'s background-color is
+   painted there; the page's own colour lies over it everywhere else. */
+html {
+  background: linear-gradient(var(--background), var(--background)) var(--background);
+  transition: background-color 200ms ease-out;
+}
+html:has([data-slot$="-overlay"][data-state="open"], .cl-modalBackdrop) {
+  background-color: var(--bg-dimmed);
+}
+/* Clerk makes its backdrop as wide as the window, which puts its own scrollbar under that room, and darker than ours. */
+.cl-modalBackdrop {
+  width: 100% !important;
+  background-color: var(--scrim) !important;
 }
