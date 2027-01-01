@@ -183,7 +183,6 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
             </dl>
 
             {isPublished && phase !== "upcoming" ? <EventCertificate eventId={event.id} /> : null}
-            {isPublished && phase !== "upcoming" ? <ProjectInvite eventId={event.id} /> : null}
 
             {/* With nothing else in its row, sharing stands beside the calendar on a phone. */}
             <div className={cn("flex flex-col gap-2.5", showAddToCalendar && !showSignup && contentLinks.length === 0 && "max-md:flex-row max-md:flex-wrap")}>
@@ -244,6 +243,8 @@ export async function EventDetailContent({ id, lang }: { id: string; lang: Langu
                 <p className="text-ink-3">{t("eventDetail.noDescription")}</p>
               )}
             </section>
+
+            {isPublished && phase !== "upcoming" ? <ProjectInvite eventId={event.id} /> : null}
             </div>
           </div>
         </div>
