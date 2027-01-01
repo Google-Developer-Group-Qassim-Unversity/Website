@@ -8,10 +8,12 @@ import Script from "next/script"
 import { ThemeProvider } from "@/components/theme-provider"
 import { ClientDashboardWrapper } from "@/components/client-dashboard-wrapper"
 import { ClerkProviderWrapper } from "@/components/clerk-provider-wrapper"
+import { ProjectsProvider } from "@/components/providers/projects-provider"
 import { QueryProvider } from "@/components/providers/query-provider"
 import { SentryUserContext } from "@/components/sentry-user-context"
 import { getLanguageFromCookies, isRTL } from "@/lib/server-i18n"
 import { config } from "@/lib/config"
+import { projectsEnabled } from "@/lib/projects-switch"
 
 const siteDescription =
   "GDG Qassim is a student-led community fostering innovation and technical skills through workshops, events, and collaborative projects. Track your points and climb the leaderboard."
@@ -61,7 +63,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const lang = await getLanguageFromCookies();
+  const [lang, projects] = await Promise.all([getLanguageFromCookies(), projectsEnabled()]);
   const rtl = isRTL(lang);
 
   return (
@@ -98,10 +100,12 @@ export default async function RootLayout({
             <ClerkProviderWrapper>
               <SentryUserContext />
               <QueryProvider>
-                <Navigation />
-                <main className="min-h-[60vh]">{children}</main>
-                <Footer />
-                <Toaster />
+                <ProjectsProvider enabled={projects}>
+                  <Navigation />
+                  <main className="min-h-[60vh]">{children}</main>
+                  <Footer />
+                  <Toaster />
+                </ProjectsProvider>
               </QueryProvider>
             </ClerkProviderWrapper>
           </ClientDashboardWrapper>

@@ -21,6 +21,7 @@ import {
   Wallet,
 } from "lucide-react"
 import { AuthButton } from "@/components/auth-button"
+import { useProjectsEnabled } from "@/components/providers/projects-provider"
 import { GdgLogo } from "@/components/gdg-logo"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
@@ -52,7 +53,6 @@ const navItems: NavItem[] = [
   { href: "/how", labelKey: "nav.howItWorks", icon: BadgeHelp },
 ]
 const tabItems = navItems.filter((item) => item.tab)
-const moreItems = navItems.filter((item) => !item.tab)
 
 /** One thing to finish or read on these pages, so the phone's tab bar stays away from the keyboard and the buttons. */
 const TASK_PAGES = /^\/(sign-in|sign-up|forgot-password|onboarding|magazines\/[^/]+|events\/[^/]+\/(form|attendance)|projects\/(new|[^/]+\/edit))(\/|$)/
@@ -60,10 +60,17 @@ const TASK_PAGES = /^\/(sign-in|sign-up|forgot-password|onboarding|magazines\/[^
 const isCurrent = (pathname: string, { href, also }: NavItem) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`) || !!also?.test(pathname)
 
+/** Every page in the menus. Projects only while the club has them switched on. */
+function useNavItems() {
+  const projects = useProjectsEnabled()
+  return navItems.filter((item) => projects || item.href !== "/projects")
+}
+
 export function Navigation() {
   const pathname = usePathname()
   const { t } = useTranslation()
   const switchLanguage = useSwitchLanguage()
+  const items = useNavItems()
 
   return (
     <>
@@ -74,7 +81,7 @@ export function Navigation() {
           <span className="lg:max-[1100px]:sr-only">{t("nav.brand")}</span>
         </Link>
         <nav aria-label={t("nav.label")} className="hidden lg:flex xl:gap-0.5">
-          {navItems.map((item) => (
+          {items.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -107,6 +114,7 @@ const TAB_ICON_CLASS =
 function TabBar({ pathname }: { pathname: string }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const moreItems = useNavItems().filter((item) => !item.tab)
 
   return (
     <nav

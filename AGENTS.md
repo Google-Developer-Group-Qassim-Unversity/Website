@@ -43,6 +43,8 @@ expires only the `members` and `departments` tags. So a new cached fetch of poin
 those tags, as in `lib/api/api.ts`, or it stays stale after attendance changes.
 
 A change to the project gallery sends `?tag=projects`, so a cached fetch of projects needs that tag.
+`projectsEnabled()` (`lib/projects-switch.ts`) says whether the club has projects at all, from a switch in
+Admin's settings, with `useProjectsEnabled()` for client components. Anything that mentions projects asks it.
 One project's own page is never cached: Next.js stores only 200s, so a cached page would outlive the project's 404.
 
 ## Code layout
