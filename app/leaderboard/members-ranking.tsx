@@ -81,6 +81,7 @@ export function MembersRanking({ tabs, uniId, userName, semester }: { tabs: Reac
           {hasPodium ? (
             <>
               <Ribbon
+                fullBleed
                 box={[1700, 300]}
                 stroke={32}
                 d="M 1780 110 C 1600 60, 1420 40, 1240 110 C 1120 156, 1010 170, 930 110 C 880 72, 820 72, 760 120 C 690 176, 600 210, 500 184 C 400 156, 400 50, 484 54 C 574 60, 550 190, 420 190 C 250 190, 140 70, -80 120"

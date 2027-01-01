@@ -54,7 +54,7 @@ export function ProfileCard() {
   const stats = [
     { icon: Star, tone: "yellow", value: ranked && (you?.total_points ?? 0), label: t("leaderboard.points"), href: you ? memberHref({ id: you.member_id, name, points: 0, place: 0 }) : "/leaderboard" },
     { icon: Trophy, tone: "blue", value: ranked && (you?.place ?? "-"), label: t("profile.rank"), href: "/leaderboard#you" },
-    { icon: CalendarCheck, tone: "green", value: events?.attended.length, label: t("profile.eventsCount"), href: "#events" },
+    { icon: CalendarCheck, tone: "green", value: events?.attended.length, label: t("profile.eventsCount"), href: "#certificates" },
   ] as const
   const row = "flex min-h-18 w-full items-center gap-3.5 px-4 py-3 text-start outline-none transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 

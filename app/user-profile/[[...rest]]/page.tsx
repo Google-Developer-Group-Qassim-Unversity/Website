@@ -1,6 +1,6 @@
 'use client'
 
-import { UserProfile, useUser, useClerk } from '@clerk/nextjs'
+import { RedirectToSignIn, UserProfile, useUser, useClerk } from '@clerk/nextjs'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Loader2, LogOut } from 'lucide-react'
@@ -22,8 +22,10 @@ export default function UserProfilePage() {
     )
   }
 
+  if (!user) return <RedirectToSignIn />
+
   // Get the full Arabic name from metadata
-  const fullArabicName = user?.publicMetadata?.fullArabicName as string | undefined
+  const fullArabicName = user.publicMetadata?.fullArabicName as string | undefined
 
   const handleSignOut = async () => {
     await signOut()

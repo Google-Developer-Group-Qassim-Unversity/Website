@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n-client"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useUser, useAuth } from "@clerk/nextjs"
@@ -23,6 +25,7 @@ import { toast } from "sonner"
 
 export default function ProfileEditorPage() {
   const router = useRouter()
+  const { t } = useTranslation()
   const { isLoaded, isSignedIn, user } = useUser()
   const { getToken } = useAuth()
   const currentUrl = useCurrentUrl()
@@ -78,9 +81,6 @@ export default function ProfileEditorPage() {
           themeId: prof.theme_id || "gdg-blue",
           userStatus: prof.user_status || "student",
           educationLevel: prof.education_level || "university",
-          institution: prof.institution || data.uni_college || "جامعة القصيم",
-          major: prof.major || data.uni_college || "علوم حاسب",
-          studyYearOrLevel: prof.study_year_or_level || (data.uni_level ? `المستوى ${data.uni_level}` : ""),
           bio: prof.bio || "",
           socialLinks: prof.social_links || [],
           visibility: prof.visibility || {
@@ -146,9 +146,13 @@ export default function ProfileEditorPage() {
   const handleSave = async () => {
     if (!profileData || isSaving) return
     if (!officialName.trim() || !publicName.trim()) {
-      toast.error("يرجى إدخال الاسم الكامل والاسم العام")
+      toast.error(t("cardEditor.namesNeeded"))
       return
     }
+    // A link with no address would show on the public page as a row that opens nothing.
+    const socialLinks = (profileData.socialLinks || [])
+      .map((link) => ({ ...link, url: link.url.trim() }))
+      .filter((link) => link.url)
     setIsSaving(true)
     try {
       const token = await getToken()
@@ -158,17 +162,12 @@ export default function ProfileEditorPage() {
           "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
+        // Only what this page edits. The API fills in studies the member never set; sending those back would save them.
         body: JSON.stringify({
           official_name: officialName.trim(),
           public_name: publicName.trim(),
-          theme_id: profileData.themeId,
-          user_status: profileData.userStatus,
-          education_level: profileData.educationLevel,
-          institution: profileData.institution,
-          major: profileData.major,
-          study_year_or_level: profileData.studyYearOrLevel,
           bio: profileData.bio,
-          social_links: profileData.socialLinks,
+          social_links: socialLinks,
           visibility: profileData.visibility,
         }),
       })
@@ -178,17 +177,18 @@ export default function ProfileEditorPage() {
         const message = Array.isArray(err.detail)
           ? err.detail.map((item: { msg: string }) => item.msg).join("، ")
           : err.detail
-        throw new Error(message || "تعذر حفظ الملف الشخصي")
+        throw new Error(message || t("cardEditor.saveFailed"))
       }
 
       const saved = await res.json()
       setOfficialName(saved.official_name)
       setPublicName(saved.public_name)
+      setProfileData({ ...profileData, socialLinks })
       router.refresh()
-      toast.success("تم حفظ تعديلاتك")
+      toast.success(t("cardEditor.saved"))
     } catch (err: any) {
       console.error(err)
-      toast.error(err.message || "حدث خطأ أثناء حفظ التعديلات")
+      toast.error(err.message || t("cardEditor.saveFailed"))
     } finally {
       setIsSaving(false)
     }
@@ -202,41 +202,41 @@ export default function ProfileEditorPage() {
         await navigator.clipboard.writeText(publicUrl)
       }
       setCopied(true)
-      toast.success("تم نسخ رابط صفحتك")
+      toast.success(t("cardEditor.linkCopied"))
       setTimeout(() => setCopied(false), 2500)
     } catch {
-      toast.error("تعذر نسخ الرابط")
+      toast.error(t("cardEditor.copyFailed"))
     }
   }
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3" dir="rtl">
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
         <Loader2 className="size-7 animate-spin text-ink-3" />
-        <p>جاري تحميل ملفك...</p>
+        <p>{t("cardEditor.loading")}</p>
       </div>
     )
   }
 
   if (!isSignedIn || !profileData) {
     return (
-      <div className="page pt-8" dir="rtl">
+      <div className="page pt-8">
         <div className="mx-auto max-w-[620px]">
           {isSignedIn ? (
             <NoticeCard
               as="h1"
               icon={IdCard}
-              title="ما عندك بطاقة عضوية للحين"
-              text="أنشئ بطاقتك أول، وبعدها تتفعل صفحتك الشخصية."
-              action={<Button asChild><Link href="/wallet">أنشئ بطاقتك</Link></Button>}
+              title={t("cardEditor.noCardTitle")}
+              text={t("cardEditor.noCardText")}
+              action={<Button asChild><Link href="/wallet">{t("publicCard.createCard")}</Link></Button>}
             />
           ) : (
             <NoticeCard
               as="h1"
               icon={Lock}
-              title="سجّل دخولك أول"
-              text="ادخل بحسابك عشان تعدل روابطك وخصوصية ملفك."
-              action={<Button asChild><Link href={withRedirectParam("/sign-in", currentUrl)}>تسجيل الدخول</Link></Button>}
+              title={t("cardEditor.signInTitle")}
+              text={t("cardEditor.signInText")}
+              action={<Button asChild><Link href={withRedirectParam("/sign-in", currentUrl)}>{t("wallet.signIn")}</Link></Button>}
             />
           )}
         </div>
@@ -247,52 +247,52 @@ export default function ProfileEditorPage() {
   const publicUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/p/${profileData.uuid}`
 
   return (
-    <div className="page" dir="rtl" lang="ar">
+    <div className="page">
       <div className="mx-auto max-w-[720px]">
-        <PageHeader heading="صفحتك العامة" subHeading="عدّل روابطك ونبذتك، واختر اللي يظهر للناس." />
+        <PageHeader heading={t("cardEditor.title")} subHeading={t("cardEditor.lead")} />
         <div className="mb-7 flex gap-2">
           <Button variant="outline" onClick={handleCopyPublicLink}>
             {copied ? <Check /> : <Copy />}
-            {copied ? "انتسخ" : "انسخ الرابط"}
+            {copied ? t("cardEditor.copied") : t("cardEditor.copy")}
           </Button>
-          <Button asChild variant="outline"><Link href={`/p/${profileData.uuid}`} target="_blank">شوف صفحتك</Link></Button>
+          <Button asChild variant="outline"><Link href={`/p/${profileData.uuid}`} target="_blank">{t("cardEditor.view")}</Link></Button>
         </div>
 
         <div className="flex flex-col gap-5">
-          <Group title="بياناتك">
+          <Group title={t("cardEditor.about")}>
             <EditorField
               id="official-name"
-              label="الاسم الكامل"
-              hint="للشهادات والإدارة. ما يشوفه إلا أنت والإداريين المصرح لهم."
+              label={t("cardEditor.fullName")}
+              hint={t("cardEditor.fullNameHint")}
             >
               <Input id="official-name" value={officialName} onChange={(e) => setOfficialName(e.target.value)} maxLength={50} disabled={isSaving} aria-describedby="official-name-hint" dir="auto" />
             </EditorField>
             <EditorField
               id="public-name"
-              label="الاسم العام"
-              hint="يظهر في المتصدرين وهيكلة النادي وصفحتك العامة. تغييره ما يغير الاسم على بطاقة المحفظة."
+              label={t("cardEditor.publicName")}
+              hint={t("cardEditor.publicNameHint")}
             >
               <Input id="public-name" value={publicName} onChange={(e) => setPublicName(e.target.value)} maxLength={150} disabled={isSaving} aria-describedby="public-name-hint" dir="auto" />
             </EditorField>
-            <EditorField id="bio" label="نبذة عنك">
+            <EditorField id="bio" label={t("cardEditor.bio")}>
               <textarea
                 id="bio"
                 rows={3}
                 value={profileData.bio || ""}
-                placeholder="اكتب نبذة قصيرة عن اهتماماتك أو مجالك"
+                placeholder={t("cardEditor.bioPlaceholder")}
                 onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })}
                 className="w-full rounded-lg border border-input bg-card px-4 py-3 text-base leading-7 text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20 md:text-[15px]"
               />
             </EditorField>
           </Group>
 
-          <Group title="اللي يظهر للناس">
+          <Group title={t("cardEditor.visible")}>
             <div>
               {VISIBILITY.map(({ field, title, hint, fallback }) => (
                 <label key={field} className="flex min-h-17 cursor-pointer items-center justify-between gap-4 border-t border-line py-3 first:border-t-0">
                   <span>
-                    <b className="block leading-6 text-foreground">{title}</b>
-                    <span className="block text-[15px] leading-6">{hint}</span>
+                    <b className="block leading-6 text-foreground">{t(title)}</b>
+                    <span className="block text-[15px] leading-6">{t(hint)}</span>
                   </span>
                   <Switch checked={profileData.visibility?.[field] ?? fallback} onCheckedChange={() => handleToggleVisibility(field)} />
                 </label>
@@ -301,45 +301,45 @@ export default function ProfileEditorPage() {
           </Group>
 
           <Group
-            title="الروابط"
+            title={t("publicCard.links")}
             action={
               <Button type="button" size="sm" variant="tonal" onClick={handleAddSocialLink}>
                 <Plus />
-                أضف رابط
+                {t("cardEditor.addLink")}
               </Button>
             }
           >
             {(profileData.socialLinks || []).length === 0 ? (
-              <p>ما أضفت روابط للحين.</p>
+              <p>{t("cardEditor.noLinks")}</p>
             ) : (
               <ul className="flex flex-col gap-6">
                 {(profileData.socialLinks || []).map((link) => (
                   <li key={link.id} className="grid grid-cols-[1fr_auto] gap-2.5 sm:grid-cols-[auto_1fr_auto]">
                     <NativeSelect
-                      aria-label="نوع الرابط"
+                      aria-label={t("cardEditor.linkType")}
                       value={link.platform}
                       onChange={(e) => handleUpdateSocialLink(link.id, "platform", e.target.value as any)}
                     >
                       <NativeSelectOption value="linkedin">LinkedIn</NativeSelectOption>
                       <NativeSelectOption value="github">GitHub</NativeSelectOption>
-                      <NativeSelectOption value="x">X (تويتر)</NativeSelectOption>
+                      <NativeSelectOption value="x">{t("publicCard.x")}</NativeSelectOption>
                       <NativeSelectOption value="instagram">Instagram</NativeSelectOption>
                       <NativeSelectOption value="telegram">Telegram</NativeSelectOption>
                       <NativeSelectOption value="discord">Discord</NativeSelectOption>
-                      <NativeSelectOption value="website">موقع شخصي</NativeSelectOption>
+                      <NativeSelectOption value="website">{t("cardEditor.website")}</NativeSelectOption>
                     </NativeSelect>
                     <Input
-                      aria-label="عنوان الرابط"
-                      placeholder="عنوان الرابط (اختياري)"
+                      aria-label={t("cardEditor.linkTitle")}
+                      placeholder={t("cardEditor.linkTitlePlaceholder")}
                       value={link.label || ""}
                       onChange={(e) => handleUpdateSocialLink(link.id, "label", e.target.value)}
                       className="max-sm:order-1 max-sm:col-span-2"
                     />
-                    <Button type="button" variant="ghost" aria-label="احذف الرابط" onClick={() => handleRemoveSocialLink(link.id)} className="h-12 w-12 px-0 text-red-ink hover:bg-red-soft hover:text-red-ink">
+                    <Button type="button" variant="ghost" aria-label={t("cardEditor.removeLink")} onClick={() => handleRemoveSocialLink(link.id)} className="h-12 w-12 px-0 text-red-ink hover:bg-red-soft hover:text-red-ink">
                       <Trash2 />
                     </Button>
                     <Input
-                      aria-label="الرابط"
+                      aria-label={t("cardEditor.linkUrl")}
                       placeholder="https://..."
                       value={link.url}
                       dir="ltr"
@@ -354,7 +354,7 @@ export default function ProfileEditorPage() {
 
           <Button type="button" size="lg" onClick={handleSave} disabled={isSaving || !officialName.trim() || !publicName.trim()} className="w-full sm:w-auto sm:min-w-52 sm:self-start">
             {isSaving ? <Loader2 className="animate-spin" /> : null}
-            {isSaving ? "جاري الحفظ..." : "احفظ التعديلات"}
+            {isSaving ? t("cardEditor.saving") : t("cardEditor.save")}
           </Button>
         </div>
       </div>
@@ -363,9 +363,9 @@ export default function ProfileEditorPage() {
 }
 
 const VISIBILITY = [
-  { field: "showPhone", title: "رقم الجوال", hint: "ما يظهر إلا إذا فعلته", fallback: false },
-  { field: "showEmail", title: "البريد الإلكتروني", hint: "ما يظهر إلا إذا فعلته", fallback: false },
-  { field: "showAcademic", title: "الكلية والمستوى", hint: "تظهر تحت اسمك", fallback: true },
+  { field: "showPhone", title: "cardEditor.phone", hint: "cardEditor.offByDefault", fallback: false },
+  { field: "showEmail", title: "cardEditor.email", hint: "cardEditor.offByDefault", fallback: false },
+  { field: "showAcademic", title: "cardEditor.academic", hint: "cardEditor.academicHint", fallback: true },
 ] as const
 
 function Group({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {

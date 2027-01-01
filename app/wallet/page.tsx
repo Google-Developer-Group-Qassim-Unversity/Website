@@ -1,6 +1,8 @@
 "use client"
 
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n-client"
 import Link from "next/link"
 import { WalletCardData, PLACEHOLDER_WALLET_CARD } from "@/lib/wallet-themes"
 import { WalletCard } from "@/components/wallet/wallet-card"
@@ -18,6 +20,7 @@ const walletButton =
   "flex h-14 max-sm:h-13 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full px-5 text-base font-bold outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
 
 export default function WalletPage() {
+  const { t } = useTranslation()
   const currentUrl = useCurrentUrl()
   const { isLoaded, isSignedIn, isRegistered, cardData, setCardData, getToken } = useWalletCard()
   const [isCustomizeOpen, setIsCustomizeOpen] = useState(false)
@@ -45,7 +48,7 @@ export default function WalletPage() {
         body: JSON.stringify(cardData),
       })
 
-      if (!res.ok) throw new Error("فشل توقيع بطاقة آبل من الخادم")
+      if (!res.ok) throw new Error(t("wallet.appleFailed"))
 
       const blob = await res.blob()
       const url = URL.createObjectURL(blob)
@@ -63,7 +66,7 @@ export default function WalletPage() {
         setTimeout(() => URL.revokeObjectURL(url), 5000)
       }
     } catch (err: any) {
-      toast.error(err.message || "حدث خطأ أثناء تجهيز بطاقة آبل")
+      toast.error(err.message || t("wallet.appleFailed"))
     } finally {
       setIsGeneratingApple(false)
     }
@@ -85,7 +88,7 @@ export default function WalletPage() {
 
       if (!res.ok) {
         const errorPayload = await res.json().catch(() => null)
-        throw new Error(errorPayload?.detail || errorPayload?.error || "فشل إنشاء بطاقة Google Wallet")
+        throw new Error(errorPayload?.detail || errorPayload?.error || t("wallet.googleFailed"))
       }
 
       const result = await res.json()
@@ -93,23 +96,23 @@ export default function WalletPage() {
         window.location.href = result.saveUrl
       }
     } catch (err: any) {
-      toast.error(err.message || "حدث خطأ أثناء إنشاء بطاقة Google Wallet")
+      toast.error(err.message || t("wallet.googleFailed"))
     } finally {
       setIsGeneratingGoogle(false)
     }
   }
 
   const prompt = showSignInPrompt
-    ? { text: "سجّل دخولك بحساب عضويتك عشان تفعّل بطاقتك وتضيفها لمحفظة جوالك.", href: withRedirectParam("/sign-in", currentUrl), label: "تسجيل الدخول" }
+    ? { text: t("wallet.signInText"), href: withRedirectParam("/sign-in", currentUrl), label: t("wallet.signIn") }
     : showRegisterPrompt
-      ? { text: "عشان تصدر بطاقتك الرقمية، لازم تكمل تسجيلك في النادي.", href: "/onboarding", label: "أكمل بياناتك" }
+      ? { text: t("wallet.registerText"), href: "/onboarding", label: t("wallet.register") }
       : null
 
   return (
-    <div className="page" dir="rtl" lang="ar">
+    <div className="page">
       <div className="mx-auto grid max-w-[960px] items-center gap-x-16 lg:grid-cols-[1fr_380px] lg:pt-14">
         <div className="lg:col-start-1 lg:self-end">
-          <PageHeader heading="بطاقة عضويتك" subHeading="احملها في جوالك وسجّل حضورك في فعاليات النادي بمسحة وحدة." />
+          <PageHeader heading={t("wallet.title")} subHeading={t("wallet.lead")} />
         </div>
 
         <div className="mb-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0 max-lg:mx-auto max-lg:w-full max-lg:max-w-[clamp(230px,31svh,280px)] md:max-lg:max-w-[280px]">
@@ -152,7 +155,7 @@ export default function WalletPage() {
           {canActivate ? (
             <Button type="button" variant="ghost" size="lg" onClick={() => setIsCustomizeOpen(true)}>
               <Settings2 />
-              تخصيص الاسم واللون
+              {t("wallet.customize")}
             </Button>
           ) : null}
         </div>
