@@ -6,6 +6,7 @@ import { Footer } from "@/components/footer"
 import { Toaster } from "@/components/ui/sonner"
 import Script from "next/script"
 import { ThemeProvider } from "@/components/theme-provider"
+import { DirectionProvider } from "@/components/direction-provider"
 import { ClientDashboardWrapper } from "@/components/client-dashboard-wrapper"
 import { ClerkProviderWrapper } from "@/components/clerk-provider-wrapper"
 import { ProjectsProvider } from "@/components/providers/projects-provider"
@@ -99,14 +100,16 @@ export default async function RootLayout({
           <ClientDashboardWrapper lang={lang}>
             <ClerkProviderWrapper>
               <SentryUserContext />
-              <QueryProvider>
-                <ProjectsProvider enabled={projects}>
-                  <Navigation />
-                  <main className="min-h-[60vh]">{children}</main>
-                  <Footer />
-                  <Toaster />
-                </ProjectsProvider>
-              </QueryProvider>
+              <DirectionProvider dir={rtl ? 'rtl' : 'ltr'}>
+                <QueryProvider>
+                  <ProjectsProvider enabled={projects}>
+                    <Navigation />
+                    <main className="min-h-[60vh]">{children}</main>
+                    <Footer />
+                    <Toaster />
+                  </ProjectsProvider>
+                </QueryProvider>
+              </DirectionProvider>
             </ClerkProviderWrapper>
           </ClientDashboardWrapper>
         </ThemeProvider>
